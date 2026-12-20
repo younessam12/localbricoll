@@ -4,7 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { adminSettings } from "@/db/schema";
+import { ownerAdmin } from "@/db/schema";
 
 const ADMIN_COOKIE_NAME = "rentix_owner_session";
 const configuredAdminSecret = process.env.ADMIN_SESSION_SECRET?.trim();
@@ -42,38 +42,12 @@ async function isHttpsRequest(): Promise<boolean> {
 export async function getOrInitAdminConfig(): Promise<AdminConfig> {
   const existing = await db
     .select()
-    .from(adminSettings)
-    .where(eq(adminSettings.id, "owner"))
+    .from(ownerAdmin)
+    .where(eq(ownerAdmin.id, "owner"))
     .limit(1);
 
   if (existing[0]) return existing[0];
-
-  const initialEmail = (process.env.ADMIN_EMAIL || (process.env.NODE_ENV === "production" ? "" : "admin@localhost.test")).trim().toLowerCase();
-  const initialPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" ? "" : "local-development-only-password");
-  if (!initialEmail || !initialPassword) {
-    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured before initializing the production admin account.");
-  }
-  const passwordHash = await bcrypt.hash(initialPassword, 12);
-
-  const inserted = await db
-    .insert(adminSettings)
-    .values({
-      id: "owner",
-      email: initialEmail,
-      passwordHash,
-      sessionVersion: 1,
-    })
-    .onConflictDoNothing()
-    .returning();
-
-  if (inserted[0]) return inserted[0];
-
-  const fallback = await db
-    .select()
-    .from(adminSettings)
-    .where(eq(adminSettings.id, "owner"))
-    .limit(1);
-  return fallback[0];
+  throw new Error("Owner admin credentials are not initialized in the database.");
 }
 
 export async function verifyAdminCredentials(email: string, password: string): Promise<AdminConfig | null> {
@@ -170,14 +144,14 @@ export async function updateAdminCredentials({
 
   const nextVersion = config.sessionVersion + 1;
   await db
-    .update(adminSettings)
+    .update(ownerAdmin)
     .set({
       email: nextEmail,
       passwordHash: nextHash,
       sessionVersion: nextVersion,
       updatedAt: new Date(),
     })
-    .where(eq(adminSettings.id, "owner"));
+    .where(eq(ownerAdmin.id, "owner"));
 
   await setAdminSession(nextEmail, nextVersion);
   return { ok: true, email: nextEmail };

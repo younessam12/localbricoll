@@ -9,7 +9,7 @@ const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is required.");
 const pool = new Pool({ connectionString, connectionTimeoutMillis: 10_000, statement_timeout: 20_000 });
 try {
-  for (const file of ["0002_identity_private_storage.sql", "0003_identity_ai_results.sql"]) {
+  for (const file of ["0002_identity_private_storage.sql", "0003_identity_ai_results.sql", "0004_owner_admin.sql"]) {
     const sql = await readFile(path.join(import.meta.dirname, "migrations", file), "utf8");
     await pool.query(sql);
   }

@@ -323,6 +323,14 @@ export const adminSettings = pgTable("admin_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const ownerAdmin = pgTable("owner_admin", {
+  id: varchar("id", { length: 32 }).primaryKey().default("owner"),
+  email: varchar("email", { length: 160 }).notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  sessionVersion: integer("session_version").notNull().default(1),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ──────────────────────────────────────────────
 // Site Branding & Settings (Managed by Owner Admin)
 // ──────────────────────────────────────────────

@@ -2,14 +2,14 @@ import "./load-env";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "./index";
-import { adminSettings } from "./schema";
+import { ownerAdmin } from "./schema";
 
 /** Idempotent admin bootstrap. This script never deletes or resets data. */
 async function main() {
   const existing = await db
-    .select({ id: adminSettings.id })
-    .from(adminSettings)
-    .where(eq(adminSettings.id, "owner"))
+    .select({ id: ownerAdmin.id })
+    .from(ownerAdmin)
+    .where(eq(ownerAdmin.id, "owner"))
     .limit(1);
   if (existing[0]) {
     console.log("Admin account already initialized; no changes made.");
@@ -22,7 +22,7 @@ async function main() {
     throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD to initialize the admin account.");
   }
 
-  await db.insert(adminSettings).values({
+  await db.insert(ownerAdmin).values({
     id: "owner",
     email,
     passwordHash: await bcrypt.hash(password, 12),
