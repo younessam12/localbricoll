@@ -1,3 +1,5 @@
+import nodemailer from "nodemailer";
+
 export async function sendPasswordResetEmail({
   to,
   name,
@@ -56,25 +58,22 @@ function escapeHtml(value: string) {
 }
 
 export async function sendIdentityResultEmail(input: { to: string; name: string; approved: boolean; reason?: string | null; retryUrl: string }) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) return false;
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  if (!gmailUser || !gmailPassword) return false;
   const name = escapeHtml(input.name);
   const reason = escapeHtml(input.reason ?? "");
-  const from = process.env.EMAIL_FROM?.trim() || "LocalBrico <onboarding@resend.dev>";
   const subject = input.approved ? "تأكيد الهوية ديالك فـ LocalBrico" : "خاصنا تصويرة جديدة للبطاقة الوطنية";
   const content = input.approved
     ? `<p>مرحبا ${name}، الهوية ديالك تأكدات بنجاح. تقدر دابا تستعمل خدمات LocalBrico.</p>`
     : `<p>مرحبا ${name}، ما قدرناش نأكدو الهوية ديالك بهاد المرة.</p><p><strong>السبب:</strong> ${reason}</p><p><a href="${input.retryUrl}">عاود صيفط التصاور</a></p>`;
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2>${content}</div>`;
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [input.to], subject, html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2>${content}</div>` }),
-    });
-    if (!response.ok) console.error("Identity result email delivery failed:", response.status);
-    return response.ok;
+    const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: gmailUser, pass: gmailPassword }, connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 20_000 });
+    const delivered = await transport.sendMail({ from: `LocalBrico <${gmailUser}>`, to: input.to, subject, html });
+    return delivered.accepted.some((address) => String(address).toLowerCase() === input.to.toLowerCase());
   } catch (error) {
-    console.error("Identity result email delivery failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("Identity result email delivery failed:", error instanceof Error ? error.message.slice(0, 100) : "unknown error");
     return false;
   }
 }

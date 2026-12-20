@@ -9,6 +9,95 @@ type Challenge = "right" | "left" | "up" | "down" | "blink";
 type FaceResult = { faceLandmarks?: Array<Array<{ x: number; y: number }>>; faceBlendshapes?: Array<{ categories: Array<{ categoryName: string; score: number }> }> };
 type FaceTask = { detectForVideo: (video: HTMLVideoElement, timestamp: number) => FaceResult; close: () => void };
 type FaceTaskApi = { FaceLandmarker: { createFromOptions: (options: Record<string, unknown>) => Promise<FaceTask> } };
+type FaceDescriptorResult = { face: Array<{ embedding?: number[] }> };
+type HumanInstance = { load: () => Promise<void>; detect: (image: HTMLImageElement) => Promise<FaceDescriptorResult>; match: { similarity: (first: number[], second: number[]) => number } };
+type HumanApi = { Human?: new (config: Record<string, unknown>) => HumanInstance; default?: { Human?: new (config: Record<string, unknown>) => HumanInstance } };
+type OcrWorker = { recognize: (image: Blob) => Promise<{ data: { text: string } }>; terminate: () => Promise<void> };
+type OcrApi = { createWorker: (languages: string, oem?: number, options?: Record<string, unknown>) => Promise<OcrWorker> };
+type AiCheck = { faceScore: number | null; faceFound: boolean; ocrName: string; ocrCin: string; nameMatch: boolean | null };
+
+function loadRemoteModule(url: string) {
+  const importRemote = new Function("url", "return import(url)") as (path: string) => Promise<unknown>;
+  return importRemote(url);
+}
+
+function imageFromBlob(blob: Blob) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image(); const url = URL.createObjectURL(blob);
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("تعذر تحليل الصورة")); };
+    image.src = url;
+  });
+}
+
+function cleanName(value: string) {
+  return value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+function editSimilarity(a: string, b: string) {
+  const left = Array.from(a); const right = Array.from(b);
+  if (!left.length || !right.length) return 0;
+  let previous = right.map((_, index) => index + 1);
+  for (let i = 0; i < left.length; i++) {
+    const current = [i + 1];
+    for (let j = 0; j < right.length; j++) current[j + 1] = Math.min(current[j] + 1, previous[j + 1] + 1, previous[j] + (left[i] === right[j] ? 0 : 1));
+    previous = current;
+  }
+  return 1 - previous[right.length] / Math.max(left.length, right.length);
+}
+
+function extractIdentityText(text: string, accountName: string) {
+  const cin = text.match(/\b[A-Z]{1,2}\s*[- ]?\s*\d{5,8}\b/i)?.[0]?.replace(/[\s-]/g, "").toUpperCase() ?? "";
+  const lines = text.split(/[\r\n]+/).map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line.length > 2);
+  const labelLine = lines.find((line) => /(?:nom|name|الاسم|النسب|اللقب)/i.test(line));
+  const labelValue = labelLine?.replace(/.*?(?:nom|name|الاسم|النسب|اللقب)\s*[:：-]?\s*/i, "").trim();
+  const name = labelValue && cleanName(labelValue).length > 2
+    ? labelValue
+    : lines.filter((line) => !/\d{4,}|\b(?:cin|cnie|royaume|kingdom|maroc|morocco)\b/i.test(line)).sort((a, b) => cleanName(b).length - cleanName(a).length)[0] ?? "";
+  const registered = cleanName(accountName); const cardName = cleanName(name);
+  const accountTokens = registered.split(" ").filter((part) => part.length > 1);
+  const cardTokens = new Set(cardName.split(" ").filter((part) => part.length > 1));
+  const overlap = accountTokens.length ? accountTokens.filter((part) => [...cardTokens].some((token) => editSimilarity(part, token) >= 0.78)).length / accountTokens.length : 0;
+  const match = Boolean(registered && cardName && (overlap >= 0.5 || editSimilarity(registered, cardName) >= 0.68));
+  return { name: name.slice(0, 240), cin, match };
+}
+
+async function runAiChecks(front: Blob, selfie: Blob, registeredName: string): Promise<AiCheck> {
+  const result: AiCheck = { faceScore: null, faceFound: false, ocrName: "", ocrCin: "", nameMatch: null };
+  const [humanModule, ocrModule] = await Promise.all([
+    loadRemoteModule("https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.esm.js"),
+    loadRemoteModule("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js"),
+  ]);
+  const humanApi = humanModule as HumanApi;
+  const HumanConstructor = humanApi.Human ?? humanApi.default?.Human;
+  const ocrApi = ocrModule as OcrApi;
+  if (!HumanConstructor || typeof ocrApi.createWorker !== "function") throw new Error("أداة التحليل ما تحمّلاتش");
+  const human = new HumanConstructor({
+    backend: "webgl",
+    modelBasePath: "https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/",
+    face: { enabled: true, detector: { enabled: true, rotation: true, maxDetected: 1 }, mesh: { enabled: true }, description: { enabled: true }, attention: { enabled: false }, iris: { enabled: false }, emotion: { enabled: false } },
+    body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false },
+  });
+  let worker: OcrWorker | null = null;
+  try {
+    await human.load();
+    const [cardImage, selfieImage] = await Promise.all([imageFromBlob(front), imageFromBlob(selfie)]);
+    const [cardFaces, selfieFaces] = await Promise.all([human.detect(cardImage), human.detect(selfieImage)]);
+    const cardEmbedding = cardFaces.face[0]?.embedding;
+    const selfieEmbedding = selfieFaces.face[0]?.embedding;
+    result.faceFound = Boolean(cardEmbedding && selfieEmbedding);
+    if (cardEmbedding && selfieEmbedding) result.faceScore = Math.max(0, Math.min(100, Math.round(human.match.similarity(cardEmbedding, selfieEmbedding) * 100)));
+    worker = await ocrApi.createWorker("ara+eng", 1, { workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js", langPath: "https://tessdata.projectnaptha.com/4.0.0", corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5" });
+    const recognized = await worker.recognize(front);
+    const parsed = extractIdentityText(recognized.data.text, registeredName);
+    result.ocrName = parsed.name; result.ocrCin = parsed.cin; result.nameMatch = parsed.match;
+    return result;
+  } finally {
+    if (worker) await worker.terminate().catch(() => undefined);
+  }
+}
 
 const challengeLabels: Record<Challenge, string> = {
   right: "دور راسك لليمن",
@@ -59,13 +148,13 @@ function blobFromCanvas(video: HTMLVideoElement, mirror = false): Promise<Blob> 
   });
 }
 
-export function DarijaIdentityFlow({ initialStatus, initialReason, reviewedAt }: { initialStatus: IdentityState; initialReason: string | null; reviewedAt: string | null }) {
+export function DarijaIdentityFlow({ initialStatus, initialReason, reviewedAt, registeredName }: { initialStatus: IdentityState; initialReason: string | null; reviewedAt: string | null; registeredName: string }) {
   const [status, setStatus] = useState<IdentityState>(initialStatus);
   const [reason, setReason] = useState(initialReason);
   const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [front, setFront] = useState<Capture>(null); const [back, setBack] = useState<Capture>(null); const [selfie, setSelfie] = useState<Capture>(null);
   const [stream, setStream] = useState<MediaStream | null>(null); const [cameraError, setCameraError] = useState(""); const [qualityError, setQualityError] = useState(""); const [qualityReady, setQualityReady] = useState(false);
-  const [stableMs, setStableMs] = useState(0); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [challengeList, setChallengeList] = useState<Challenge[]>([]); const [challengeIndex, setChallengeIndex] = useState(0); const [modelReady, setModelReady] = useState(false);
+  const [stableMs, setStableMs] = useState(0); const [busy, setBusy] = useState(false); const [aiProgress, setAiProgress] = useState(""); const [error, setError] = useState(""); const [challengeList, setChallengeList] = useState<Challenge[]>([]); const [challengeIndex, setChallengeIndex] = useState(0); const [modelReady, setModelReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null); const priorSample = useRef<Uint8Array | null>(null); const stableStart = useRef(0); const capturedOnce = useRef(false); const detectorRef = useRef<FaceTask | null>(null); const challengeStart = useRef(0); const lastBlink = useRef(false);
 
   const stopCamera = useCallback(() => { stream?.getTracks().forEach((track) => track.stop()); setStream(null); priorSample.current = null; stableStart.current = 0; capturedOnce.current = false; }, [stream]);
@@ -138,7 +227,7 @@ export function DarijaIdentityFlow({ initialStatus, initialReason, reviewedAt }:
 
   function begin() { const all: Challenge[] = ["right", "left", "up", "down", "blink"]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } setChallengeList(all.slice(0, 3)); setChallengeIndex(0); setStep(1); }
   function retake(kind: "front" | "back" | "selfie") { if (kind === "front") { setFront(null); setBack(null); setSelfie(null); setStep(1); } else if (kind === "back") { setBack(null); setSelfie(null); setStep(2); } else { setSelfie(null); setStep(3); } }
-  async function submit() { if (!front || !back || !selfie) return; setBusy(true); setError(""); const data = new FormData(); data.append("id_front", front, "id-front.jpg"); data.append("id_back", back, "id-back.jpg"); data.append("selfie", selfie, "selfie.jpg"); try { const res = await fetch("/api/verify-identity", { method: "POST", body: data }); const json = await res.json().catch(() => ({})); if (!res.ok) { setError(json.error ?? "ما قدرناش نرسلو الطلب دابا."); setBusy(false); return; } setStatus("pending"); setReason(null); setStep(4); } catch { setError("وقع مشكل فالأنترنت. عاود المحاولة."); } finally { setBusy(false); } }
+  async function submit() { if (!front || !back || !selfie) return; setBusy(true); setError(""); setAiProgress("كنحللو التصاور فالتيليفون ديالك…"); const data = new FormData(); data.append("id_front", front, "id-front.jpg"); data.append("id_back", back, "id-back.jpg"); data.append("selfie", selfie, "selfie.jpg"); try { let ai: AiCheck = { faceScore: null, faceFound: false, ocrName: "", ocrCin: "", nameMatch: null }; try { ai = await runAiChecks(front, selfie, registeredName); } catch (analysisError) { console.warn("Identity AI analysis unavailable:", analysisError instanceof Error ? analysisError.message : "unknown"); } data.set("ai_face_score", ai.faceScore === null ? "" : String(ai.faceScore)); data.set("ai_face_found", String(ai.faceFound)); data.set("ai_ocr_name", ai.ocrName); data.set("ai_ocr_cin", ai.ocrCin); data.set("ai_name_match", ai.nameMatch === null ? "" : String(ai.nameMatch)); const res = await fetch("/api/verify-identity", { method: "POST", body: data }); const json = await res.json().catch(() => ({})); if (!res.ok) { setError(json.error ?? "ما قدرناش نرسلو الطلب دابا."); return; } const nextStatus = ["unverified", "pending", "verified", "rejected"].includes(json.status) ? json.status as IdentityState : "pending"; setStatus(nextStatus); setReason(typeof json.reason === "string" ? json.reason : null); setStep(4); } catch { setError("وقع مشكل فالأنترنت. عاود المحاولة."); } finally { setBusy(false); setAiProgress(""); } }
 
   const stepLabel = step === 1 ? "تصوير الوجه القدّامي" : step === 2 ? "تصوير الوجه اللوراني" : "تأكيد الوجه";
   const currentCapture = step === 1 ? front : step === 2 ? back : selfie;
@@ -147,13 +236,13 @@ export function DarijaIdentityFlow({ initialStatus, initialReason, reviewedAt }:
 
   if (step !== 4 && (status === "verified" || status === "pending")) return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-[#14432f]">{status === "verified" ? <BadgeCheck className="h-8 w-8"/> : <Clock3 className="h-8 w-8"/>}</div><h1 className="mt-5 text-2xl font-black text-zinc-900">{status === "verified" ? "الهوية ديالك مؤكدة" : "طلب التأكيد ديالك كيتراجع"}</h1><p className="mt-3 text-sm leading-7 text-stone-600">{status === "verified" ? "تأكدات الهوية ديالك، وتقدر تستافد من خدمات المنصة." : "وصلنا بالوثائق ديالك. غادي نراجعوها ونعلموك بالنتيجة فالحساب ديالك وبالإيميل."}</p><p className="mt-4 text-xs text-stone-400">{reviewedAt ? `آخر تحديث: ${new Date(reviewedAt).toLocaleDateString("ar-MA")}` : ""}</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
 
-  if (step === 4) return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><GuideIllustration kind="done"/><h1 className="mt-3 text-2xl font-black text-[#14432f]">توصلنا بالمعلومات ديالك</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-stone-600">غادي نتحققو من الهوية ديالك فمدة ما بين 24 و48 ساعة، وغادي توصلك النتيجة فالإيميل وفالحساب ديالك.</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
+  if (step === 4) return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><GuideIllustration kind="done"/><h1 className="mt-3 text-2xl font-black text-[#14432f]">{status === "verified" ? "الهوية ديالك تأكدات" : status === "rejected" ? "خاصنا نعاودو نراجعو الطلب" : "توصلنا بالمعلومات ديالك"}</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-stone-600">{status === "verified" ? "تأكدات الهوية ديالك بنجاح، وتقدر تستافد من خدمات المنصة." : status === "rejected" ? reason || "خاصنا معلومات أوضح. تقدر تعاود المحاولة من صفحة تأكيد الهوية." : "غادي نتحققو من الهوية ديالك في مدة ما بين 24 و48 ساعة، وغادي توصلك النتيجة في الإيميل وفي الحساب ديالك."}</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
 
   return <main dir="rtl" className="mx-auto max-w-3xl px-4 py-7 sm:py-10"><section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"><header className="border-b border-stone-100 px-5 py-5 sm:px-8"><div className="flex items-center justify-between"><p className="text-xs font-bold text-stone-500">تأكيد الهوية</p>{step > 0 && <p className="text-sm font-black text-[#14432f]">الخطوة {step} من 4</p>}</div>{step > 0 && <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-[#14432f] transition-all" style={{ width: `${(step / 4) * 100}%` }}/></div>}</header>
     <div className="px-5 py-7 sm:px-8 sm:py-9">
       {step === 0 ? <div className="text-center"><GuideIllustration kind="intro"/><h1 className="mt-2 text-2xl font-black text-zinc-900">خاصنا نتأكدو من الهوية ديالك</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-stone-600">هاد الخطوة كتعاوننا نحافظو على الثقة والسلامة فالمعاملات. وجد البطاقة الوطنية ديالك؛ العملية كتحتاج تقريباً جوج دقايق.</p><div className="mx-auto mt-5 flex max-w-md items-center gap-3 rounded-2xl bg-stone-50 p-4 text-right"><ShieldCheck className="h-6 w-6 shrink-0 text-[#14432f]"/><p className="text-xs leading-6 text-stone-600">التصاور غادي يتخزنو فمساحة خاصة، وما يقدر يشوفهم غير فريق الإدارة المصرح ليه.</p></div>{status === "rejected" && <p className="mx-auto mt-4 max-w-md rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-800">السبب: {reason || "خاصنا تصاور أوضح."}</p>}<button onClick={begin} className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#14432f] px-7 text-sm font-bold text-white hover:bg-[#0d3524]">بدا التأكيد<ChevronLeft className="h-4 w-4"/></button></div> : <div><h1 className="text-center text-xl font-black text-zinc-900">{stepLabel}</h1><p className="mt-2 text-center text-sm text-stone-600">{step === 1 ? "حط البطاقة الوطنية وسط الإطار" : step === 2 ? "دابا قلب البطاقة وصورها من اللور" : "خلي وجهك فالوسط، ومن بعد تبع التعليمات اللي غادي يبينو ليك."}</p><div className="mt-4"><GuideIllustration kind={step === 1 ? "front" : step === 2 ? "back" : "face"}/></div>
         {step === 3 && <div className="mx-auto mt-3 max-w-md rounded-xl bg-[#f3f8f4] px-4 py-3 text-center text-sm font-bold text-[#14432f]">{modelReady ? challengeIndex < challengeList.length ? challengeLabels[challengeList[challengeIndex]] : "كمل التأكيد…" : "كنوجدو التأكيد الآمن…"}</div>}
-        {currentCapture ? <div className="mt-5"><img src={previewUrl ?? ""} alt="معاينة التصويرة" className="mx-auto max-h-72 rounded-2xl border border-stone-200 object-contain"/><div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row"><button onClick={() => retake(step === 1 ? "front" : step === 2 ? "back" : "selfie")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 px-5 text-sm font-bold text-stone-700"><RotateCcw className="h-4 w-4"/>عاود التصويرة</button><button onClick={() => step === 1 ? setStep(2) : step === 2 ? setStep(3) : void submit()} disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white disabled:opacity-60">{busy ? <LoaderCircle className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4"/>}{step === 3 ? "هادي مزيانة، صيفط الطلب" : "هادي مزيانة، كمل"}</button></div></div> : <div className="mt-5"><div className="relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-2xl bg-zinc-950"><video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"/><div className={step === 3 ? "pointer-events-none absolute inset-x-[29%] inset-y-[7%] rounded-[50%] border-[3px] border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,.25)]" : "pointer-events-none absolute left-[9%] right-[9%] top-[18%] aspect-[1.586] rounded-xl border-2 border-white/90 shadow-[0_0_0_999px_rgba(0,0,0,.35)]"}><span className="absolute -left-1 -top-1 h-5 w-5 rounded-tl-lg border-l-4 border-t-4 border-[#e47724]"/><span className="absolute -right-1 -top-1 h-5 w-5 rounded-tr-lg border-r-4 border-t-4 border-[#e47724]"/><span className="absolute -bottom-1 -left-1 h-5 w-5 rounded-bl-lg border-b-4 border-l-4 border-[#e47724]"/><span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-br-lg border-b-4 border-r-4 border-[#e47724]"/></div>{step === 3 && <svg className="pointer-events-none absolute inset-[16%] h-[68%] w-full" viewBox="0 0 240 200"><ellipse cx="120" cy="100" rx="76" ry="94" fill="none" stroke="#14432f" strokeWidth="6" strokeDasharray={`${challengeIndex / 3 * 535} 535`} transform="rotate(-90 120 100)"/></svg>}{!stream && <div className="absolute inset-0 grid place-items-center"><button onClick={() => void startCamera()} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#14432f]"><Camera className="h-5 w-5"/>شعل الكاميرا</button></div>}</div>
+        {currentCapture ? <div className="mt-5"><img src={previewUrl ?? ""} alt="معاينة التصويرة" className="mx-auto max-h-72 rounded-2xl border border-stone-200 object-contain"/><div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row"><button onClick={() => retake(step === 1 ? "front" : step === 2 ? "back" : "selfie")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 px-5 text-sm font-bold text-stone-700"><RotateCcw className="h-4 w-4"/>عاود التصويرة</button><button onClick={() => step === 1 ? setStep(2) : step === 2 ? setStep(3) : void submit()} disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white disabled:opacity-60">{busy ? <LoaderCircle className="h-4 w-4 animate-spin"/> : <Check className="h-4 w-4"/>}{busy ? aiProgress || "كنصيفطو الطلب…" : step === 3 ? "هادي مزيانة، صيفط الطلب" : "هادي مزيانة، كمل"}</button></div></div> : <div className="mt-5"><div className="relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-2xl bg-zinc-950"><video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"/><div className={step === 3 ? "pointer-events-none absolute inset-x-[29%] inset-y-[7%] rounded-[50%] border-[3px] border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,.25)]" : "pointer-events-none absolute left-[9%] right-[9%] top-[18%] aspect-[1.586] rounded-xl border-2 border-white/90 shadow-[0_0_0_999px_rgba(0,0,0,.35)]"}><span className="absolute -left-1 -top-1 h-5 w-5 rounded-tl-lg border-l-4 border-t-4 border-[#e47724]"/><span className="absolute -right-1 -top-1 h-5 w-5 rounded-tr-lg border-r-4 border-t-4 border-[#e47724]"/><span className="absolute -bottom-1 -left-1 h-5 w-5 rounded-bl-lg border-b-4 border-l-4 border-[#e47724]"/><span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-br-lg border-b-4 border-r-4 border-[#e47724]"/></div>{step === 3 && <svg className="pointer-events-none absolute inset-[16%] h-[68%] w-full" viewBox="0 0 240 200"><ellipse cx="120" cy="100" rx="76" ry="94" fill="none" stroke="#14432f" strokeWidth="6" strokeDasharray={`${challengeIndex / 3 * 535} 535`} transform="rotate(-90 120 100)"/></svg>}{!stream && <div className="absolute inset-0 grid place-items-center"><button onClick={() => void startCamera()} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#14432f]"><Camera className="h-5 w-5"/>شعل الكاميرا</button></div>}</div>
           {step !== 3 && <ul className="mx-auto mt-4 grid max-w-xl gap-2 text-xs leading-6 text-stone-600 sm:grid-cols-3"><li className="rounded-xl bg-stone-50 px-3 py-2">بلاصة مضوية</li><li className="rounded-xl bg-stone-50 px-3 py-2">بلا انعكاس الضو</li><li className="rounded-xl bg-stone-50 px-3 py-2">البطاقة كاملة تبان</li></ul>}
           {cameraError && <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900"><CircleAlert className="mt-1 h-4 w-4 shrink-0"/>{cameraError}</div>}{qualityError && <p className="mt-3 text-center text-sm font-semibold text-amber-800">{qualityError}</p>}
           {stream && step !== 3 && <div className="mt-4 flex flex-col items-center gap-3"><p className="text-xs text-stone-500">{stableMs >= 1000 ? "التصويرة واجدة" : "ثبت الهاتف داخل الإطار باش ناخدو التصويرة بوحدنا"}</p><button onClick={() => void capture(step === 1 ? "front" : "back")} disabled={!qualityReady} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#14432f] px-7 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Camera className="h-5 w-5"/>خد التصويرة</button></div>}

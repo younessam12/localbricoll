@@ -79,6 +79,10 @@ export const identityDocuments = pgTable(
     idFrontUrl: text("id_front_url").notNull(),
     idBackUrl: text("id_back_url").notNull(),
     selfieUrl: text("selfie_url").notNull(),
+    aiFaceScore: integer("ai_face_score"),
+    aiOcrName: text("ai_ocr_name"),
+    aiOcrCin: varchar("ai_ocr_cin", { length: 32 }),
+    aiNameMatch: boolean("ai_name_match"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ createdIdx: index("identity_documents_created_idx").on(t.createdAt) })
