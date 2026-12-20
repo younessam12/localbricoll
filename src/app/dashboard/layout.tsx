@@ -1,0 +1,64 @@
+import { redirect } from "next/navigation";
+import { Ban } from "lucide-react";
+import type { ReactNode } from "react";
+import { getCurrentUser } from "@/lib/auth";
+import { getUnreadCount } from "@/lib/data";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { Logo } from "@/components/Logo";
+import { db } from "@/db";
+import { identityVerifications } from "@/db/schema";
+import { eq, sql } from "drizzle-orm";
+import Link from "next/link";
+
+export const dynamic = "force-dynamic";
+
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/auth/login");
+
+  if (user.isBlocked) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fafaf9] p-6 text-center">
+        <Logo />
+        <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-8 shadow-xs">
+          <Ban className="h-10 w-10 text-rose-600" strokeWidth={1.7} />
+          <h1 className="mt-3 text-lg font-black text-zinc-900">الحساب موقوف / Compte suspendu</h1>
+          <p className="mt-2 text-sm leading-7 text-stone-500">
+            تم توقيف هذا الحساب لمخالفة شروط المنصة. تواصل مع الدعم عبر support@localbrico.ma
+          </p>
+          <Link href="/" className="mt-5 inline-block rounded-xl bg-orange-600 px-6 py-2.5 text-sm font-bold text-white">
+            العودة للرئيسية
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const [unread, pendingVerifs] = await Promise.all([
+    getUnreadCount(user.id),
+    user.isAdmin
+      ? db
+          .select({ n: sql<number>`count(*)::int` })
+          .from(identityVerifications)
+          .where(eq(identityVerifications.status, "pending"))
+      : Promise.resolve([{ n: 0 }]),
+  ]);
+
+  return (
+    <DashboardShell
+      user={{
+        id: user.id,
+        name: user.name,
+        avatarUrl: user.avatarUrl,
+        role: user.role,
+        plan: user.plan,
+        isAdmin: user.isAdmin,
+        verificationStatus: user.verificationStatus,
+      }}
+      unread={unread}
+      pendingVerifications={pendingVerifs[0]?.n ?? 0}
+    >
+      {children}
+    </DashboardShell>
+  );
+}
