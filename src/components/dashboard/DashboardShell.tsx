@@ -38,6 +38,10 @@ type ShellUser = {
   plan: string;
   isAdmin: boolean;
   verificationStatus: string;
+  identityStatus: string;
+  identityRejectionReason: string | null;
+  identityReviewedAt: string | null;
+  identityNoticeSeenAt: string | null;
 };
 
 export function DashboardShell({
@@ -55,6 +59,11 @@ export function DashboardShell({
   const { lang, t } = useLang();
   const isFr = lang === "fr";
   const [open, setOpen] = useState(false);
+  const [identityNoticeVisible, setIdentityNoticeVisible] = useState(Boolean(user.identityReviewedAt && !user.identityNoticeSeenAt && (user.identityStatus === "verified" || user.identityStatus === "rejected")));
+  async function dismissIdentityNotice() {
+    setIdentityNoticeVisible(false);
+    await fetch("/api/verify-identity/notice-seen", { method: "POST" });
+  }
   const isOwner = user.role === "owner" || user.role === "both";
   const isRenter = user.role === "renter" || user.role === "both";
 
@@ -104,6 +113,7 @@ export function DashboardShell({
 
   const adminItems = [
     { href: "/dashboard/admin", label: isFr ? "Utilisateurs" : "المستخدمون", icon: UserCog },
+    { href: "/admin/verifications", label: "طلبات تأكيد الهوية", icon: ShieldCheck, badge: pendingVerifications },
     {
       href: "/dashboard/admin/verifications",
       label: isFr ? "Vérifications ID" : "التحقق من الهوية",
@@ -247,7 +257,10 @@ export function DashboardShell({
           </Link>
         </header>
 
-        <main className="p-4 sm:p-7">{children}</main>
+        <main className="p-4 sm:p-7">
+          {identityNoticeVisible && <section dir="rtl" className={cn("mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4", user.identityStatus === "verified" ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}><div><p className="text-sm font-black text-zinc-900">{user.identityStatus === "verified" ? "تأكدات الهوية ديالك" : "خاصك تعاود تأكيد الهوية"}</p><p className="mt-1 text-sm leading-6 text-stone-700">{user.identityStatus === "verified" ? "طلب التأكيد تقبل. شكراً على تعاونك." : user.identityRejectionReason || "الطلب ما تقبلش بهاد المرة. راجع السبب وعاود صيفط التصاور."}</p>{user.identityStatus === "rejected" && <Link href="/verify-identity" className="mt-2 inline-block text-sm font-black text-[#14432f]">عاود التأكيد</Link>}</div><button onClick={() => void dismissIdentityNotice()} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700">فهمت</button></section>}
+          {children}
+        </main>
       </div>
     </div>
   );

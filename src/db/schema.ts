@@ -33,6 +33,11 @@ export const users = pgTable("users", {
   fraudFlag: boolean("fraud_flag").notNull().default(false),
   verificationStatus: varchar("verification_status", { length: 20 }).notNull().default("unverified"), // unverified | pending | verified | rejected
   verificationRejectionReason: text("verification_rejection_reason"),
+  identityStatus: varchar("identity_status", { length: 20 }).notNull().default("unverified"),
+  identitySubmittedAt: timestamp("identity_submitted_at", { withTimezone: true }),
+  identityReviewedAt: timestamp("identity_reviewed_at", { withTimezone: true }),
+  identityRejectionReason: text("identity_rejection_reason"),
+  identityNoticeSeenAt: timestamp("identity_notice_seen_at", { withTimezone: true }),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   ratingAvg: doublePrecision("rating_avg").notNull().default(0),
   rentalsCount: integer("rentals_count").notNull().default(0),
@@ -64,6 +69,19 @@ export const identityVerifications = pgTable(
     userIdx: index("identity_verifications_user_idx").on(t.userId),
     statusIdx: index("identity_verifications_status_idx").on(t.status),
   })
+);
+
+export const identityDocuments = pgTable(
+  "identity_documents",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+    idFrontUrl: text("id_front_url").notNull(),
+    idBackUrl: text("id_back_url").notNull(),
+    selfieUrl: text("selfie_url").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({ createdIdx: index("identity_documents_created_idx").on(t.createdAt) })
 );
 
 // ──────────────────────────────────────────────
@@ -372,6 +390,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   disputesAgainst: many(disputes, { relationName: "against_disputes" }),
   identityVerifications: many(identityVerifications, { relationName: "user_verifications" }),
   reviewedVerifications: many(identityVerifications, { relationName: "reviewed_verifications" }),
+  identityDocuments: many(identityDocuments),
 }));
 
 export const equipmentRelations = relations(equipment, ({ one, many }) => ({
@@ -423,6 +442,10 @@ export const messagesRelations = relations(messages, ({ one }) => ({
 export const identityVerificationsRelations = relations(identityVerifications, ({ one }) => ({
   user: one(users, { fields: [identityVerifications.userId], references: [users.id], relationName: "user_verifications" }),
   reviewer: one(users, { fields: [identityVerifications.reviewedById], references: [users.id], relationName: "reviewed_verifications" }),
+}));
+
+export const identityDocumentsRelations = relations(identityDocuments, ({ one }) => ({
+  user: one(users, { fields: [identityDocuments.userId], references: [users.id] }),
 }));
 
 export type User = typeof users.$inferSelect;

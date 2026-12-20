@@ -6,12 +6,14 @@
     "build": "next build",
     "start": "next start",
     "db:migrate-marketing": "node src/db/migrate-marketing.mjs",
+    "db:migrate-identity": "node src/db/migrate-identity.mjs",
     "db:seed-demo": "node src/db/seed-demo.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
+    "@vercel/blob": "https://registry.npmjs.org/@vercel/blob/-/blob-2.9.0.tgz",
     "bcryptjs": "^3.0.3",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",

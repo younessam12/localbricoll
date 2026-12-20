@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Link from "next/link";
 import { CalendarDays, Check, Handshake, Loader2, LogOut, Package, Star } from "lucide-react";
 import { Avatar } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -22,6 +23,8 @@ type ProfileUser = {
   ratingAvg: number;
   rentalsCount: number;
   verificationStatus?: string;
+  identityStatus?: string;
+  identityRejectionReason?: string | null;
 };
 
 export function ProfileClient({ user, listingsCount, bookingsCount }: { user: ProfileUser; listingsCount: number; bookingsCount: number }) {
@@ -37,6 +40,7 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
   const [saving, setSaving] = useState(false);
   const [planBusy, setPlanBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const identityStatus = user.identityStatus ?? user.verificationStatus ?? "unverified";
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -97,6 +101,17 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
       </div>
 
       {msg && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 animate-fade-in">{msg}</div>}
+
+      <section className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6" dir="rtl">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><h3 className="text-sm font-black text-zinc-900">تأكيد الهوية</h3><p className="mt-1 text-xs leading-6 text-stone-500">التأكيد كيساعد يحافظ على الثقة فالمعاملات.</p></div>
+          <span className={cn("rounded-full px-3 py-1.5 text-xs font-black", identityStatus === "verified" ? "bg-emerald-50 text-emerald-800" : identityStatus === "pending" ? "bg-amber-50 text-amber-800" : identityStatus === "rejected" ? "bg-rose-50 text-rose-800" : "bg-stone-100 text-stone-700")}>
+            {identityStatus === "verified" ? "مؤكد ✓" : identityStatus === "pending" ? "قيد المراجعة" : identityStatus === "rejected" ? "مرفوض" : "غير مؤكد"}
+          </span>
+        </div>
+        {identityStatus === "rejected" && user.identityRejectionReason && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-800">السبب: {user.identityRejectionReason}</p>}
+        {identityStatus !== "verified" && identityStatus !== "pending" && <Link href="/verify-identity" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#14432f] px-4 text-sm font-bold text-white">{identityStatus === "rejected" ? "عاود التأكيد" : "بدا تأكيد الهوية"}</Link>}
+      </section>
 
       <div className={cardCls + " p-6"}>
         <h3 className="mb-4 text-sm font-black text-slate-900">المعلومات الشخصية</h3>

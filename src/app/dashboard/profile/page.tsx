@@ -34,6 +34,8 @@ export default async function ProfilePage() {
           ratingAvg: user.ratingAvg,
           rentalsCount: user.rentalsCount,
           verificationStatus: user.verificationStatus,
+          identityStatus: user.identityStatus,
+          identityRejectionReason: user.identityRejectionReason,
         }}
         listingsCount={listingRows[0].n}
         bookingsCount={bookingRows[0].n}

@@ -6,7 +6,7 @@ import { getUnreadCount } from "@/lib/data";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Logo } from "@/components/Logo";
 import { db } from "@/db";
-import { identityVerifications } from "@/db/schema";
+import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import Link from "next/link";
 
@@ -39,8 +39,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     user.isAdmin
       ? db
           .select({ n: sql<number>`count(*)::int` })
-          .from(identityVerifications)
-          .where(eq(identityVerifications.status, "pending"))
+          .from(users)
+          .where(eq(users.identityStatus, "pending"))
       : Promise.resolve([{ n: 0 }]),
   ]);
 
@@ -54,6 +54,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         plan: user.plan,
         isAdmin: user.isAdmin,
         verificationStatus: user.verificationStatus,
+        identityStatus: user.identityStatus,
+        identityRejectionReason: user.identityRejectionReason,
+        identityReviewedAt: user.identityReviewedAt?.toISOString() ?? null,
+        identityNoticeSeenAt: user.identityNoticeSeenAt?.toISOString() ?? null,
       }}
       unread={unread}
       pendingVerifications={pendingVerifs[0]?.n ?? 0}
