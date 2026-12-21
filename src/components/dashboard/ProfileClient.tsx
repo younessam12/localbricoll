@@ -1,197 +1,147 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, Handshake, Loader2, LogOut, Package, ShieldCheck, Star } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Bell, CalendarDays, Check, ChevronRight, Clock3, KeyRound, LogOut, Package, ShieldCheck, Star, UserRound, UserX } from "lucide-react";
 import { Avatar } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
-import { Button, inputCls, labelCls, cardCls, Spinner } from "@/components/ui";
-import { CITIES, PLANS } from "@/lib/constants";
+import { LangToggle, useLang } from "@/components/LanguageProvider";
+import { accountSettingsText } from "@/lib/ui-translations";
+import { cityLabel } from "@/lib/i18n";
+import { CITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 type ProfileUser = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  city: string | null;
-  role: string;
-  plan: string;
-  bio: string | null;
-  avatarUrl: string | null;
-  ratingAvg: number;
-  rentalsCount: number;
-  verificationStatus?: string;
-  identityStatus?: string;
-  identityRejectionReason?: string | null;
+  id: string; name: string; email: string; phone: string | null; city: string | null; role: string; bio: string | null;
+  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; verificationStatus?: string; identityStatus?: string;
+  identityRejectionReason?: string | null; identityReviewedAt?: string | null;
 };
 
 export function ProfileClient({ user, listingsCount, bookingsCount }: { user: ProfileUser; listingsCount: number; bookingsCount: number }) {
   const router = useRouter();
-  const [form, setForm] = useState({
-    name: user.name,
-    phone: user.phone ?? "",
-    city: user.city ?? "",
-    bio: user.bio ?? "",
-    role: user.role,
-    avatarUrl: user.avatarUrl ?? "",
-  });
+  const { lang } = useLang();
+  const t = accountSettingsText[lang];
+  const [form, setForm] = useState({ name: user.name, phone: user.phone ?? "", city: user.city ?? "", bio: user.bio ?? "", role: user.role, avatarUrl: user.avatarUrl ?? "" });
   const [saving, setSaving] = useState(false);
-  const [planBusy, setPlanBusy] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const [blockedUsers, setBlockedUsers] = useState<Array<{ id: string; name: string; avatarUrl: string | null }>>([]);
+  const [blockedLoadError, setBlockedLoadError] = useState(false);
+  const [unblocking, setUnblocking] = useState<string | null>(null);
   const identityStatus = user.identityStatus ?? user.verificationStatus ?? "unverified";
-
-  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const changed = useMemo(() => form.name !== user.name || form.phone !== (user.phone ?? "") || form.city !== (user.city ?? "") || form.bio !== (user.bio ?? "") || form.role !== user.role || form.avatarUrl !== (user.avatarUrl ?? ""), [form, user]);
+  const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  const field = "h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-stone-400 focus:border-[#14432f] focus:ring-2 focus:ring-[#14432f]/15";
+  const label = "mb-1.5 block text-[13px] font-medium text-zinc-700";
+  const statusText = identityStatus === "verified" ? t.verified : identityStatus === "pending" ? t.pending : identityStatus === "rejected" ? t.rejected : t.unverified;
+  const statusStyle = identityStatus === "verified" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : identityStatus === "pending" ? "border-amber-200 bg-amber-50 text-amber-800" : identityStatus === "rejected" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-stone-200 bg-stone-50 text-stone-600";
 
   async function save() {
-    setSaving(true);
-    setMsg(null);
-    const res = await fetch("/api/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    setSaving(false);
-    if (res.ok) {
-      setMsg("تم حفظ التعديلات");
-      router.refresh();
-    }
-  }
-
-  async function choosePlan(plan: string) {
-    setPlanBusy(plan);
-    await fetch("/api/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan }),
-    });
-    setPlanBusy(null);
-    router.refresh();
+    if (!changed || saving) return;
+    setSaving(true); setMsg(""); setSaveError("");
+    try {
+      const response = await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      if (!response.ok) throw new Error("save");
+      setMsg(t.saved); router.refresh();
+    } catch { setSaveError(t.saveError); }
+    finally { setSaving(false); }
   }
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    setLogoutBusy(true);
+    try { await fetch("/api/auth/logout", { method: "POST" }); router.push("/"); router.refresh(); }
+    finally { setLogoutBusy(false); }
   }
 
-  return (
-    <div className="space-y-6">
-      <div className={cardCls + " flex flex-wrap items-center gap-5 p-6"}>
-        <Avatar name={form.name || user.name} src={form.avatarUrl || user.avatarUrl} size={72} />
+  const settings = [
+    { href: "/notifications", icon: Bell, title: t.notifications },
+    { href: "/dashboard/profile#language", icon: UserRound, title: t.language, language: true },
+    { href: "/dashboard/profile#privacy", icon: ShieldCheck, title: t.privacy },
+    { href: "/dashboard/profile#blocked", icon: UserX, title: t.blocked },
+    { href: "/auth/forgot-password", icon: KeyRound, title: t.password },
+  ];
+
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/blocks").then(async (response) => {
+      if (!response.ok) throw new Error("blocks");
+      const data = await response.json();
+      if (active) setBlockedUsers(Array.isArray(data.users) ? data.users : []);
+    }).catch(() => { if (active) setBlockedLoadError(true); });
+    return () => { active = false; };
+  }, []);
+
+  async function unblock(id: string) {
+    setUnblocking(id);
+    try {
+      const response = await fetch(`/api/blocks/${id}`, { method: "DELETE" });
+      if (response.ok) setBlockedUsers((rows) => rows.filter((row) => row.id !== id));
+    } finally { setUnblocking(null); }
+  }
+
+  return <div className="space-y-5 text-start">
+    <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5" aria-label={t.title}>
+      <div className="flex min-w-0 items-center gap-4">
+        <Avatar name={form.name || user.name} src={form.avatarUrl || null} size={72} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg font-black text-slate-900">{user.name}</p>
-            {identityStatus === "verified" && (
-              <VerifiedBadge size={16} showLabel label="هوية مؤكدة" />
-            )}
-          </div>
-          <p className="text-sm text-slate-400" dir="ltr">{user.email}</p>
-          <div className="mt-2 flex flex-wrap gap-3 text-xs font-bold text-slate-500">
-            <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {user.ratingAvg.toFixed(1)}</span>
-            <span className="inline-flex items-center gap-1"><Handshake className="h-3.5 w-3.5" /> {user.rentalsCount} كراء مكتمل</span>
-            <span className="inline-flex items-center gap-1"><Package className="h-3.5 w-3.5" /> {listingsCount} إعلان</span>
-            <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {bookingsCount} حجز</span>
-          </div>
-        </div>
-        <button onClick={logout} className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-sm font-bold text-rose-600 transition hover:bg-rose-50">
-          <LogOut className="h-4 w-4" /> خروج
-        </button>
-      </div>
-
-      {msg && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 animate-fade-in">{msg}</div>}
-
-      <section className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm" dir="rtl">
-        <div className="h-1.5 bg-gradient-to-l from-[#e47724] via-[#34744f] to-[#14432f]" />
-        <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-[#14432f]"><ShieldCheck className="h-5 w-5"/></span><div><h3 className="text-sm font-black text-zinc-900">تأكيد الهوية</h3><p className="mt-1 text-xs leading-6 text-stone-500">التأكيد كيساعد يحافظ على الثقة فالمعاملات.</p></div></div>
-          <span className={cn("rounded-full px-3 py-1.5 text-xs font-black", identityStatus === "verified" ? "bg-emerald-50 text-emerald-800" : identityStatus === "pending" ? "bg-amber-50 text-amber-800" : identityStatus === "rejected" ? "bg-rose-50 text-rose-800" : "bg-stone-100 text-stone-700")}>
-            {identityStatus === "verified" ? "مؤكد ✓" : identityStatus === "pending" ? "قيد المراجعة" : identityStatus === "rejected" ? "مرفوض" : "غير مؤكد"}
-          </span>
-        </div>
-        {identityStatus === "rejected" && user.identityRejectionReason && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-800">السبب: {user.identityRejectionReason}</p>}
-        {identityStatus !== "verified" && identityStatus !== "pending" && <Link href="/verify-identity" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#14432f] px-4 text-sm font-bold text-white">{identityStatus === "rejected" ? "عاود التأكيد" : "بدا تأكيد الهوية"}</Link>}
-        </div>
-      </section>
-
-      <div className={cardCls + " p-6"}>
-        <h3 className="mb-4 text-sm font-black text-slate-900">المعلومات الشخصية</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelCls}>الاسم الكامل</label>
-            <input value={form.name} onChange={(e) => set("name", e.target.value)} className={inputCls} />
-          </div>
-          <div>
-            <label className={labelCls}>الهاتف</label>
-            <input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="06XXXXXXXX" className={inputCls} />
-          </div>
-          <div>
-            <label className={labelCls}>المدينة</label>
-            <select value={form.city} onChange={(e) => set("city", e.target.value)} className={inputCls}>
-              <option value="">اختر مدينة</option>
-              {CITIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className={labelCls}>نوع الحساب</label>
-            <select value={form.role} onChange={(e) => set("role", e.target.value)} className={inputCls}>
-              <option value="renter">مستأجر</option>
-              <option value="owner">صاحب معدات</option>
-              <option value="both">الاثنان معاً</option>
-            </select>
-          </div>
-          <div className="sm:col-span-2">
-            <label className={labelCls}>رابط الصورة الشخصية</label>
-            <input value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} dir="ltr" placeholder="https://…" className={inputCls} />
-            <div className="mt-2 flex flex-wrap gap-2">
-              {[12, 32, 45, 60, 8, 20].map((n) => (
-                <button key={n} type="button" onClick={() => set("avatarUrl", `https://i.pravatar.cc/160?img=${n}`)} className="rounded-full ring-2 ring-transparent transition hover:ring-brand-400">
-                  <Avatar name={`a${n}`} src={`https://i.pravatar.cc/80?img=${n}`} size={36} />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="sm:col-span-2">
-            <label className={labelCls}>نبذة تعريفية</label>
-            <textarea value={form.bio} onChange={(e) => set("bio", e.target.value)} rows={3} className={inputCls + " resize-none"} placeholder="عرّف بنفسك وبمعداتك…" />
-          </div>
-        </div>
-        <Button onClick={save} loading={saving} className="mt-5">حفظ التغييرات</Button>
-      </div>
-
-      <div className={cardCls + " p-6"}>
-        <h3 className="mb-1 text-sm font-black text-slate-900">الاشتراك</h3>
-        <p className="mb-4 text-xs text-slate-400">ترقية فورية (تجريبية) — بدون أداء فعلي في النسخة التجريبية.</p>
-        <div className="grid gap-4 md:grid-cols-3">
-          {PLANS.map((plan) => {
-            const current = user.plan === plan.id;
-            return (
-              <div key={plan.id} className={cn("rounded-2xl border-2 p-5", current ? "border-brand-500 bg-brand-50/50" : "border-slate-200")}>
-                <div className="flex items-center justify-between">
-                  <p className="font-black text-slate-900">{plan.name}</p>
-                  {current && <span className="rounded-full bg-brand-600 p-1 text-white"><Check className="h-3 w-3" /></span>}
-                </div>
-                <p className="mt-2 text-2xl font-black text-slate-900">{plan.price} <span className="text-xs font-bold text-slate-400">{plan.period || "درهم"}</span></p>
-                <ul className="my-3 space-y-1.5 text-xs text-slate-500">
-                  {plan.features.slice(0, 3).map((f) => (
-                    <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}</li>
-                  ))}
-                </ul>
-                <Button
-                  variant={current ? "secondary" : "primary"}
-                  disabled={current || planBusy === plan.id}
-                  onClick={() => choosePlan(plan.id)}
-                  className="w-full !py-2 text-xs"
-                >
-                  {planBusy === plan.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : current ? "خطتك الحالية" : "اختيار"}
-                </Button>
-              </div>
-            );
-          })}
+          <div className="flex flex-wrap items-center gap-1.5"><h2 className="text-base font-semibold text-zinc-900">{user.name}</h2>{identityStatus === "verified" && <VerifiedBadge size={16} showLabel label={t.verified}/>}</div>
+          <p className="mt-1 truncate text-[13px] text-stone-500" dir="ltr">{user.email}</p>
         </div>
       </div>
-    </div>
-  );
+      <div className="mt-5 grid grid-cols-3 divide-x divide-x-reverse divide-stone-200 border-t border-stone-200 pt-4">
+        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-base font-semibold text-zinc-900"><Package size={18}/>{listingsCount}</p><p className="mt-1 text-xs text-stone-500">{t.listings}</p></div>
+        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-base font-semibold text-zinc-900"><CalendarDays size={18}/>{bookingsCount}</p><p className="mt-1 text-xs text-stone-500">{t.bookings}</p></div>
+        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-base font-semibold text-zinc-900"><Star size={18}/>{user.ratingAvg.toFixed(1)}</p><p className="mt-1 text-xs text-stone-500">{t.rating}</p></div>
+      </div>
+      <div className="mt-4 border-t border-stone-100 pt-3"><button onClick={() => void logout()} disabled={logoutBusy} className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-stone-600 hover:text-zinc-900 disabled:opacity-60"><LogOut size={18}/>{t.logout}</button></div>
+    </section>
+
+    <section className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-emerald-50 text-[#14432f]"><ShieldCheck size={22}/></span><div><h2 className="text-base font-semibold text-zinc-900">{t.identity}</h2><p className="mt-1 text-[13px] leading-5 text-stone-500">{t.identityDesc}</p></div></div>
+        <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium", statusStyle)}>{identityStatus === "verified" ? <Check size={14}/> : identityStatus === "pending" ? <Clock3 size={14}/> : null}{statusText}</span>
+      </div>
+      {identityStatus === "verified" ? <p className="mt-3 text-xs text-stone-500">{t.verifiedDate}{user.identityReviewedAt ? ` · ${new Date(user.identityReviewedAt).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US")}` : ""}</p> : <div className="mt-3">
+        {identityStatus === "rejected" && user.identityRejectionReason && <p className="mb-3 rounded-lg border border-rose-100 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{user.identityRejectionReason}</p>}
+        {identityStatus !== "pending" && <Link href="/verify-identity" className="inline-flex min-h-10 items-center rounded-lg bg-[#14432f] px-4 text-sm font-medium text-white hover:bg-[#103a28]">{identityStatus === "rejected" ? t.retryVerification : t.startVerification}</Link>}
+      </div>}
+    </section>
+
+    <section className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+      <h2 className="mb-4 text-base font-semibold text-zinc-900">{t.personal}</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label><span className={label}>{t.name}</span><input className={field} value={form.name} onChange={(event) => update("name", event.target.value)}/></label>
+        <label><span className={label}>{t.email}</span><input className={field + " bg-stone-50 text-stone-500"} value={user.email} readOnly dir="ltr"/></label>
+        <label><span className={label}>{t.phone}</span><div className="flex h-12 overflow-hidden rounded-xl border border-stone-300 focus-within:border-[#14432f] focus-within:ring-2 focus-within:ring-[#14432f]/15"><span className="grid place-items-center border-e border-stone-200 px-3 text-sm text-stone-500" dir="ltr">+212</span><input className="min-w-0 flex-1 px-3 text-sm outline-none" value={form.phone.replace(/^\+?212\s?/, "").replace(/^0/, "")} onChange={(event) => update("phone", event.target.value)} inputMode="tel" dir="ltr" placeholder="6 12 34 56 78"/></div></label>
+        <label><span className={label}>{t.city}</span><select className={field} value={form.city} onChange={(event) => update("city", event.target.value)}><option value="">{t.chooseCity}</option>{CITIES.map((city) => <option key={city} value={city}>{cityLabel(city, lang)}</option>)}</select></label>
+        <label><span className={label}>{t.role}</span><select className={field} value={form.role} onChange={(event) => update("role", event.target.value)}><option value="renter">{t.renter}</option><option value="owner">{t.owner}</option><option value="both">{t.both}</option></select></label>
+        <div><label className={label} htmlFor="profile-photo-url">{t.photoUrl}</label><input id="profile-photo-url" className={field} value={form.avatarUrl} onChange={(event) => update("avatarUrl", event.target.value)} dir="ltr" placeholder="https://…"/><p className="mt-1.5 text-xs text-stone-500">{t.photoHint}</p>{form.avatarUrl && <button type="button" onClick={() => update("avatarUrl", "")} className="mt-2 text-xs font-medium text-stone-600 underline underline-offset-2">{t.removePhoto}</button>}</div>
+        <label className="sm:col-span-2"><span className={label}>{t.bio}</span><textarea className={field + " h-auto min-h-24 resize-y py-3"} value={form.bio} onChange={(event) => update("bio", event.target.value)} placeholder={t.bioPlaceholder}/></label>
+      </div>
+      {(msg || saveError) && <p role={saveError ? "alert" : "status"} className={cn("mt-4 rounded-lg px-3 py-2 text-sm", saveError ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-800")}>{saveError || msg}</p>}
+      <button onClick={() => void save()} disabled={!changed || saving} className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-[#14432f] px-5 text-sm font-medium text-white transition hover:bg-[#103a28] disabled:cursor-not-allowed disabled:bg-stone-300">{saving ? t.save + "…" : t.save}</button>
+    </section>
+
+    <section id="settings" className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">
+      <h2 className="pb-2 pt-4 text-base font-semibold text-zinc-900">{t.settings}</h2>
+      {settings.map(({ href, icon: Icon, title, language }) => language ? <div key={title} id="language" className="flex min-h-14 items-center justify-between gap-3 border-t border-stone-100"><span className="flex items-center gap-3 text-sm font-medium text-zinc-800"><Icon size={18} className="text-stone-500"/>{title}</span><LangToggle compact/></div> : <Link key={title} href={href} className="flex min-h-14 items-center justify-between gap-3 border-t border-stone-100 text-sm font-medium text-zinc-800 hover:text-[#14432f]"><span className="flex items-center gap-3"><Icon size={18} className="text-stone-500"/>{title}</span><ChevronRight size={18} className="text-stone-400 rtl:rotate-180"/></Link>)}
+    </section>
+
+    <section id="privacy" className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-zinc-900">{t.privacy}</h2>
+      <p className="mt-2 text-[13px] leading-5 text-stone-600">{t.privacyInfo}</p>
+    </section>
+
+    <section id="blocked" className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-zinc-900">{t.blocked}</h2>
+      {blockedLoadError ? <p role="alert" className="mt-3 text-[13px] text-stone-600">{t.blockedError}</p> : blockedUsers.length === 0 ? <p className="mt-3 text-[13px] text-stone-500">{t.blockedEmpty}</p> : <ul className="mt-3 divide-y divide-stone-100">{blockedUsers.map((person) => <li key={person.id} className="flex min-h-14 items-center gap-3 py-2"><Avatar name={person.name} src={person.avatarUrl} size={36}/><span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-800">{person.name}</span><button type="button" disabled={unblocking === person.id} onClick={() => void unblock(person.id)} className="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 disabled:opacity-50">{unblocking === person.id ? "…" : t.unblock}</button></li>)}</ul>}
+    </section>
+
+    <section id="danger" className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-zinc-900">{t.danger}</h2>
+      <button type="button" disabled title={t.deleteUnavailable} className="mt-3 text-sm font-medium text-rose-700 opacity-70">{t.deleteAccount}</button>
+    </section>
+  </div>;
 }

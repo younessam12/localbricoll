@@ -1,13 +1,16 @@
-import { PageHeader } from "@/components/ui";
 import { ProfileClient } from "@/components/dashboard/ProfileClient";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/db";
 import { equipment, bookings } from "@/db/schema";
 import { and, eq, or, sql } from "drizzle-orm";
+import { getServerLang } from "@/lib/i18n-server";
+import { accountSettingsText } from "@/lib/ui-translations";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
+  const lang = await getServerLang();
+  const t = accountSettingsText[lang];
   const user = (await getCurrentUser())!;
   const [listingRows, bookingRows] = await Promise.all([
     db.select({ n: sql<number>`count(*)::int` }).from(equipment).where(eq(equipment.ownerId, user.id)),
@@ -19,7 +22,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <PageHeader title="الحساب والإعدادات" description="تحكم في بياناتك، اشتراكك، وهويتك على المنصة" />
+      <header className="mb-5"><h1 className="text-2xl font-semibold text-zinc-900">{t.title}</h1><p className="mt-1 text-sm text-stone-500">{t.intro}</p></header>
       <ProfileClient
         user={{
           id: user.id,
@@ -28,7 +31,6 @@ export default async function ProfilePage() {
           phone: user.phone,
           city: user.city,
           role: user.role,
-          plan: user.plan,
           bio: user.bio,
           avatarUrl: user.avatarUrl,
           ratingAvg: user.ratingAvg,
@@ -36,6 +38,7 @@ export default async function ProfilePage() {
           verificationStatus: user.verificationStatus,
           identityStatus: user.identityStatus,
           identityRejectionReason: user.identityRejectionReason,
+          identityReviewedAt: user.identityReviewedAt?.toISOString() ?? null,
         }}
         listingsCount={listingRows[0].n}
         bookingsCount={bookingRows[0].n}
