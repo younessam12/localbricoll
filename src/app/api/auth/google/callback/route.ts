@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { hashPassword, setSession } from "@/lib/auth";
+import { setAppealSession } from "@/lib/appeal-auth";
 
 const authSecret = process.env.AUTH_SECRET?.trim();
 if (process.env.NODE_ENV === "production" && !authSecret) throw new Error("AUTH_SECRET must be configured in production.");
@@ -32,7 +33,13 @@ export async function GET(request: Request) {
     const email = profile.email?.trim().toLowerCase();
     if (!email || profile.email_verified !== true) return fail();
     let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-    if (user?.isBlocked) return fail();
+    if (user && (user.isBlocked || user.accountStatus === "banned")) {
+      const banAt = user.bannedAt ?? user.createdAt;
+      const response = NextResponse.redirect(new URL("/appeal", url.origin));
+      response.cookies.set("localbrico_google_state", "", { path: "/", maxAge: 0 });
+      await setAppealSession(response, user.id, banAt, url.protocol === "https:");
+      return response;
+    }
     if (!user) {
       [user] = await db.insert(users).values({ name: (profile.name || email.split("@")[0]).slice(0, 120), email, passwordHash: await hashPassword(crypto.randomBytes(48).toString("hex")), avatarUrl: profile.picture || null, role: "both" }).returning();
     }

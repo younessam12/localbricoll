@@ -50,10 +50,8 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
   const isVerified = item.owner.verificationStatus === "verified";
 
   return (
-    <Link
-      href={`/equipment/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-xl"
-    >
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-xl">
+      <Link href={`/equipment/${item.id}`} className="flex flex-1 flex-col">
       <div className="relative">
         <SmartImage
           src={item.images[0]}
@@ -122,12 +120,14 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
               {formatMad(item.priceWeek)} {t.common.perWeek}
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
-            {isVerified && <VerifiedBadge size={18} label={t.common.verifiedOwner} />}
-            <Avatar name={item.owner.name} src={item.owner.avatarUrl} size={28} />
-          </div>
         </div>
       </div>
-    </Link>
+      </Link>
+      <Link href={`/users/${item.owner.id}`} className="flex items-center gap-2.5 border-t border-stone-100 px-4 py-3 hover:bg-stone-50">
+        <Avatar name={item.owner.name} src={item.owner.avatarUrl} size={30} />
+        <span className="min-w-0 flex-1 truncate text-xs font-bold text-stone-700">{item.owner.name}</span>
+        {isVerified && <VerifiedBadge size={16} label={t.common.verifiedOwner} />}
+      </Link>
+    </article>
   );
 }

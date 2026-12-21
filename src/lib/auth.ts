@@ -71,6 +71,7 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
     const userId = payload.uid as string;
     const rows = await db.select().from(users).where(eq(users.id, userId)).limit(1);
     if (!rows[0]) return null;
+    if (rows[0].accountStatus === "banned" || rows[0].isBlocked) return null;
     const { passwordHash, ...safe } = rows[0];
     return safe;
   } catch {

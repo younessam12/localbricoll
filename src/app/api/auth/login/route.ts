@@ -5,6 +5,7 @@ import { users } from "@/db/schema";
 import { verifyPassword, setSession, getUserByEmail } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { logActivity } from "@/lib/site-config";
+import { setAppealSession } from "@/lib/appeal-auth";
 
 export async function POST(req: Request) {
   const lang = await getServerLang();
@@ -35,11 +36,11 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
-    if (user.isBlocked) {
-      return NextResponse.json(
-        { error: isFr ? "Ce compte est suspendu. Contactez le support." : "هذا الحساب موقوف. تواصل مع الدعم." },
-        { status: 403 }
-      );
+    if (user.isBlocked || user.accountStatus === "banned") {
+      const banAt = user.bannedAt ?? user.createdAt;
+      const response = NextResponse.json({ code: "ACCOUNT_BANNED", error: "تم حظر الحساب ديالك", reason: user.banReason ?? "تم إيقاف الحساب بسبب مخالفة شروط المنصة.", bannedAt: banAt.toISOString() }, { status: 403 });
+      await setAppealSession(response, user.id, banAt, new URL(req.url).protocol === "https:");
+      return response;
     }
 
     await setSession(user.id, remember);

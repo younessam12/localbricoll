@@ -77,3 +77,19 @@ export async function sendIdentityResultEmail(input: { to: string; name: string;
     return false;
   }
 }
+
+export async function sendModerationEmail(input: { to: string; subject: string; title: string; message: string; actionUrl?: string }) {
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  if (!gmailUser || !gmailPassword) return false;
+  const title = escapeHtml(input.title); const message = escapeHtml(input.message); const actionUrl = input.actionUrl ? escapeHtml(input.actionUrl) : "";
+  try {
+    const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: gmailUser, pass: gmailPassword }, connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 20_000 });
+    const html = `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2><h3>${title}</h3><p>${message}</p>${actionUrl ? `<p><a href="${actionUrl}" style="color:#14432f;font-weight:bold">شوف التفاصيل</a></p>` : ""}</div>`;
+    const sent = await transport.sendMail({ from: `LocalBrico <${gmailUser}>`, to: input.to, subject: input.subject, html });
+    return sent.accepted.some((address) => String(address).toLowerCase() === input.to.toLowerCase());
+  } catch (error) {
+    console.error("Moderation email delivery failed:", error instanceof Error ? error.message.slice(0, 100) : "unknown error");
+    return false;
+  }
+}

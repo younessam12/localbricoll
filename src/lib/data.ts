@@ -54,6 +54,7 @@ type ListingsOpts = {
 
 function listingConditions(opts: ListingsOpts): SQL[] {
   const conds: SQL[] = [];
+  if (!opts.ownerId && !opts.status) conds.push(sql`EXISTS (SELECT 1 FROM users listing_owner WHERE listing_owner.id = ${equipment.ownerId} AND listing_owner.account_status <> 'banned' AND listing_owner.is_blocked = false)`);
   if (opts.status) conds.push(eq(equipment.status, opts.status));
   else if (!opts.ownerId) conds.push(eq(equipment.status, "active"));
   if (opts.category) conds.push(eq(equipment.category, opts.category));

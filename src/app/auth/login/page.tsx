@@ -59,6 +59,10 @@ function LoginForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setLoading(false);
+        if (data.code === "ACCOUNT_BANNED") {
+          window.location.assign("/appeal");
+          return;
+        }
         setError(data.error ?? t.login.errorFallback);
         return;
       }

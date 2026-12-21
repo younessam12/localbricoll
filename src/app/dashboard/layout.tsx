@@ -7,7 +7,8 @@ import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Logo } from "@/components/Logo";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { accountNotifications } from "@/db/schema";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     );
   }
 
-  const [unread, pendingVerifs] = await Promise.all([
+  const [unread, pendingVerifs, moderationNotifications] = await Promise.all([
     getUnreadCount(user.id),
     user.isAdmin
       ? db
@@ -42,6 +43,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           .from(users)
           .where(eq(users.identityStatus, "pending"))
       : Promise.resolve([{ n: 0 }]),
+    db.select({ id: accountNotifications.id, title: accountNotifications.title, message: accountNotifications.message }).from(accountNotifications).where(and(eq(accountNotifications.userId, user.id), isNull(accountNotifications.readAt))).orderBy(desc(accountNotifications.createdAt)).limit(4),
   ]);
 
   return (
@@ -61,6 +63,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       }}
       unread={unread}
       pendingVerifications={pendingVerifs[0]?.n ?? 0}
+      moderationNotifications={moderationNotifications}
     >
       {children}
     </DashboardShell>

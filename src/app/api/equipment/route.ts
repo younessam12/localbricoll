@@ -18,7 +18,7 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
-    if (user.isBlocked) {
+    if (user.isBlocked || user.accountStatus === "banned") {
       return NextResponse.json(
         { error: isFr ? "Compte suspendu" : "الحساب موقوف" },
         { status: 403 }

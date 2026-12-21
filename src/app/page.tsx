@@ -355,7 +355,7 @@ export default async function HomePage() {
                       <Avatar name={displayName} src={displayAvatar} size={40} />
                       <div>
                         <p className="flex items-center gap-1.5 text-sm font-extrabold text-zinc-900">
-                          <span>{displayName}</span>
+                          <Link href={`/users/${review.renter.id}`} className="hover:text-[#14432f]">{displayName}</Link>
                         </p>
                         <p className="text-xs text-stone-500">{reviewCity}</p>
                       </div>

@@ -28,6 +28,7 @@ import { BookingWidget } from "@/components/booking/BookingWidget";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { Avatar, SmartImage } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { ReportButton } from "@/components/ReportDialog";
 import { Stars, Badge } from "@/components/ui";
 import { CATEGORY_MAP, EQUIPMENT_STATUS } from "@/lib/constants";
 import { getListingById, getRecommendations, getFavoriteIds } from "@/lib/data";
@@ -48,6 +49,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
   const { id } = await params;
   const item = await getListingById(id);
   if (!item) notFound();
+  if (item.owner.isBlocked || item.owner.accountStatus === "banned" || item.status === "rejected") notFound();
 
   const [user, recs] = await Promise.all([
     getCurrentUser(),
@@ -178,7 +180,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                       <Avatar name={r.renter.name} src={r.renter.avatarUrl} size={42} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-extrabold text-slate-900">{r.renter.name}</p>
+                          <Link href={`/users/${r.renter.id}`} className="text-sm font-extrabold text-slate-900 hover:text-[#14432f]">{r.renter.name}</Link>
                           <span className="text-[11px] text-slate-400">{formatDate(r.createdAt)}</span>
                         </div>
                         <Stars value={r.rating} size={13} className="my-1" />
@@ -210,10 +212,10 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h3 className="mb-3 text-sm font-black text-slate-900">صاحب المعدة</h3>
               <div className="flex items-center gap-3">
-                <Avatar name={item.owner.name} src={item.owner.avatarUrl} size={52} />
+                <Link href={`/users/${item.owner.id}`} aria-label={`شوف الملف الشخصي ديال ${item.owner.name}`}><Avatar name={item.owner.name} src={item.owner.avatarUrl} size={52} /></Link>
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-sm font-extrabold text-slate-900">
-                    <span>{item.owner.name}</span>
+                    <Link href={`/users/${item.owner.id}`} className="hover:text-[#14432f]">{item.owner.name}</Link>
                     {item.owner.verificationStatus === "verified" && <VerifiedBadge size={16} label="مالك موثّق" />}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
@@ -228,6 +230,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                 </div>
               </div>
               {item.owner.bio && <p className="mt-3 line-clamp-3 text-xs leading-6 text-slate-500">{item.owner.bio}</p>}
+              <div className="mt-4"><ReportButton userId={item.ownerId} listingId={item.id} ownProfile={isOwner}/></div>
             </div>
 
             <div className="rounded-2xl border border-brand-100 bg-brand-50 p-5">

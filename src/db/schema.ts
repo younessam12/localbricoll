@@ -30,6 +30,9 @@ export const users = pgTable("users", {
   plan: varchar("plan", { length: 20 }).notNull().default("free"), // free | pro | business
   isAdmin: boolean("is_admin").notNull().default(false),
   isBlocked: boolean("is_blocked").notNull().default(false),
+  accountStatus: varchar("account_status", { length: 20 }).notNull().default("active"),
+  banReason: text("ban_reason"),
+  bannedAt: timestamp("banned_at", { withTimezone: true }),
   fraudFlag: boolean("fraud_flag").notNull().default(false),
   verificationStatus: varchar("verification_status", { length: 20 }).notNull().default("unverified"), // unverified | pending | verified | rejected
   verificationRejectionReason: text("verification_rejection_reason"),
@@ -330,6 +333,45 @@ export const ownerAdmin = pgTable("owner_admin", {
   sessionVersion: integer("session_version").notNull().default(1),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const reports = pgTable("reports", {
+  id: uuid().primaryKey().defaultRandom(),
+  reporterId: uuid("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reportedUserId: uuid("reported_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  listingId: uuid("listing_id").references(() => equipment.id, { onDelete: "set null" }),
+  reason: varchar("reason", { length: 80 }).notNull(),
+  details: text("details").notNull(),
+  evidenceUrls: jsonb("evidence_urls").$type<string[]>().notNull().default([]),
+  status: varchar("status", { length: 20 }).notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  adminNote: text("admin_note"),
+}, (t) => ({
+  reportedIdx: index("reports_reported_user_idx").on(t.reportedUserId, t.createdAt),
+  statusIdx: index("reports_status_created_idx").on(t.status, t.createdAt),
+}));
+
+export const appeals = pgTable("appeals", {
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  banAt: timestamp("ban_at", { withTimezone: true }).notNull(),
+  message: text("message").notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+}, (t) => ({
+  userBanUnique: uniqueIndex("appeals_user_ban_unique").on(t.userId, t.banAt),
+  statusIdx: index("appeals_status_created_idx").on(t.status, t.createdAt),
+}));
+
+export const accountNotifications = pgTable("account_notifications", {
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 180 }).notNull(),
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  readAt: timestamp("read_at", { withTimezone: true }),
+}, (t) => ({ userCreatedIdx: index("account_notifications_user_created_idx").on(t.userId, t.createdAt) }));
 
 // ──────────────────────────────────────────────
 // Site Branding & Settings (Managed by Owner Admin)
