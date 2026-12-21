@@ -49,14 +49,12 @@ export async function GET(request: Request) {
   const before = beforeValue ? new Date(beforeValue) : null;
   const pair = or(and(eq(messages.senderId, current.id), eq(messages.receiverId, otherId)), and(eq(messages.senderId, otherId), eq(messages.receiverId, current.id)));
   const cursor = before && !Number.isNaN(before.getTime()) ? before : null;
-  const threadRows = cursor
-    ? await db.query.messages.findMany({ where: and(pair, lt(messages.createdAt, cursor)), orderBy: [desc(messages.createdAt)], limit: 50, with: { equipment: true } })
-    : await db.query.messages.findMany({ where: pair, orderBy: [desc(messages.createdAt)], with: { equipment: true } });
+  const threadRows = await db.query.messages.findMany({ where: cursor ? and(pair, lt(messages.createdAt, cursor)) : pair, orderBy: [desc(messages.createdAt)], limit: 50, with: { equipment: true } });
   const thread = threadRows.reverse();
   if (!before && !blockedByMe && !blockedByOther) await db.update(messages).set({ read: true }).where(and(eq(messages.senderId, otherId), eq(messages.receiverId, current.id), eq(messages.read, false)));
   const [presence] = await db.select().from(chatPresence).where(eq(chatPresence.userId, otherId)).limit(1);
   const [follow] = await db.select({ id: follows.id }).from(follows).where(and(eq(follows.followerId, current.id), eq(follows.followingId, otherId))).limit(1);
-  return NextResponse.json({ thread, other: { ...publicPerson(other), lastSeenAt: presence?.lastSeenAt.toISOString() ?? other.lastSeenAt?.toISOString() ?? null }, online: Boolean(presence && now.getTime() - presence.lastSeenAt.getTime() < 90_000), typing: Boolean(presence?.typingToId === current.id && now.getTime() - presence.lastSeenAt.getTime() < 12_000), blockedByMe, blockedByOther, following: Boolean(follow) });
+  return NextResponse.json({ thread, hasOlder: threadRows.length === 50, other: { ...publicPerson(other), lastSeenAt: presence?.lastSeenAt.toISOString() ?? other.lastSeenAt?.toISOString() ?? null }, online: Boolean(presence && now.getTime() - presence.lastSeenAt.getTime() < 90_000), typing: Boolean(presence?.typingToId === current.id && now.getTime() - presence.lastSeenAt.getTime() < 12_000), blockedByMe, blockedByOther, following: Boolean(follow) });
 }
 
 export async function POST(request: Request) {
