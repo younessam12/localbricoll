@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Package } from "lucide-react";
-import { cn, initials, avatarColor } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 
 export function SmartImage({
   src,
@@ -54,7 +54,7 @@ export function Avatar({
   const textSize = size < 32 ? "text-xs" : size < 48 ? "text-sm" : "text-base";
   return (
     <div
-      className={cn("relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-extrabold text-white", avatarColor(name), className)}
+      className={cn("relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#14432f] font-extrabold text-white ring-1 ring-stone-200", className)}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {src && !failed ? (

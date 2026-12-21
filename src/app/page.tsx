@@ -47,7 +47,7 @@ export default async function HomePage() {
     getServerLang(),
     getCurrentUser(),
     getSiteConfig(),
-    getListings({ limit: 24, sort: "newest" }),
+    getListings({ limit: 12, sort: "newest" }),
     safeDb("reviews", db.query.reviews.findMany({
       with: { renter: true, equipment: true },
       orderBy: [desc(reviews.createdAt)],
@@ -71,7 +71,7 @@ export default async function HomePage() {
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
   const featured = [...listings]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || b.views - a.views)
-    .slice(0, 8);
+    .slice(0, 12);
   const countMap = new Map(catCounts.map((c) => [c.category, c.n]));
   const dbTestimonials = latestReviews.filter((r) => r.rating >= 4).slice(0, 3);
   const [listCount, bookingCount, userCount] = totals.map((r) => r[0]?.n ?? 0);
@@ -225,7 +225,7 @@ export default async function HomePage() {
               </div>
             </Reveal>
           ) : (
-            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
               {featured.map((item, idx) => (
                 <Reveal key={item.id} delay={idx * 45}>
                   <EquipmentCard item={item} favorite={favSet.has(item.id)} />

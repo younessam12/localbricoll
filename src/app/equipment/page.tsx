@@ -56,7 +56,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
 
   return (
     <SiteShell>
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div dir="rtl" className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm font-medium text-stone-500">
           <Link href="/" className="hover:text-[#18583c]">{t.catalogue.breadcrumbHome}</Link>
           <span>/</span>
@@ -103,7 +103,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           </div>
         ) : (
           <>
-            <div id="equipment-grid" className="mt-6 grid scroll-mt-24 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div id="equipment-grid" className="mt-5 grid scroll-mt-24 grid-cols-2 items-stretch gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
               {listings.map((item) => (
                 <EquipmentCard key={item.id} item={item} favorite={favSet.has(item.id)} />
               ))}

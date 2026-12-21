@@ -5,11 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 
-function pageWindow(current: number, total: number): number[] {
+function pageItems(current: number, total: number): Array<number | "left-gap" | "right-gap"> {
   if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
-  if (current <= 4) return Array.from({ length: 7 }, (_, index) => index + 1);
-  if (current >= total - 3) return Array.from({ length: 7 }, (_, index) => total - 6 + index);
-  return Array.from({ length: 7 }, (_, index) => current - 3 + index);
+  if (current <= 3) return [1, 2, 3, 4, 5, "right-gap", total];
+  if (current >= total - 2) return [1, "left-gap", total - 4, total - 3, total - 2, total - 1, total];
+  return [1, "left-gap", current - 1, current, current + 1, "right-gap", total];
 }
 
 export function EquipmentPagination({ currentPage, totalPages }: { currentPage: number; totalPages: number }) {
@@ -26,7 +26,7 @@ export function EquipmentPagination({ currentPage, totalPages }: { currentPage: 
   };
   const previousIcon = lang === "ar" ? ChevronRight : ChevronLeft;
   const nextIcon = lang === "ar" ? ChevronLeft : ChevronRight;
-  const pages = pageWindow(currentPage, totalPages);
+  const pages = pageItems(currentPage, totalPages);
 
   return (
     <nav aria-label="Pagination" className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
@@ -43,7 +43,9 @@ export function EquipmentPagination({ currentPage, totalPages }: { currentPage: 
         })()}
         <span className="hidden sm:inline">{t.catalogue.previous}</span>
       </Link>
-      {pages.map((page) => (
+      {pages.map((page) => typeof page === "string" ? (
+        <span key={page} aria-hidden="true" className="grid h-11 min-w-7 place-items-center text-sm text-stone-400">…</span>
+      ) : (
         <Link
           key={page}
           href={pageHref(page)}

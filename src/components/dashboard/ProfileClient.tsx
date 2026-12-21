@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, Handshake, Loader2, LogOut, Package, Star } from "lucide-react";
+import { CalendarDays, Check, Handshake, Loader2, LogOut, Package, ShieldCheck, Star } from "lucide-react";
 import { Avatar } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Button, inputCls, labelCls, cardCls, Spinner } from "@/components/ui";
@@ -83,8 +83,8 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-lg font-black text-slate-900">{user.name}</p>
-            {user.verificationStatus === "verified" && (
-              <VerifiedBadge size={18} showLabel label="Verified" />
+            {identityStatus === "verified" && (
+              <VerifiedBadge size={16} showLabel label="هوية مؤكدة" />
             )}
           </div>
           <p className="text-sm text-slate-400" dir="ltr">{user.email}</p>
@@ -102,15 +102,18 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
 
       {msg && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 animate-fade-in">{msg}</div>}
 
-      <section className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6" dir="rtl">
+      <section className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm" dir="rtl">
+        <div className="h-1.5 bg-gradient-to-l from-[#e47724] via-[#34744f] to-[#14432f]" />
+        <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div><h3 className="text-sm font-black text-zinc-900">تأكيد الهوية</h3><p className="mt-1 text-xs leading-6 text-stone-500">التأكيد كيساعد يحافظ على الثقة فالمعاملات.</p></div>
+          <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-[#14432f]"><ShieldCheck className="h-5 w-5"/></span><div><h3 className="text-sm font-black text-zinc-900">تأكيد الهوية</h3><p className="mt-1 text-xs leading-6 text-stone-500">التأكيد كيساعد يحافظ على الثقة فالمعاملات.</p></div></div>
           <span className={cn("rounded-full px-3 py-1.5 text-xs font-black", identityStatus === "verified" ? "bg-emerald-50 text-emerald-800" : identityStatus === "pending" ? "bg-amber-50 text-amber-800" : identityStatus === "rejected" ? "bg-rose-50 text-rose-800" : "bg-stone-100 text-stone-700")}>
             {identityStatus === "verified" ? "مؤكد ✓" : identityStatus === "pending" ? "قيد المراجعة" : identityStatus === "rejected" ? "مرفوض" : "غير مؤكد"}
           </span>
         </div>
         {identityStatus === "rejected" && user.identityRejectionReason && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-800">السبب: {user.identityRejectionReason}</p>}
         {identityStatus !== "verified" && identityStatus !== "pending" && <Link href="/verify-identity" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#14432f] px-4 text-sm font-bold text-white">{identityStatus === "rejected" ? "عاود التأكيد" : "بدا تأكيد الهوية"}</Link>}
+        </div>
       </section>
 
       <div className={cardCls + " p-6"}>

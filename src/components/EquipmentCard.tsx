@@ -2,22 +2,15 @@
 
 import Link from "next/link";
 import { Camera, HardHat, MapPin, Star, Tent, Tractor, Truck, Wheat, Wrench } from "lucide-react";
-import { SmartImage, Avatar } from "./Media";
+import { SmartImage } from "./Media";
+import { AccountIdentity } from "./AccountIdentity";
 import { FavoriteButton } from "./FavoriteButton";
-import { VerifiedBadge } from "./VerifiedBadge";
 import { useLang } from "./LanguageProvider";
 import { CATEGORY_MAP } from "@/lib/constants";
 import { categoryLabel, cityLabel } from "@/lib/i18n";
-import { formatMad, cn } from "@/lib/utils";
+import { formatMad, cn, timeAgo } from "@/lib/utils";
 
-const categoryIcons = {
-  construction: HardHat,
-  agriculture: Tractor,
-  photography: Camera,
-  events: Tent,
-  household: Wrench,
-  transport: Truck,
-};
+const categoryIcons = { construction: HardHat, agriculture: Tractor, photography: Camera, events: Tent, household: Wrench, transport: Truck };
 
 export type CardListing = {
   id: string;
@@ -32,6 +25,7 @@ export type CardListing = {
   featured: boolean;
   status?: string;
   views?: number;
+  createdAt?: Date | string;
   ratingAvg: number;
   reviewCount: number;
   owner: {
@@ -46,89 +40,47 @@ export type CardListing = {
 
 export function EquipmentCard({ item, favorite = false }: { item: CardListing; favorite?: boolean }) {
   const { lang, t } = useLang();
-  const cat = CATEGORY_MAP[item.category];
-    const CategoryIcon = categoryIcons[item.category as keyof typeof categoryIcons] ?? Wheat;
-  const isVerified = item.owner.identityStatus === "verified";
+  const category = CATEGORY_MAP[item.category];
+  const CategoryIcon = categoryIcons[item.category as keyof typeof categoryIcons] ?? Wheat;
+  const verified = item.owner.identityStatus === "verified";
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-xl">
-      <Link href={`/equipment/${item.id}`} className="flex flex-1 flex-col">
+    <article className="group flex h-full min-h-[310px] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg active:scale-[.99]">
       <div className="relative">
-        <SmartImage
-          src={item.images[0]}
-          alt={item.title}
-          gradient="from-stone-200 to-stone-300"
-          className="aspect-[4/3] w-full"
-          imgClassName="group-hover:scale-[1.03]"
-        />
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
-          <span className="inline-flex max-w-[75%] items-center gap-1.5 truncate rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-zinc-800 shadow-xs">
-            <CategoryIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-            <span className="truncate">{item.subcategory ?? (cat ? categoryLabel(cat, lang) : item.category)}</span>
-          </span>
-          <FavoriteButton equipmentId={item.id} initial={favorite} />
-        </div>
-
-        {item.featured && (
-          <div className="absolute bottom-3 start-3">
-            <span className="rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-black text-zinc-950 shadow-xs">
-              {t.common.featuredBadge}
-            </span>
-          </div>
-        )}
-        {item.status === "pending" && (
-          <div className="absolute bottom-3 start-3">
-            <span className="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white">
-              {t.common.pending}
-            </span>
-          </div>
-        )}
-        {item.status === "rejected" && (
-          <div className="absolute bottom-3 start-3">
-            <span className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white">
-              {t.common.rejected}
-            </span>
-          </div>
-        )}
+        <Link href={`/equipment/${item.id}`} aria-label={item.title} className="block overflow-hidden">
+          <SmartImage
+            src={item.images[0]}
+            alt={item.title}
+            gradient="from-stone-200 to-stone-300"
+            className="aspect-[4/3] w-full"
+            imgClassName="transition duration-500 group-hover:scale-[1.035]"
+          />
+        </Link>
+        <span className="absolute start-2 top-2 inline-flex max-w-[calc(100%-3.5rem)] items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[10px] font-extrabold text-zinc-800 shadow-sm sm:start-3 sm:top-3 sm:text-[11px]">
+          <CategoryIcon className="h-3.5 w-3.5 shrink-0 text-[#14432f]" strokeWidth={1.8} />
+          <span className="truncate">{item.subcategory ?? (category ? categoryLabel(category, lang) : item.category)}</span>
+        </span>
+        <div className="absolute end-2 top-2 sm:end-3 sm:top-3"><FavoriteButton equipmentId={item.id} initial={favorite} /></div>
+        {verified && <span className="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[10px] font-extrabold text-[#14432f] shadow-sm">موثق</span>}
+        {item.featured && <span className="absolute bottom-2 end-2 rounded-lg bg-orange-400 px-2 py-1 text-[10px] font-black text-zinc-950 shadow-sm">{t.common.featuredBadge}</span>}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="mb-1.5 flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 min-h-[2.6rem] text-sm font-extrabold leading-[1.35] text-zinc-900 group-hover:text-[#14432f]">
-            {item.title}
-          </h3>
+      <Link href={`/equipment/${item.id}`} className="flex flex-1 flex-col px-3.5 pb-3 pt-3.5 sm:px-4">
+        <h3 className="line-clamp-2 min-h-[2.6rem] text-sm font-extrabold leading-[1.35] text-zinc-900 group-hover:text-[#14432f] sm:text-[15px]">{item.title}</h3>
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-base font-black text-[#14432f] sm:text-lg">
+            {item.priceDay.toLocaleString("fr-MA")} <span className="text-[11px] font-bold text-stone-500">{t.common.madPerDay}</span>
+          </p>
+          {item.ratingAvg > 0 && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-zinc-700"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400"/>{item.ratingAvg.toFixed(1)}<span className="font-normal text-stone-400">({item.reviewCount})</span></span>}
         </div>
-
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
-          <span className={cn("inline-flex items-center gap-1", item.ratingAvg > 0 && "font-bold text-zinc-800")}>
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            {item.ratingAvg > 0 ? item.ratingAvg.toFixed(1) : t.common.newBadge}
-            {item.reviewCount > 0 && <span className="font-normal text-stone-400">({item.reviewCount})</span>}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5 text-stone-400" />
-            {cityLabel(item.city, lang)}
-          </span>
+        <div className="mt-2 flex min-w-0 items-center gap-2 text-[11px] text-stone-500">
+          <span className="inline-flex min-w-0 items-center gap-1 truncate"><MapPin className="h-3.5 w-3.5 shrink-0 text-stone-400"/>{cityLabel(item.city, lang)}</span>
+          {item.createdAt && <><span className="text-stone-300">·</span><span className="shrink-0">{timeAgo(item.createdAt)}</span></>}
         </div>
-
-        <div className="mt-auto flex items-end justify-between border-t border-stone-100 pt-3">
-          <div>
-            <p className="text-base font-black leading-none text-zinc-900">
-              {item.priceDay.toLocaleString("fr-MA")}{" "}
-              <span className="text-xs font-bold text-stone-500">{t.common.madPerDay}</span>
-            </p>
-            <p className="mt-1 text-[11px] font-semibold text-stone-400">
-              {formatMad(item.priceWeek)} {t.common.perWeek}
-            </p>
-          </div>
-        </div>
-      </div>
+        <p className={cn("mt-auto pt-2 text-[10px] font-semibold text-stone-400", !item.createdAt && "hidden")}>{formatMad(item.priceWeek)} {t.common.perWeek}</p>
       </Link>
-      <Link href={`/users/${item.owner.id}`} className="flex items-center gap-2.5 border-t border-stone-100 px-4 py-3 hover:bg-stone-50">
-        <Avatar name={item.owner.name} src={item.owner.avatarUrl} size={30} />
-        <span className="min-w-0 flex-1 truncate text-xs font-bold text-stone-700">{item.owner.name}</span>
-        {isVerified && <VerifiedBadge size={16} label={t.common.verifiedOwner} />}
-      </Link>
+
+      <AccountIdentity userId={item.owner.id} name={item.owner.name} avatarUrl={item.owner.avatarUrl} verified={verified} size={30} className="min-h-12 border-t border-stone-100 px-3.5 py-2.5 hover:bg-stone-50 sm:px-4" nameClassName="text-xs text-stone-700" />
     </article>
   );
 }

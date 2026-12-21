@@ -132,7 +132,7 @@ export function EquipmentFilters() {
   );
 
   return (
-    <div className="mt-6">
+    <div className="sticky top-16 z-30 -mx-4 mt-4 bg-[#f8faf8]/95 px-4 py-2 backdrop-blur sm:top-[72px] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div className="hidden rounded-2xl border border-stone-200 bg-stone-50/70 p-3 lg:block">
         <div className="grid gap-2.5 lg:grid-cols-[minmax(14rem,2fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_auto]">
           {controls}

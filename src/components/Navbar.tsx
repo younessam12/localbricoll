@@ -98,7 +98,7 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
         <button type="button" onClick={() => setOpen(true)} aria-label={lang === "fr" ? "Ouvrir le menu" : "فتح القائمة"} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700 hover:bg-stone-100"><Menu className="h-5 w-5"/></button>
         <Link href="/" aria-label="LocalBrico" className="flex min-w-0 flex-1 items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png?v=2" alt={siteConfig.siteName || "LocalBrico"} className="h-9 w-auto max-w-[92px] object-contain"/>
+          <img src="/logo.png?v=2" alt={siteConfig.siteName || "LocalBrico"} className="h-11 w-auto max-w-[min(43vw,174px)] object-contain"/>
         </Link>
         <Link href={`/dashboard/messages?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700 hover:bg-stone-100" aria-label={t.nav.messages}><MessageCircle className="h-5 w-5"/>{unread>0&&<span className="absolute end-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{unread}</span>}</Link>
         <Link href={`/notifications?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700 hover:bg-stone-100" aria-label="الإشعارات"><Bell className="h-5 w-5"/>{notificationUnread>0&&<span className="absolute end-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{notificationUnread}</span>}</Link>

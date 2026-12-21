@@ -1,5 +1,94 @@
 "use client";
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserRoundPlus, UserRoundCheck } from "lucide-react";
-export function FollowButton({userId,initialFollowing}:{userId:string;initialFollowing:boolean}){const[following,setFollowing]=useState(initialFollowing);const[busy,setBusy]=useState(false);const[error,setError]=useState("");const router=useRouter();async function toggle(){setBusy(true);setError("");const r=await fetch(`/api/follows/${userId}`,{method:following?"DELETE":"POST"});const data=await r.json().catch(()=>({}));setBusy(false);if(r.status===401){window.location.assign(`/auth/login?next=${encodeURIComponent(window.location.pathname)}`);return;}if(!r.ok){setError(data.error||"ما قدرناش نبدلو المتابعة.");return;}setFollowing(!following);router.refresh();}return <div className="flex flex-col items-end gap-1"><button disabled={busy} onClick={()=>void toggle()} className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold transition ${following?"border border-stone-300 bg-white text-stone-700":"bg-[#14432f] text-white hover:bg-[#103624]"}`}>{following?<UserRoundCheck className="h-4 w-4"/>:<UserRoundPlus className="h-4 w-4"/>}{following?"كتابعو":"تابع"}</button>{error&&<span className="text-xs text-rose-700">{error}</span>}</div>;}
+import { Check, LoaderCircle, UserRoundPlus } from "lucide-react";
+
+function publishCount(userId: string, count: number | undefined) {
+  if (typeof count === "number") window.dispatchEvent(new CustomEvent("localbrico:follow-count", { detail: { userId, count } }));
+}
+
+export function FollowButton({
+  userId,
+  initialFollowing,
+  initialFollowerCount,
+}: {
+  userId: string;
+  initialFollowing: boolean;
+  initialFollowerCount?: number;
+}) {
+  const [following, setFollowing] = useState(initialFollowing);
+  const [followerCount, setFollowerCount] = useState(initialFollowerCount);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const router = useRouter();
+
+  useEffect(() => {
+    setFollowing(initialFollowing);
+    setFollowerCount(initialFollowerCount);
+  }, [initialFollowing, initialFollowerCount]);
+
+  async function toggle() {
+    if (busy) return;
+    const nextFollowing = !following;
+    const previousFollowing = following;
+    const previousCount = followerCount;
+    setFollowing(nextFollowing);
+    if (typeof previousCount === "number") setFollowerCount(Math.max(0, previousCount + (nextFollowing ? 1 : -1)));
+    if (typeof previousCount === "number") publishCount(userId, Math.max(0, previousCount + (nextFollowing ? 1 : -1)));
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/follows/${encodeURIComponent(userId)}`, { method: nextFollowing ? "POST" : "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        setFollowing(previousFollowing);
+        setFollowerCount(previousCount);
+        publishCount(userId, previousCount);
+        window.location.assign(`/auth/login?next=${encodeURIComponent(window.location.pathname)}`);
+        return;
+      }
+      if (!response.ok) throw new Error(data.error || "ما قدرناش نبدلو المتابعة. عاود المحاولة.");
+      if (typeof data.followerCount === "number") { setFollowerCount(data.followerCount); publishCount(userId, data.followerCount); }
+      router.refresh();
+    } catch (reason) {
+      setFollowing(previousFollowing);
+      setFollowerCount(previousCount);
+      publishCount(userId, previousCount);
+      setError(reason instanceof Error ? reason.message : "وقع مشكل فالأنترنت. عاود المحاولة.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void toggle()}
+        aria-pressed={following}
+        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-wait disabled:opacity-65 ${following ? "border border-emerald-200 bg-emerald-50 text-[#14432f]" : "bg-[#14432f] text-white hover:bg-[#103624]"}`}
+      >
+        {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : following ? <Check className="h-4 w-4" /> : <UserRoundPlus className="h-4 w-4" />}
+        {busy ? "كنحدّثو…" : following ? "كنتابعو" : "تابع"}
+        {typeof followerCount === "number" && <span className="border-s border-current/20 ps-2 tabular-nums">{followerCount}</span>}
+      </button>
+      {error && <span role="alert" className="max-w-56 text-start text-xs leading-5 text-rose-700">{error}</span>}
+    </div>
+  );
+}
+
+export function FollowerCount({ userId, initialCount }: { userId: string; initialCount: number }) {
+  const [count, setCount] = useState(initialCount);
+  useEffect(() => setCount(initialCount), [initialCount]);
+  useEffect(() => {
+    const update = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId: string; count: number }>).detail;
+      if (detail?.userId === userId) setCount(detail.count);
+    };
+    window.addEventListener("localbrico:follow-count", update);
+    return () => window.removeEventListener("localbrico:follow-count", update);
+  }, [userId]);
+  return <>{count}</>;
+}
