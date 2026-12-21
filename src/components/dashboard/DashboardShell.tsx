@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   Menu,
   MessagesSquare,
+  MessageCircle,
   PackagePlus,
   ReceiptText,
   ShieldCheck,
@@ -48,12 +49,14 @@ type AccountNotice = { id: string; title: string; message: string };
 export function DashboardShell({
   user,
   unread,
+  notificationUnread = 0,
   pendingVerifications = 0,
   moderationNotifications = [],
   children,
 }: {
   user: ShellUser;
   unread: number;
+  notificationUnread?: number;
   pendingVerifications?: number;
   moderationNotifications?: AccountNotice[];
   children: ReactNode;
@@ -242,20 +245,24 @@ export function DashboardShell({
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 truncate text-sm font-black text-zinc-900">
               <span>{isFr ? `Bonjour, ${user.name.split(" ")[0]}` : `مرحباً، ${user.name.split(" ")[0]}`}</span>
-              {user.verificationStatus === "verified" && <VerifiedBadge size={16} />}
+              {user.identityStatus === "verified" && <VerifiedBadge size={16} />}
             </p>
             <p className="hidden text-[11px] text-stone-400 sm:block">
               {new Intl.DateTimeFormat(isFr ? "fr-MA" : "ar-MA", { dateStyle: "full" }).format(new Date())}
             </p>
           </div>
           <LangToggle />
-          <Link href="/dashboard/messages" className="relative rounded-xl p-2 text-stone-500 hover:bg-stone-100">
+          <Link href="/notifications" className="relative rounded-xl p-2 text-stone-500 hover:bg-stone-100" aria-label="الإشعارات">
             <Bell className="h-5 w-5" />
-            {unread > 0 && (
+            {notificationUnread > 0 && (
               <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">
-                {unread}
+                {notificationUnread}
               </span>
             )}
+          </Link>
+          <Link href="/dashboard/messages" className="relative rounded-xl p-2 text-stone-500 hover:bg-stone-100" aria-label="الرسائل">
+            <MessageCircle className="h-5 w-5" />
+            {unread > 0 && <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{unread}</span>}
           </Link>
           <Link href="/dashboard/profile">
             <Avatar name={user.name} src={user.avatarUrl} size={36} />

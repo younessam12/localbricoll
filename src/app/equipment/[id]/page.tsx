@@ -29,6 +29,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { Avatar, SmartImage } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { ReportButton } from "@/components/ReportDialog";
+import { ListingComments } from "@/components/ListingComments";
 import { Stars, Badge } from "@/components/ui";
 import { CATEGORY_MAP, EQUIPMENT_STATUS } from "@/lib/constants";
 import { getListingById, getRecommendations, getFavoriteIds } from "@/lib/data";
@@ -100,7 +101,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                     <CategoryIcon className="h-3.5 w-3.5" strokeWidth={1.8} /> {item.subcategory ?? cat?.name}
                   </span>
                   {item.featured && <Badge className="border-0 bg-amber-100 text-amber-800"><Star className="h-3 w-3 fill-current" /> إعلان مميز</Badge>}
-                  {item.owner.verificationStatus === "verified" && (
+                  {item.owner.identityStatus === "verified" && (
                     <VerifiedBadge size={17} showLabel label="مالك موثّق" />
                   )}
                   {planBadge && <Badge className="border-0 bg-stone-100 text-zinc-800"><BadgeCheck className="h-3 w-3" /> {planBadge}</Badge>}
@@ -180,7 +181,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                       <Avatar name={r.renter.name} src={r.renter.avatarUrl} size={42} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Link href={`/users/${r.renter.id}`} className="text-sm font-extrabold text-slate-900 hover:text-[#14432f]">{r.renter.name}</Link>
+                          <div className="flex items-center gap-1.5"><Link href={`/users/${r.renter.id}`} className="text-sm font-extrabold text-slate-900 hover:text-[#14432f]">{r.renter.name}</Link>{r.renter.identityStatus==="verified"&&<VerifiedBadge size={14}/>}</div>
                           <span className="text-[11px] text-slate-400">{formatDate(r.createdAt)}</span>
                         </div>
                         <Stars value={r.rating} size={13} className="my-1" />
@@ -191,6 +192,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                 </ul>
               )}
             </section>
+            <ListingComments listingId={item.id} ownerId={item.ownerId} viewerId={user?.id}/>
           </div>
 
           {/* Sticky aside */}
@@ -216,7 +218,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-sm font-extrabold text-slate-900">
                     <Link href={`/users/${item.owner.id}`} className="hover:text-[#14432f]">{item.owner.name}</Link>
-                    {item.owner.verificationStatus === "verified" && <VerifiedBadge size={16} label="مالك موثّق" />}
+                    {item.owner.identityStatus === "verified" && <VerifiedBadge size={16} label="مالك موثّق" />}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">

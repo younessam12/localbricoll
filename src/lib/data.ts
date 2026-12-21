@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, or, ilike, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import {
   users,
@@ -10,6 +10,7 @@ import {
   messages,
   disputes,
   payouts,
+  accountNotifications,
   type User,
   type Equipment as EquipmentRow,
 } from "@/db/schema";
@@ -361,6 +362,12 @@ export async function getUnreadCount(userId: string): Promise<number> {
     .select({ n: sql<number>`count(*)::int` })
     .from(messages)
     .where(and(eq(messages.receiverId, userId), eq(messages.read, false)));
+  return rows[0]?.n ?? 0;
+}
+
+export async function getUnreadNotificationsCount(userId: string): Promise<number> {
+  const rows = await db.select({ n: sql<number>`count(*)::int` }).from(accountNotifications)
+    .where(and(eq(accountNotifications.userId, userId), isNull(accountNotifications.readAt)));
   return rows[0]?.n ?? 0;
 }
 

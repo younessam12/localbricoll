@@ -57,9 +57,10 @@ type NavUser = {
   role: string;
   isAdmin: boolean;
   verificationStatus?: string;
+  identityStatus?: string;
 } | null;
 
-export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
+export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser; unread: number; notificationUnread?: number }) {
   const { lang, t } = useLang();
   const siteConfig = useSiteConfig();
   const [open, setOpen] = useState(false);
@@ -122,16 +123,20 @@ export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
 
           {user ? (
             <>
-              <Link href="/dashboard/favorites" className="flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label={t.nav.favorites}>
-                <Heart className="h-5 w-5" />
+              <Link href="/notifications" className="relative flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label="الإشعارات">
+                <Bell className="h-5 w-5" />
+                {notificationUnread > 0 && <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{notificationUnread}</span>}
               </Link>
               <Link href="/dashboard/messages" className="relative flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label={t.nav.messages}>
                 <MessageCircle className="h-5 w-5" />
                 {unread > 0 && (
-                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">
+                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">
                     {unread}
                   </span>
                 )}
+              </Link>
+              <Link href="/dashboard/favorites" className="flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label={t.nav.favorites}>
+                <Heart className="h-5 w-5" />
               </Link>
               <div className="relative hidden lg:block">
                 <button
@@ -142,11 +147,7 @@ export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
                 >
                   <Avatar name={user.name} src={user.avatarUrl} size={34} />
                   <span className="max-w-28 truncate text-sm font-bold text-zinc-700">{user.name.trim().split(/\s+/)[0]}</span>
-                  {user.verificationStatus === "verified" && (
-                    <span className="absolute -bottom-0.5 -end-0.5 rounded-full bg-white p-0.5 shadow-xs">
-                      <VerifiedBadge size={13} />
-                    </span>
-                  )}
+                  {user.identityStatus === "verified" && <VerifiedBadge size={14} />}
                 </button>
                 {menu && (
                   <>
@@ -155,10 +156,10 @@ export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
                       <div className="border-b border-stone-100 px-4 py-2.5">
                         <div className="flex items-center gap-1.5">
                           <p className="truncate text-sm font-extrabold text-zinc-900">{user.name}</p>
-                          {user.verificationStatus === "verified" && <VerifiedBadge size={15} />}
+                          {user.identityStatus === "verified" && <VerifiedBadge size={15} />}
                         </div>
                         <p className="mt-0.5 text-xs font-semibold text-stone-500">
-                          {user.verificationStatus === "verified"
+                          {user.identityStatus === "verified"
                             ? <span className="inline-flex items-center gap-1"><BadgeCheck className="h-3.5 w-3.5" /> {t.common.verified}</span>
                             : user.verificationStatus === "pending"
                               ? <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> {t.common.pending}</span>
@@ -210,10 +211,8 @@ export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
               <Link href="/dashboard/favorites" aria-label={t.nav.favorites} className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 transition hover:bg-stone-100">
                 <Heart className="h-5 w-5" />
               </Link>
-              <Link href="/dashboard/messages" aria-label={t.nav.messages} className="relative flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 transition hover:bg-stone-100">
-                <MessageCircle className="h-5 w-5" />
-                {unread > 0 && <span className="absolute end-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">{unread}</span>}
-              </Link>
+              <Link href="/auth/login?next=%2Fnotifications" aria-label="الإشعارات" className="relative flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 transition hover:bg-stone-100"><Bell className="h-5 w-5" /></Link>
+              <Link href="/auth/login?next=%2Fdashboard%2Fmessages" aria-label={t.nav.messages} className="relative flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 transition hover:bg-stone-100"><MessageCircle className="h-5 w-5" /></Link>
             </>
           )}
           {user ? (
@@ -224,7 +223,7 @@ export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
               aria-label={user.name}
             >
               <Avatar name={user.name} src={user.avatarUrl} size={34} />
-              {user.verificationStatus === "verified" && (
+              {user.identityStatus === "verified" && (
                 <span className="absolute -bottom-0.5 -end-0.5 rounded-full bg-white p-0.5 shadow-xs">
                   <VerifiedBadge size={13} />
                 </span>
@@ -257,7 +256,7 @@ export function Navbar({ user, unread }: { user: NavUser; unread: number }) {
             </div>
             {user ? (
               <nav className="grid gap-1 border-b border-stone-100 p-3">
-                <p className="truncate px-3 pb-1 text-sm font-extrabold text-zinc-900">{user.name}</p>
+                <p className="flex items-center gap-1.5 truncate px-3 pb-1 text-sm font-extrabold text-zinc-900">{user.name}{user.identityStatus==="verified"&&<VerifiedBadge size={14}/>}</p>
                 <MobileMenuLink href="/dashboard/profile" icon={<User className="h-5 w-5" />} onClick={() => setOpen(false)}>{t.nav.profile}</MobileMenuLink>
                 <MobileMenuLink href="/dashboard/equipment" icon={<Package className="h-5 w-5" />} onClick={() => setOpen(false)}>{t.nav.myEquipment}</MobileMenuLink>
                 <MobileMenuLink href="/dashboard/bookings" icon={<CalendarCheck className="h-5 w-5" />} onClick={() => setOpen(false)}>{t.nav.myBookings}</MobileMenuLink>

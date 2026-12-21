@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { equipment, users } from "@/db/schema";
+import { accountNotifications, equipment, follows, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
@@ -86,6 +86,9 @@ export async function POST(req: Request) {
         status: "active",
       })
       .returning({ id: equipment.id, status: equipment.status });
+
+    const followers = await db.select({ followerId: follows.followerId }).from(follows).where(eq(follows.followingId, user.id));
+    if (followers.length) await db.insert(accountNotifications).values(followers.map(({ followerId }) => ({ userId: followerId, actorId: user.id, type: "new_listing", title: "إعلان جديد من حساب كاتتابعو", message: `معدات جديدة: ${title}`, href: `/equipment/${rows[0].id}`, listingId: rows[0].id })));
 
     // Renters who publish their first item become dual-role users
     if (user.role === "renter") {

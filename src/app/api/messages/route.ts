@@ -1,82 +1,73 @@
 import { NextResponse } from "next/server";
+import { and, desc, eq, lt, or } from "drizzle-orm";
 import { db } from "@/db";
-import { messages, users } from "@/db/schema";
-import { eq, and, or, asc } from "drizzle-orm";
+import { blocks, chatPresence, equipment, follows, messages, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { safeUser } from "@/lib/data";
 
-export async function GET(req: Request) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "auth" }, { status: 401 });
-  const url = new URL(req.url);
-  const other = url.searchParams.get("other");
+export const dynamic = "force-dynamic";
+const publicPerson = (user: { id: string; name: string; avatarUrl: string | null; identityStatus: string; city?: string | null }) => ({ id: user.id, name: user.name, avatarUrl: user.avatarUrl, identityStatus: user.identityStatus, ...(user.city ? { city: user.city } : {}) });
 
-  if (!other) {
-    const rows = await db.query.messages.findMany({
-      where: or(eq(messages.senderId, user.id), eq(messages.receiverId, user.id)),
-      orderBy: [asc(messages.createdAt)],
-      with: { sender: true, receiver: true, equipment: true },
-    });
-    const groups = new Map<string, (typeof rows)[number] & { otherId: string; unread: number }>();
-    for (const m of rows) {
-      const otherId = m.senderId === user.id ? m.receiverId : m.senderId;
-      const prev = groups.get(otherId);
-      groups.set(otherId, { ...m, otherId, unread: (prev?.unread ?? 0) + (m.receiverId === user.id && !m.read ? 1 : 0) });
+export async function GET(request: Request) {
+  const current = await getCurrentUser();
+  if (!current) return NextResponse.json({ error: "auth" }, { status: 401 });
+  const url = new URL(request.url);
+  const otherId = url.searchParams.get("other");
+  const now = new Date();
+  await db.insert(chatPresence).values({ userId: current.id, lastSeenAt: now }).onConflictDoUpdate({ target: chatPresence.userId, set: { lastSeenAt: now } });
+
+  if (!otherId) {
+    const rows = await db.query.messages.findMany({ where: or(eq(messages.senderId, current.id), eq(messages.receiverId, current.id)), orderBy: [desc(messages.createdAt)], limit: 500, with: { equipment: true } });
+    const groups = new Map<string, { last: (typeof rows)[number]; unread: number }>();
+    for (const message of rows) {
+      const id = message.senderId === current.id ? message.receiverId : message.senderId;
+      const previous = groups.get(id);
+      groups.set(id, { last: previous?.last ?? message, unread: (previous?.unread ?? 0) + (message.receiverId === current.id && !message.read ? 1 : 0) });
     }
-    const otherIds = [...groups.keys()];
-    const people = otherIds.length
-      ? await db.select().from(users).where(or(...otherIds.map((id) => eq(users.id, id))))
-      : [];
-    const peopleMap = new Map(people.map((p) => [p.id, p]));
-    const conversations = [...groups.values()]
-      .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
-      .map((g) => ({
-        id: g.id,
-        content: g.content,
-        createdAt: g.createdAt,
-        unread: g.unread,
-        equipment: g.equipment ? { id: g.equipment.id, title: g.equipment.title } : null,
-        other: (() => {
-          const p = peopleMap.get(g.otherId);
-          return p ? safeUser(p) : null;
-        })(),
-      }));
+    const ids = [...groups.keys()];
+    const people = ids.length ? await db.select().from(users).where(or(...ids.map((id) => eq(users.id, id)))) : [];
+    const presences = ids.length ? await db.select().from(chatPresence).where(or(...ids.map((id) => eq(chatPresence.userId, id)))) : [];
+    const presenceMap = new Map(presences.map((presence) => [presence.userId, presence]));
+    const conversations = [...groups.entries()].flatMap(([id, group]) => {
+      const person = people.find((candidate) => candidate.id === id);
+      if (!person) return [];
+      const presence = presenceMap.get(id);
+      return [{ id: group.last.id, content: group.last.imageUrl ? "صورة" : group.last.content, createdAt: group.last.createdAt, unread: group.unread,
+        equipment: group.last.equipment ? { id: group.last.equipment.id, title: group.last.equipment.title } : null,
+        other: { ...publicPerson(person), online: Boolean(presence && now.getTime() - presence.lastSeenAt.getTime() < 90_000), lastSeenAt: presence?.lastSeenAt.toISOString() ?? person.lastSeenAt?.toISOString() ?? null },
+        typing: Boolean(presence?.typingToId === current.id && presence.lastSeenAt.getTime() > now.getTime() - 12_000) }];
+    }).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
     return NextResponse.json({ conversations });
   }
 
-  const rows = await db.query.messages.findMany({
-    where: or(
-      and(eq(messages.senderId, user.id), eq(messages.receiverId, other)),
-      and(eq(messages.senderId, other), eq(messages.receiverId, user.id))
-    ),
-    orderBy: [asc(messages.createdAt)],
-    with: { equipment: true },
-  });
-  await db
-    .update(messages)
-    .set({ read: true })
-    .where(and(eq(messages.senderId, other), eq(messages.receiverId, user.id), eq(messages.read, false)));
-  const otherRows = await db.select().from(users).where(eq(users.id, other)).limit(1);
-  return NextResponse.json({
-    thread: rows,
-    other: otherRows[0] ? safeUser(otherRows[0]) : null,
-  });
+  if (otherId === current.id) return NextResponse.json({ error: "ما تقدرش تراسل الحساب ديالك." }, { status: 400 });
+  const [other] = await db.select().from(users).where(eq(users.id, otherId)).limit(1);
+  if (!other) return NextResponse.json({ error: "الحساب ما تلقيناهش." }, { status: 404 });
+  const blockRows = await db.select({ blockerId: blocks.blockerId }).from(blocks).where(or(and(eq(blocks.blockerId, current.id), eq(blocks.blockedId, otherId)), and(eq(blocks.blockerId, otherId), eq(blocks.blockedId, current.id))));
+  const blockedByMe = blockRows.some((block) => block.blockerId === current.id);
+  const blockedByOther = blockRows.some((block) => block.blockerId === otherId);
+  const beforeValue = url.searchParams.get("before");
+  const before = beforeValue ? new Date(beforeValue) : null;
+  const pair = or(and(eq(messages.senderId, current.id), eq(messages.receiverId, otherId)), and(eq(messages.senderId, otherId), eq(messages.receiverId, current.id)));
+  const threadRows = await db.query.messages.findMany({ where: before && !Number.isNaN(before.getTime()) ? and(pair, lt(messages.createdAt, before)) : pair, orderBy: [desc(messages.createdAt)], limit: 50, with: { equipment: true } });
+  const thread = threadRows.reverse();
+  if (!before && !blockedByMe && !blockedByOther) await db.update(messages).set({ read: true }).where(and(eq(messages.senderId, otherId), eq(messages.receiverId, current.id), eq(messages.read, false)));
+  const [presence] = await db.select().from(chatPresence).where(eq(chatPresence.userId, otherId)).limit(1);
+  const [follow] = await db.select({ id: follows.id }).from(follows).where(and(eq(follows.followerId, current.id), eq(follows.followingId, otherId))).limit(1);
+  return NextResponse.json({ thread, other: { ...publicPerson(other), lastSeenAt: presence?.lastSeenAt.toISOString() ?? other.lastSeenAt?.toISOString() ?? null }, online: Boolean(presence && now.getTime() - presence.lastSeenAt.getTime() < 90_000), typing: Boolean(presence?.typingToId === current.id && now.getTime() - presence.lastSeenAt.getTime() < 12_000), blockedByMe, blockedByOther, following: Boolean(follow) });
 }
 
-export async function POST(req: Request) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "auth" }, { status: 401 });
-  const body = await req.json();
+export async function POST(request: Request) {
+  const current = await getCurrentUser();
+  if (!current) return NextResponse.json({ error: "auth" }, { status: 401 });
+  let body: { receiverId?: string; content?: string; equipmentId?: string | null; imageUrl?: string | null };
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "الطلب ما مفهومش." }, { status: 400 }); }
   const receiverId = String(body.receiverId ?? "");
   const content = String(body.content ?? "").trim();
-  const equipmentId = body.equipmentId ? String(body.equipmentId) : null;
-  if (!receiverId || content.length < 1) return NextResponse.json({ error: "الرسالة فارغة" }, { status: 400 });
-  if (receiverId === user.id) return NextResponse.json({ error: "لا يمكن مراسلة نفسك" }, { status: 400 });
-  if (content.length > 2000) return NextResponse.json({ error: "الرسالة طويلة جداً" }, { status: 400 });
-
-  const row = await db
-    .insert(messages)
-    .values({ senderId: user.id, receiverId, content, equipmentId })
-    .returning();
-  return NextResponse.json({ ok: true, message: row[0] });
+  const imageUrl = body.imageUrl ? String(body.imageUrl) : null;
+  if (!receiverId || (!content && !imageUrl) || content.length > 2000) return NextResponse.json({ error: "الرسالة فارغة ولا طويلة." }, { status: 400 });
+  if (receiverId === current.id) return NextResponse.json({ error: "ما تقدرش تراسل الحساب ديالك." }, { status: 400 });
+  const [block] = await db.select({ id: blocks.id }).from(blocks).where(or(and(eq(blocks.blockerId, current.id), eq(blocks.blockedId, receiverId)), and(eq(blocks.blockerId, receiverId), eq(blocks.blockedId, current.id)))).limit(1);
+  if (block) return NextResponse.json({ error: "ما يمكنش تصيفط رسالة حيث واحد من الحسابين دار حظر." }, { status: 403 });
+  const [message] = await db.insert(messages).values({ senderId: current.id, receiverId, content, imageUrl, equipmentId: body.equipmentId || null }).returning();
+  return NextResponse.json({ ok: true, message });
 }

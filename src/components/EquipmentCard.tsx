@@ -40,6 +40,7 @@ export type CardListing = {
     avatarUrl?: string | null;
     plan?: string;
     verificationStatus?: string;
+    identityStatus?: string;
   };
 };
 
@@ -47,7 +48,7 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
   const { lang, t } = useLang();
   const cat = CATEGORY_MAP[item.category];
     const CategoryIcon = categoryIcons[item.category as keyof typeof categoryIcons] ?? Wheat;
-  const isVerified = item.owner.verificationStatus === "verified";
+  const isVerified = item.owner.identityStatus === "verified";
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-xl">

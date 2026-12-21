@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Ban } from "lucide-react";
 import type { ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
+import { getUnreadCount, getUnreadNotificationsCount } from "@/lib/data";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Logo } from "@/components/Logo";
 import { db } from "@/db";
@@ -35,8 +35,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     );
   }
 
-  const [unread, pendingVerifs, moderationNotifications] = await Promise.all([
+  const [unread, notificationUnread, pendingVerifs, moderationNotifications] = await Promise.all([
     getUnreadCount(user.id),
+    getUnreadNotificationsCount(user.id),
     user.isAdmin
       ? db
           .select({ n: sql<number>`count(*)::int` })
@@ -62,6 +63,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         identityNoticeSeenAt: user.identityNoticeSeenAt?.toISOString() ?? null,
       }}
       unread={unread}
+      notificationUnread={notificationUnread}
       pendingVerifications={pendingVerifs[0]?.n ?? 0}
       moderationNotifications={moderationNotifications}
     >

@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { getCurrentUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
+import { getUnreadCount, getUnreadNotificationsCount } from "@/lib/data";
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
-  const unread = user ? await getUnreadCount(user.id) : 0;
+  const [unread, notificationUnread] = user ? await Promise.all([getUnreadCount(user.id), getUnreadNotificationsCount(user.id)]) : [0, 0];
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar
@@ -19,10 +19,12 @@ export async function SiteShell({ children }: { children: ReactNode }) {
                 role: user.role,
                 isAdmin: user.isAdmin,
                 verificationStatus: user.verificationStatus,
+                identityStatus: user.identityStatus,
               }
             : null
         }
         unread={unread}
+        notificationUnread={notificationUnread}
       />
       <main className="flex-1">{children}</main>
       <Footer />

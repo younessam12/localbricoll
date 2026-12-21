@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Flag, LoaderCircle, X } from "lucide-react";
 
 const reasons = ["كينصب", "كيكذب في الإعلان", "حساب مزور", "كيطلب الفلوس قبل", "تحرش ولا سبان", "صور مسروقة", "سبب آخر"];
-export function ReportButton({ userId, listingId, ownProfile = false }: { userId: string; listingId?: string; ownProfile?: boolean }) {
+export function ReportButton({ userId, listingId, commentId, ownProfile = false }: { userId: string; listingId?: string; commentId?: string; ownProfile?: boolean }) {
   const [open, setOpen] = useState(false); const [reason, setReason] = useState(reasons[0]); const [details, setDetails] = useState(""); const [files, setFiles] = useState<File[]>([]); const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [success, setSuccess] = useState(false);
   if (ownProfile) return null;
   async function submit(event: React.FormEvent) {
-    event.preventDefault(); setBusy(true); setError(""); const body = new FormData(); body.set("reported_user_id", userId); if (listingId) body.set("listing_id", listingId); body.set("reason", reason); body.set("details", details); files.slice(0, 3).forEach((file) => body.append("evidence", file));
+    event.preventDefault(); setBusy(true); setError(""); const body = new FormData(); body.set("reported_user_id", userId); if (listingId) body.set("listing_id", listingId); if (commentId) body.set("comment_id", commentId); body.set("reason", reason); body.set("details", details); files.slice(0, 3).forEach((file) => body.append("evidence", file));
     try { const response = await fetch("/api/reports", { method: "POST", body }); const data = await response.json().catch(() => ({})); if (response.status === 401) { window.location.assign(`/auth/login?next=${encodeURIComponent(window.location.pathname)}`); return; } if (!response.ok) { setError(data.error || "ما قدرناش نصيفطو البلاغ."); return; } setSuccess(true); }
     catch { setError("وقع مشكل فالأنترنت. عاود المحاولة."); } finally { setBusy(false); }
   }

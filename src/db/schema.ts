@@ -251,6 +251,7 @@ export const messages = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     equipmentId: uuid("equipment_id").references(() => equipment.id, { onDelete: "set null" }),
     content: text("content").notNull(),
+    imageUrl: text("image_url"),
     read: boolean("read").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -339,6 +340,7 @@ export const reports = pgTable("reports", {
   reporterId: uuid("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   reportedUserId: uuid("reported_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   listingId: uuid("listing_id").references(() => equipment.id, { onDelete: "set null" }),
+  commentId: uuid("comment_id"),
   reason: varchar("reason", { length: 80 }).notNull(),
   details: text("details").notNull(),
   evidenceUrls: jsonb("evidence_urls").$type<string[]>().notNull().default([]),
@@ -369,9 +371,53 @@ export const accountNotifications = pgTable("account_notifications", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 180 }).notNull(),
   message: text("message").notNull(),
+  type: varchar("type", { length: 30 }).notNull().default("moderation"),
+  actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+  href: text("href"),
+  listingId: uuid("listing_id").references(() => equipment.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   readAt: timestamp("read_at", { withTimezone: true }),
 }, (t) => ({ userCreatedIdx: index("account_notifications_user_created_idx").on(t.userId, t.createdAt) }));
+
+export const follows = pgTable("follows", {
+  id: uuid().primaryKey().defaultRandom(),
+  followerId: uuid("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  followingId: uuid("following_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({
+  pairUnique: uniqueIndex("follows_pair_unique").on(t.followerId, t.followingId),
+  followingIdx: index("follows_following_idx").on(t.followingId, t.createdAt),
+  followerIdx: index("follows_follower_idx").on(t.followerId, t.createdAt),
+}));
+
+export const listingComments = pgTable("listing_comments", {
+  id: uuid().primaryKey().defaultRandom(),
+  listingId: uuid("listing_id").notNull().references(() => equipment.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  parentId: uuid("parent_id"),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({ listingCreatedIdx: index("listing_comments_listing_created_idx").on(t.listingId, t.createdAt) }));
+
+export const commentLikes = pgTable("comment_likes", {
+  id: uuid().primaryKey().defaultRandom(),
+  commentId: uuid("comment_id").notNull().references(() => listingComments.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({ pairUnique: uniqueIndex("comment_likes_pair_unique").on(t.commentId, t.userId) }));
+
+export const blocks = pgTable("blocks", {
+  id: uuid().primaryKey().defaultRandom(),
+  blockerId: uuid("blocker_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  blockedId: uuid("blocked_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({ pairUnique: uniqueIndex("blocks_pair_unique").on(t.blockerId, t.blockedId) }));
+
+export const chatPresence = pgTable("chat_presence", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  typingToId: uuid("typing_to_id").references(() => users.id, { onDelete: "cascade" }),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // ──────────────────────────────────────────────
 // Site Branding & Settings (Managed by Owner Admin)
