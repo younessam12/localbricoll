@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bell,
@@ -61,6 +62,7 @@ type NavUser = {
 } | null;
 
 export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser; unread: number; notificationUnread?: number }) {
+  const pathname = usePathname();
   const { lang, t } = useLang();
   const siteConfig = useSiteConfig();
   const [open, setOpen] = useState(false);
@@ -92,7 +94,18 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
     <>
       <AnnouncementBar config={siteConfig} lang={lang} />
       <header className="sticky top-0 z-50 border-b border-stone-200 bg-white">
-      <div className="relative mx-auto flex h-[72px] max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[64px] max-w-7xl items-center gap-1 px-2 sm:hidden">
+        <button type="button" onClick={() => setOpen(true)} aria-label={lang === "fr" ? "Ouvrir le menu" : "فتح القائمة"} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700 hover:bg-stone-100"><Menu className="h-5 w-5"/></button>
+        <Link href="/" aria-label="LocalBrico" className="flex min-w-0 flex-1 items-center justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png?v=2" alt={siteConfig.siteName || "LocalBrico"} className="h-9 w-auto max-w-[92px] object-contain"/>
+        </Link>
+        <Link href={`/dashboard/messages?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700 hover:bg-stone-100" aria-label={t.nav.messages}><MessageCircle className="h-5 w-5"/>{unread>0&&<span className="absolute end-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{unread}</span>}</Link>
+        <Link href={`/notifications?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700 hover:bg-stone-100" aria-label="الإشعارات"><Bell className="h-5 w-5"/>{notificationUnread>0&&<span className="absolute end-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{notificationUnread}</span>}</Link>
+        {user&&<Link href="/dashboard/profile" aria-label={user.name} className="grid h-10 w-10 shrink-0 place-items-center rounded-full"> <Avatar name={user.name} src={user.avatarUrl} size={36}/></Link>}
+        {!user&&<Link href="/auth/login" aria-label={t.nav.login} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-700"><User className="h-5 w-5"/></Link>}
+      </div>
+      <div className="relative mx-auto hidden h-[72px] max-w-7xl items-center justify-between px-3 sm:flex sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -123,11 +136,11 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
 
           {user ? (
             <>
-              <Link href="/notifications" className="relative flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label="الإشعارات">
+              <Link href={`/notifications?from=${encodeURIComponent(pathname || "/")}`} className="relative flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label="الإشعارات">
                 <Bell className="h-5 w-5" />
                 {notificationUnread > 0 && <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{notificationUnread}</span>}
               </Link>
-              <Link href="/dashboard/messages" className="relative flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label={t.nav.messages}>
+              <Link href={`/dashboard/messages?from=${encodeURIComponent(pathname || "/")}`} className="relative flex rounded-xl p-2 text-zinc-600 transition hover:bg-stone-100" aria-label={t.nav.messages}>
                 <MessageCircle className="h-5 w-5" />
                 {unread > 0 && (
                   <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">
@@ -230,7 +243,6 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
               )}
             </button>
           ) : null}
-          <LangToggle compact className="hidden sm:block lg:hidden" />
         </div>
       </div>
 

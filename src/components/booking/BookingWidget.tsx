@@ -205,7 +205,7 @@ export function ContactModal({
     setLoading(false);
     if (res.ok) {
       setSent(true);
-      setTimeout(() => router.push("/dashboard/messages"), 800);
+      setTimeout(() => router.push(`/dashboard/messages?with=${receiverId}&from=${encodeURIComponent(`/equipment/${equipmentId}`)}`), 800);
     } else {
       setErr("تعذّر الإرسال، حاول مجدداً");
     }

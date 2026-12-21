@@ -252,7 +252,7 @@ export function DashboardShell({
             </p>
           </div>
           <LangToggle />
-          <Link href="/notifications" className="relative rounded-xl p-2 text-stone-500 hover:bg-stone-100" aria-label="الإشعارات">
+          <Link href={`/notifications?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 place-items-center rounded-xl text-stone-500 hover:bg-stone-100" aria-label="الإشعارات">
             <Bell className="h-5 w-5" />
             {notificationUnread > 0 && (
               <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">
@@ -260,7 +260,7 @@ export function DashboardShell({
               </span>
             )}
           </Link>
-          <Link href="/dashboard/messages" className="relative rounded-xl p-2 text-stone-500 hover:bg-stone-100" aria-label="الرسائل">
+          <Link href={`/dashboard/messages?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 place-items-center rounded-xl text-stone-500 hover:bg-stone-100" aria-label="الرسائل">
             <MessageCircle className="h-5 w-5" />
             {unread > 0 && <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">{unread}</span>}
           </Link>
@@ -269,7 +269,7 @@ export function DashboardShell({
           </Link>
         </header>
 
-        <main className="p-4 sm:p-7">
+        <main className={pathname === "/dashboard/messages" ? "h-[calc(100dvh-64px)] overflow-hidden p-0" : "p-4 sm:p-7"}>
           {notices.map((notice) => <section key={notice.id} dir="rtl" className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-[#d9e5dc] bg-[#f1f7f2] p-4"><div><p className="text-sm font-black text-[#14432f]">{notice.title}</p><p className="mt-1 text-sm leading-6 text-stone-700">{notice.message}</p></div><button onClick={() => void dismissNotice(notice.id)} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700">فهمت</button></section>)}
           {identityNoticeVisible && <section dir="rtl" className={cn("mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4", user.identityStatus === "verified" ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}><div><p className="text-sm font-black text-zinc-900">{user.identityStatus === "verified" ? "تأكدات الهوية ديالك" : "خاصك تعاود تأكيد الهوية"}</p><p className="mt-1 text-sm leading-6 text-stone-700">{user.identityStatus === "verified" ? "طلب التأكيد تقبل. شكراً على تعاونك." : user.identityRejectionReason || "الطلب ما تقبلش بهاد المرة. راجع السبب وعاود صيفط التصاور."}</p>{user.identityStatus === "rejected" && <Link href="/verify-identity" className="mt-2 inline-block text-sm font-black text-[#14432f]">عاود التأكيد</Link>}</div><button onClick={() => void dismissIdentityNotice()} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700">فهمت</button></section>}
           {children}

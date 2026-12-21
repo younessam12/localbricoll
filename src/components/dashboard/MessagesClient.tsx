@@ -1,32 +1,136 @@
 "use client";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback,useEffect,useRef,useState } from "react";
-import { ArrowRight, Check, CheckCheck, ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, Search, Send, ShieldAlert, UserRound, UserRoundPlus, UserRoundCheck, Ban } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Ban, Check, CheckCheck, ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, Search, Send, UserRound, UserRoundCheck, UserRoundPlus } from "lucide-react";
 import { Avatar } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { ReportButton } from "@/components/ReportDialog";
-import { EmptyState, Spinner, cardCls, inputCls } from "@/components/ui";
+import { ReturnButton } from "@/components/ReturnButton";
+import { EmptyState, Spinner, inputCls } from "@/components/ui";
 import { cn, timeAgo } from "@/lib/utils";
-type Person={id:string;name:string;avatarUrl?:string|null;city?:string|null;identityStatus?:string;online?:boolean;lastSeenAt?:string|null};
-type Conversation={id:string;content:string;createdAt:string;unread:number;other:Person;equipment?:{id:string;title:string}|null;typing:boolean};
-type Msg={id:string;senderId:string;receiverId:string;content:string;imageUrl?:string|null;createdAt:string|Date;read:boolean};
-export function MessagesClient({meId}:{meId:string}){
- const params=useSearchParams();const initialWith=params.get("with");const[convs,setConvs]=useState<Conversation[]|null>(null);const[other,setOther]=useState<Person|null>(null);const[messages,setMessages]=useState<Msg[]>([]);const[active,setActive]=useState<string|null>(initialWith);const[text,setText]=useState("");const[sending,setSending]=useState(false);const[showList,setShowList]=useState(!initialWith);const[search,setSearch]=useState("");const[typing,setTyping]=useState(false);const[blocked,setBlocked]=useState(false);const[blockedByMe,setBlockedByMe]=useState(false);const[menu,setMenu]=useState(false);const[following,setFollowing]=useState(false);const[older,setOlder]=useState(false);const[listErr,setListErr]=useState("");const endRef=useRef<HTMLDivElement>(null);const scrollRef=useRef<HTMLDivElement>(null);const activeRef=useRef(active);activeRef.current=active;
- const loadList=useCallback(async()=>{const r=await fetch("/api/messages");if(r.ok){const d=await r.json();setConvs(d.conversations);}},[]);
- const openThread=useCallback(async(id:string,silent=false)=>{if(!silent){setActive(id);setShowList(false);}const r=await fetch(`/api/messages?other=${id}`);if(r.ok){const d=await r.json();setOther({...d.other,online:d.online});setMessages((previous)=>{if(!silent)return d.thread;const all=new Map([...previous,...d.thread].map((message:Msg)=>[message.id,message]));return [...all.values()].sort((a,b)=>+new Date(a.createdAt)-+new Date(b.createdAt));});setBlocked(Boolean(d.blockedByMe||d.blockedByOther));setBlockedByMe(Boolean(d.blockedByMe));setTyping(Boolean(d.typing));setFollowing(Boolean(d.following));}await loadList();},[loadList]);
- useEffect(()=>{void loadList();},[loadList]);useEffect(()=>{if(initialWith)void openThread(initialWith);},[initialWith,openThread]);
- useEffect(()=>{const timer=window.setInterval(()=>{void loadList();if(activeRef.current){void openThread(activeRef.current,true);}},3000);return()=>window.clearInterval(timer);},[loadList,openThread]);
- useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[messages[messages.length-1]?.id,typing]);
- async function send(e:React.FormEvent){e.preventDefault();const content=text.trim();if(!active||(!content)||sending||blocked)return;setSending(true);setText("");const r=await fetch("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({receiverId:active,content,equipmentId:convs?.find(c=>c.other.id===active)?.equipment?.id??null})});const d=await r.json().catch(()=>({}));setSending(false);if(!r.ok){setListErr(d.error||"ما تصيفطاتش الرسالة.");setText(content);return;}await openThread(active,true);}
- async function sendImage(file?:File){if(!file||!active||blocked)return;setSending(true);const form=new FormData();form.set("image",file);const uploaded=await fetch("/api/messages/image",{method:"POST",body:form});const blob=await uploaded.json().catch(()=>({}));if(!uploaded.ok){setListErr(blob.error||"ما قدرناش نرفعو الصورة.");setSending(false);return;}const sent=await fetch("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({receiverId:active,imageUrl:blob.url})});setSending(false);if(!sent.ok){setListErr("الصورة ترفعات ولكن الرسالة ما تصيفطاتش.");return;}await openThread(active,true);}
- async function loadOlder(){if(!active||!messages[0]||older)return;setOlder(true);const first=messages[0];const before=new Date(first.createdAt).toISOString();const r=await fetch(`/api/messages?other=${active}&before=${encodeURIComponent(before)}`);if(r.ok){const d=await r.json();if(d.thread.length)setMessages(all=>[...d.thread,...all]);}setOlder(false);}
- async function blockAction(){if(!other)return;const r=await fetch(`/api/blocks/${other.id}`,{method:blockedByMe?"DELETE":"POST"});if(r.ok){setBlocked(!blockedByMe);setBlockedByMe(!blockedByMe);setMenu(false);}}
- async function followAction(){if(!other)return;const r=await fetch(`/api/follows/${other.id}`,{method:following?"DELETE":"POST"});if(r.ok){setFollowing(!following);setMenu(false);}}
- if(!convs)return <div className="flex h-96 items-center justify-center"><Spinner className="h-7 w-7 text-brand-600"/></div>;
- const visible=convs.filter(c=>c.other.name.toLowerCase().includes(search.toLowerCase()));
- return <div dir="rtl" className={cn(cardCls,"grid h-[calc(100dvh-220px)] min-h-[560px] grid-cols-1 overflow-hidden md:grid-cols-[320px_1fr]")}>
-  <aside className={cn("flex-col border-l border-stone-100 bg-white",showList?"flex":"hidden md:flex")}><div className="border-b border-stone-100 p-4"><h2 className="text-base font-black text-zinc-900">المحادثات</h2><label className="relative mt-3 block"><Search className="absolute right-3 top-3 h-4 w-4 text-stone-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="قلب فالمحادثات" className="min-h-10 w-full rounded-xl border border-stone-200 pe-9 ps-3 text-sm outline-none focus:border-[#14432f]"/></label></div><div className="flex-1 overflow-y-auto">{visible.length===0?<div className="p-6 text-center text-sm leading-6 text-stone-500">ما كايناش محادثات. تاصل بمالك المعدة من صفحة الإعلان.</div>:visible.map(c=><button key={c.other.id} onClick={()=>void openThread(c.other.id)} className={cn("flex w-full items-start gap-3 border-b border-stone-50 px-4 py-3 text-right transition hover:bg-stone-50",active===c.other.id&&"bg-emerald-50/60")}><span className="relative"><Avatar name={c.other.name} src={c.other.avatarUrl} size={46}/>{c.other.online&&<i className="absolute bottom-0 left-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"/>}{c.unread>0&&<b className="absolute -left-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[9px] text-white">{c.unread}</b>}</span><span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><b className="truncate text-sm text-zinc-900">{c.other.name}</b>{c.other.identityStatus==="verified"&&<VerifiedBadge size={14}/>}</span><time className="shrink-0 text-[10px] text-stone-400">{new Date(c.createdAt).toLocaleTimeString("ar-MA",{hour:"2-digit",minute:"2-digit"})}</time></span><span className={cn("mt-1 block truncate text-xs",c.unread?"font-bold text-stone-700":"text-stone-400")}>{c.typing?"كيكتب...":c.content}</span></span></button>)}</div></aside>
-  <section className={cn("flex min-w-0 flex-col bg-[#f7f9f7]",!showList?"flex":"hidden md:flex")}>{!active||!other?<div className="flex flex-1 items-center justify-center p-6"><EmptyState icon={<MessageCircle className="h-7 w-7"/>} title="اختار محادثة" description="اختار محادثة من القائمة ولا راسل مالك من صفحة المعدة."/></div>:<><header className="flex items-center gap-2 border-b border-stone-100 bg-white px-3 py-3 sm:gap-3 sm:px-4"><button onClick={()=>setShowList(true)} className="rounded-lg p-1 text-stone-500 md:hidden"><ChevronRight className="h-5 w-5"/></button><Link href={`/users/${other.id}`} className="relative shrink-0"><Avatar name={other.name} src={other.avatarUrl} size={42}/>{other.online&&<i className="absolute bottom-0 left-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"/>}</Link><Link href={`/users/${other.id}`} className="min-w-0 flex-1"><span className="flex items-center gap-1.5"><b className="truncate text-sm text-zinc-900">{other.name}</b>{other.identityStatus==="verified"&&<VerifiedBadge size={15}/>}</span><span className="text-[11px] text-stone-500">{other.online?"متصل دابا":"آخر ظهور من مدة"}</span></Link><div className="relative"><button onClick={()=>setMenu(v=>!v)} aria-label="خيارات المحادثة" className="rounded-xl p-2 hover:bg-stone-100"><MoreVertical className="h-5 w-5"/></button>{menu&&<div className="absolute left-0 top-11 z-20 w-52 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl"><Link href={`/users/${other.id}`} className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold hover:bg-stone-50"><UserRound className="h-4 w-4"/>عرض البروفايل</Link><button onClick={()=>void followAction()} className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-right text-sm font-bold hover:bg-stone-50">{following?<UserRoundCheck className="h-4 w-4"/>:<UserRoundPlus className="h-4 w-4"/>}{following?"إلغاء المتابعة":"تابع"}</button><button onClick={()=>void blockAction()} className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-right text-sm font-bold text-rose-700 hover:bg-rose-50"><Ban className="h-4 w-4"/>{blockedByMe?"رفع الحظر":"حظر الحساب"}</button><span onClick={()=>setMenu(false)} className="block px-3 py-2"><ReportButton userId={other.id}/></span></div>}</div></header>{!convs.find(c=>c.other.id===other.id)&&<p className="mx-3 mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">ما تصيفطش الفلوس قبل ما تشوف السلعة بعينيك</p>}<div ref={scrollRef} onScroll={e=>{if(e.currentTarget.scrollTop<24)void loadOlder();}} className="flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">{older&&<p className="text-center text-xs text-stone-400">كنجيبو الرسائل القديمة...</p>}{messages.map((m,i)=>{const mine=m.senderId===meId;const date=new Date(m.createdAt);const prev=i?new Date(messages[i-1].createdAt):null;const dayLabel=date.toDateString()===new Date().toDateString()?"اليوم":date.toDateString()===new Date(Date.now()-86400000).toDateString()?"البارح":date.toLocaleDateString("ar-MA");const showDate=!prev||prev.toDateString()!==date.toDateString();return <div key={m.id}>{showDate&&<div className="my-3 text-center"><span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-stone-400 shadow-sm">{dayLabel}</span></div>}<div className={cn("flex",mine?"justify-start":"justify-end")}><div className={cn("max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 shadow-sm sm:max-w-[72%]",mine?"rounded-br-md bg-[#14432f] text-white":"rounded-bl-md border border-stone-100 bg-white text-stone-800")}>{m.imageUrl&&<a href={`/api/messages/image/${m.id}`} target="_blank" rel="noreferrer"><img src={`/api/messages/image/${m.id}`} alt="تصويرة مصيفطة فالمحادثة" className="mb-2 max-h-64 rounded-xl object-cover"/></a>}{m.content&&<p className="whitespace-pre-wrap">{m.content}</p>}<span className={cn("mt-1 flex items-center justify-end gap-1 text-[10px]",mine?"text-white/70":"text-stone-400")}>{date.toLocaleTimeString("ar-MA",{hour:"2-digit",minute:"2-digit"})}{mine&&(m.read?<CheckCheck className="h-3.5 w-3.5 text-emerald-300"/>:<Check className="h-3 w-3"/>)}</span></div></div></div>;})}{typing&&<div className="me-auto w-fit rounded-2xl bg-white px-4 py-2 text-xs text-stone-500 shadow-sm"><span className="animate-pulse">كيكتب...</span></div>}<div ref={endRef}/></div>{blocked?<div className="border-t border-rose-100 bg-rose-50 p-4 text-center text-sm font-bold text-rose-800">{blockedByMe?"حظرت هاد الحساب. رفع الحظر باش ترجع تصيفط الرسائل.":"هاد الحساب حظرك. ما تقدرش تصيفط ليه دابا."}</div>:<form onSubmit={send} className="flex items-end gap-2 border-t border-stone-100 bg-white p-3"><label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl text-stone-500 hover:bg-stone-100" aria-label="صيفط صورة"><ImagePlus className="h-5 w-5"/><input type="file" accept="image/*" capture="environment" className="hidden" onChange={e=>void sendImage(e.target.files?.[0])}/></label><textarea rows={1} value={text} onChange={e=>{setText(e.target.value);void fetch("/api/messages/presence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({typing:Boolean(e.target.value.trim()),typingToId:active})});}} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send(e as unknown as React.FormEvent);}}} placeholder="كتب رسالة..." className={cn(inputCls,"min-h-11 max-h-28 flex-1 resize-y rounded-2xl border-stone-200 py-2.5")}/><button type="submit" disabled={sending||!text.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#14432f] text-white disabled:opacity-50">{sending?<Loader2 className="h-4 w-4 animate-spin"/>:<Send className="h-4 w-4"/>}</button></form>}</>}</section>
- </div>;
+
+type Person = { id: string; name: string; avatarUrl?: string | null; identityStatus?: string; online?: boolean; lastSeenAt?: string | null };
+type Conversation = { id: string; content: string; createdAt: string; unread: number; other: Person; typing: boolean };
+type Msg = { id: string; senderId: string; receiverId: string; content: string; imageUrl?: string | null; createdAt: string | Date; read: boolean };
+
+export function MessagesClient({ meId, returnTo = "/" }: { meId: string; returnTo?: string }) {
+  const params = useSearchParams();
+  const initialWith = params.get("with");
+  const [conversations, setConversations] = useState<Conversation[] | null>(null);
+  const [other, setOther] = useState<Person | null>(null);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [active, setActive] = useState<string | null>(initialWith);
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
+  const [showList, setShowList] = useState(!initialWith);
+  const [sending, setSending] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [blockedByMe, setBlockedByMe] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [error, setError] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(active);
+  activeRef.current = active;
+
+  const loadList = useCallback(async () => {
+    try {
+      const response = await fetch("/api/messages", { cache: "no-store" });
+      if (!response.ok) { setError("ما قدرناش نجيبو المحادثات دابا. عاود المحاولة."); setConversations([]); return; }
+      const data = await response.json();
+      setConversations(Array.isArray(data.conversations) ? data.conversations : []);
+      setError("");
+    } catch { setError("وقع مشكل فالأنترنت. عاود المحاولة باش تشوف محادثاتك."); setConversations([]); }
+  }, []);
+
+  const openThread = useCallback(async (id: string, silent = false) => {
+    if (!silent) { setActive(id); setShowList(false); }
+    try {
+      const response = await fetch(`/api/messages?other=${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (!response.ok) { setError("ما قدرناش نحمّلو الرسائل دابا. عاود المحاولة."); return; }
+      const data = await response.json();
+      setOther({ ...data.other, online: data.online });
+      setMessages((previous) => {
+        if (!silent) return data.thread;
+        const all = new Map([...previous, ...data.thread].map((message: Msg) => [message.id, message]));
+        return [...all.values()].sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt));
+      });
+      setBlocked(Boolean(data.blockedByMe || data.blockedByOther));
+      setBlockedByMe(Boolean(data.blockedByMe));
+      setTyping(Boolean(data.typing));
+      setFollowing(Boolean(data.following));
+      setError("");
+      await loadList();
+    } catch { setError("وقع مشكل فالأنترنت. عاود المحاولة باش ترجع الرسائل."); }
+  }, [loadList]);
+
+  useEffect(() => { void loadList(); }, [loadList]);
+  useEffect(() => { if (initialWith) void openThread(initialWith); }, [initialWith, openThread]);
+  useEffect(() => {
+    const timer = window.setInterval(() => { void loadList(); if (activeRef.current) void openThread(activeRef.current, true); }, 3000);
+    return () => window.clearInterval(timer);
+  }, [loadList, openThread]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages[messages.length - 1]?.id, typing]);
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    const content = text.trim();
+    if (!active || !content || sending || blocked) return;
+    setSending(true); setText("");
+    const response = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ receiverId: active, content }) });
+    const data = await response.json().catch(() => ({}));
+    setSending(false);
+    if (!response.ok) { setError(data.error || "ما تصيفطاتش الرسالة."); setText(content); return; }
+    await openThread(active, true);
+  }
+
+  async function sendImage(file?: File) {
+    if (!file || !active || blocked) return;
+    setSending(true); setError("");
+    const form = new FormData(); form.set("image", file);
+    const uploaded = await fetch("/api/messages/image", { method: "POST", body: form });
+    const blob = await uploaded.json().catch(() => ({}));
+    if (!uploaded.ok) { setError(blob.error || "ما قدرناش نرفعو الصورة."); setSending(false); return; }
+    const sent = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ receiverId: active, imageUrl: blob.url }) });
+    setSending(false);
+    if (!sent.ok) { setError("الصورة ترفعات ولكن الرسالة ما تصيفطاتش."); return; }
+    await openThread(active, true);
+  }
+
+  async function toggleFollow() {
+    if (!other) return;
+    const response = await fetch(`/api/follows/${other.id}`, { method: following ? "DELETE" : "POST" });
+    if (response.ok) { setFollowing(!following); setMenu(false); }
+  }
+  async function toggleBlock() {
+    if (!other) return;
+    const response = await fetch(`/api/blocks/${other.id}`, { method: blockedByMe ? "DELETE" : "POST" });
+    if (response.ok) { setBlockedByMe(!blockedByMe); setBlocked(!blockedByMe); setMenu(false); }
+  }
+
+  if (conversations === null) return <div className="grid h-full place-items-center"><Spinner className="h-7 w-7 text-[#14432f]"/></div>;
+  const visible = conversations.filter((conversation) => conversation.other.name.toLowerCase().includes(search.toLowerCase()));
+  return <div dir="rtl" className="grid h-full min-h-0 grid-cols-1 overflow-hidden bg-white md:grid-cols-[320px_1fr]">
+    <aside className={cn("min-h-0 flex-col border-l border-stone-100 bg-white", showList ? "flex" : "hidden md:flex")}>
+      <div className="shrink-0 border-b border-stone-100 p-3 sm:p-4"><div className="flex items-center gap-3"><ReturnButton fallback={returnTo}/><div><h1 className="text-base font-black text-zinc-900">الرسائل</h1><p className="text-[11px] text-stone-400">محادثاتك كاملة</p></div></div><label className="relative mt-3 block"><Search className="absolute right-3 top-3 h-4 w-4 text-stone-400"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="قلب فالمحادثات" className="min-h-10 w-full rounded-xl border border-stone-200 pe-9 ps-3 text-sm outline-none focus:border-[#14432f]"/></label></div>
+      <div className="min-h-0 flex-1 overflow-y-auto">{error && <div className="p-3 text-xs font-bold text-rose-700">{error}<button onClick={() => void loadList()} className="me-2 underline">عاود</button></div>}{visible.length === 0 ? <div className="p-6 text-center text-sm leading-6 text-stone-500">ما كايناش محادثات. تاصل بمالك المعدة من صفحة الإعلان.</div> : visible.map((conversation) => <button key={conversation.other.id} onClick={() => void openThread(conversation.other.id)} className={cn("flex w-full items-start gap-3 border-b border-stone-50 px-4 py-3 text-right transition hover:bg-stone-50", active === conversation.other.id && "bg-emerald-50/60")}>
+        <span className="relative"><Avatar name={conversation.other.name} src={conversation.other.avatarUrl} size={46}/>{conversation.other.online && <i className="absolute bottom-0 left-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"/>}{conversation.unread > 0 && <b className="absolute -left-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[9px] text-white">{conversation.unread}</b>}</span>
+        <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><b className="truncate text-sm text-zinc-900">{conversation.other.name}</b>{conversation.other.identityStatus === "verified" && <VerifiedBadge size={14}/>}</span><time className="shrink-0 text-[10px] text-stone-400">{new Date(conversation.createdAt).toLocaleTimeString("ar-MA", { hour: "2-digit", minute: "2-digit" })}</time></span><span className={cn("mt-1 block truncate text-xs", conversation.unread ? "font-bold text-stone-700" : "text-stone-400")}>{conversation.typing ? "كيكتب..." : conversation.content}</span></span>
+      </button>)}</div>
+    </aside>
+
+    <section className={cn("min-h-0 min-w-0 flex-col bg-[#f7f9f7]", !showList ? "flex" : "hidden md:flex")}>
+      {!active || !other ? <div className="flex flex-1 items-center justify-center p-6"><EmptyState icon={<MessageCircle className="h-7 w-7"/>} title="اختار محادثة" description="اختار محادثة من القائمة ولا راسل مالك من صفحة المعدة."/></div> : <>
+        <header className="z-10 flex shrink-0 items-center gap-2 border-b border-stone-100 bg-white px-3 py-2.5 sm:gap-3 sm:px-4"><button onClick={() => setShowList(true)} aria-label="رجع للمحادثات" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-stone-500 hover:bg-stone-100 md:hidden"><ChevronRight className="h-5 w-5"/></button><Link href={`/users/${other.id}`} className="relative shrink-0"><Avatar name={other.name} src={other.avatarUrl} size={42}/>{other.online && <i className="absolute bottom-0 left-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"/>}</Link><Link href={`/users/${other.id}`} className="min-w-0 flex-1"><span className="flex items-center gap-1.5"><b className="truncate text-sm text-zinc-900">{other.name}</b>{other.identityStatus === "verified" && <VerifiedBadge size={15}/>}</span><span className="text-[11px] text-stone-500">{other.online ? "متصل دابا" : other.lastSeenAt ? `آخر ظهور ${timeAgo(other.lastSeenAt)}` : "ما باينش دابا"}</span></Link><div className="relative"><button onClick={() => setMenu((value) => !value)} aria-expanded={menu} aria-label="خيارات المحادثة" className="grid h-10 w-10 place-items-center rounded-xl hover:bg-stone-100"><MoreVertical className="h-5 w-5"/></button>{menu && <div className="absolute left-0 top-11 z-30 w-52 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl"><Link href={`/users/${other.id}`} className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold hover:bg-stone-50"><UserRound className="h-4 w-4"/>عرض البروفايل</Link><button onClick={() => void toggleFollow()} className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-right text-sm font-bold hover:bg-stone-50">{following ? <UserRoundCheck className="h-4 w-4"/> : <UserRoundPlus className="h-4 w-4"/>}{following ? "إلغاء المتابعة" : "تابع"}</button><button onClick={() => void toggleBlock()} className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-right text-sm font-bold text-rose-700 hover:bg-rose-50"><Ban className="h-4 w-4"/>{blockedByMe ? "رفع الحظر" : "حظر الحساب"}</button><div className="px-2 py-1"><ReportButton userId={other.id}/></div></div>}</div></header>
+        {!conversations.some((conversation) => conversation.other.id === other.id) && <p className="mx-3 mt-2 shrink-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">ما تصيفطش الفلوس قبل ما تشوف السلعة بعينيك</p>}
+        <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">{messages.map((message, index) => { const mine = message.senderId === meId; const date = new Date(message.createdAt); const previous = index ? new Date(messages[index - 1].createdAt) : null; const day = date.toDateString() === new Date().toDateString() ? "اليوم" : date.toDateString() === new Date(Date.now() - 86400000).toDateString() ? "البارح" : date.toLocaleDateString("ar-MA"); const showDay = !previous || previous.toDateString() !== date.toDateString(); return <div key={message.id}>{showDay && <div className="my-3 text-center"><span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-stone-400 shadow-sm">{day}</span></div>}<div className={cn("flex", mine ? "justify-start" : "justify-end")}><div className={cn("max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 shadow-sm sm:max-w-[72%]", mine ? "rounded-br-md bg-[#14432f] text-white" : "rounded-bl-md border border-stone-100 bg-white text-stone-800")}>{message.imageUrl && <a href={`/api/messages/image/${message.id}`} target="_blank" rel="noreferrer"><img src={`/api/messages/image/${message.id}`} alt="تصويرة مصيفطة فالمحادثة" className="mb-2 max-h-64 rounded-xl object-cover"/></a>}{message.content && <p className="whitespace-pre-wrap">{message.content}</p>}<span className={cn("mt-1 flex items-center justify-end gap-1 text-[10px]", mine ? "text-white/70" : "text-stone-400")}>{date.toLocaleTimeString("ar-MA", { hour: "2-digit", minute: "2-digit" })}{mine && (message.read ? <CheckCheck className="h-3.5 w-3.5 text-emerald-300"/> : <Check className="h-3 w-3"/>)}</span></div></div></div>; })}{typing && <div className="me-auto w-fit rounded-2xl bg-white px-4 py-2 text-xs text-stone-500 shadow-sm"><span className="animate-pulse">كيكتب...</span></div>}<div ref={endRef}/></div>
+        {error && <p className="shrink-0 border-t border-rose-100 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">{error}</p>}
+        {blocked ? <div className="shrink-0 border-t border-rose-100 bg-rose-50 p-4 text-center text-sm font-bold text-rose-800">{blockedByMe ? "حظرت هاد الحساب. رفع الحظر باش ترجع تصيفط الرسائل." : "هاد الحساب حظرك. ما تقدرش تصيفط ليه دابا."}</div> : <form onSubmit={send} className="flex shrink-0 items-end gap-2 border-t border-stone-100 bg-white p-2.5 sm:p-3"><label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl text-stone-500 hover:bg-stone-100" aria-label="صيفط صورة"><ImagePlus className="h-5 w-5"/><input type="file" accept="image/*" capture="environment" className="hidden" onChange={(event) => void sendImage(event.target.files?.[0])}/></label><textarea rows={1} value={text} onChange={(event) => { setText(event.target.value); void fetch("/api/messages/presence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ typing: Boolean(event.target.value.trim()), typingToId: active }) }); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(event as unknown as React.FormEvent); } }} placeholder="كتب رسالة..." className={cn(inputCls, "min-h-11 max-h-28 flex-1 resize-y rounded-2xl border-stone-200 py-2.5")}/><button type="submit" disabled={sending || !text.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#14432f] text-white disabled:opacity-50">{sending ? <Loader2 className="h-4 w-4 animate-spin"/> : <Send className="h-4 w-4"/>}</button></form>}
+      </>}
+    </section>
+  </div>;
 }

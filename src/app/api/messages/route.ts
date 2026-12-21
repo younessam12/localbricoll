@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   await db.insert(chatPresence).values({ userId: current.id, lastSeenAt: now }).onConflictDoUpdate({ target: chatPresence.userId, set: { lastSeenAt: now } });
 
   if (!otherId) {
-    const rows = await db.query.messages.findMany({ where: or(eq(messages.senderId, current.id), eq(messages.receiverId, current.id)), orderBy: [desc(messages.createdAt)], limit: 500, with: { equipment: true } });
+    const rows = await db.query.messages.findMany({ where: or(eq(messages.senderId, current.id), eq(messages.receiverId, current.id)), orderBy: [desc(messages.createdAt)], with: { equipment: true } });
     const groups = new Map<string, { last: (typeof rows)[number]; unread: number }>();
     for (const message of rows) {
       const id = message.senderId === current.id ? message.receiverId : message.senderId;
@@ -48,7 +48,10 @@ export async function GET(request: Request) {
   const beforeValue = url.searchParams.get("before");
   const before = beforeValue ? new Date(beforeValue) : null;
   const pair = or(and(eq(messages.senderId, current.id), eq(messages.receiverId, otherId)), and(eq(messages.senderId, otherId), eq(messages.receiverId, current.id)));
-  const threadRows = await db.query.messages.findMany({ where: before && !Number.isNaN(before.getTime()) ? and(pair, lt(messages.createdAt, before)) : pair, orderBy: [desc(messages.createdAt)], limit: 50, with: { equipment: true } });
+  const cursor = before && !Number.isNaN(before.getTime()) ? before : null;
+  const threadRows = cursor
+    ? await db.query.messages.findMany({ where: and(pair, lt(messages.createdAt, cursor)), orderBy: [desc(messages.createdAt)], limit: 50, with: { equipment: true } })
+    : await db.query.messages.findMany({ where: pair, orderBy: [desc(messages.createdAt)], with: { equipment: true } });
   const thread = threadRows.reverse();
   if (!before && !blockedByMe && !blockedByOther) await db.update(messages).set({ read: true }).where(and(eq(messages.senderId, otherId), eq(messages.receiverId, current.id), eq(messages.read, false)));
   const [presence] = await db.select().from(chatPresence).where(eq(chatPresence.userId, otherId)).limit(1);
