@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 type ProfileUser = {
   id: string; name: string; email: string; phone: string | null; city: string | null; role: string; bio: string | null;
-  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; verificationStatus?: string; identityStatus?: string;
+  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; plan: string; verificationStatus?: string; identityStatus?: string;
   identityRejectionReason?: string | null; identityReviewedAt?: string | null;
 };
 
@@ -27,6 +27,7 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
   const [msg, setMsg] = useState("");
   const [saveError, setSaveError] = useState("");
   const [logoutBusy, setLogoutBusy] = useState(false);
+  const [planBusy, setPlanBusy] = useState(false);
   const [blockedUsers, setBlockedUsers] = useState<Array<{ id: string; name: string; avatarUrl: string | null }>>([]);
   const [blockedLoadError, setBlockedLoadError] = useState(false);
   const [unblocking, setUnblocking] = useState<string | null>(null);
@@ -53,6 +54,14 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
     setLogoutBusy(true);
     try { await fetch("/api/auth/logout", { method: "POST" }); router.push("/"); router.refresh(); }
     finally { setLogoutBusy(false); }
+  }
+
+  async function choosePlan(plan: string) {
+    setPlanBusy(true);
+    try {
+      const response = await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
+      if (response.ok) router.refresh();
+    } finally { setPlanBusy(false); }
   }
 
   const settings = [
@@ -122,6 +131,13 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
       </div>
       {(msg || saveError) && <p role={saveError ? "alert" : "status"} className={cn("mt-4 rounded-lg px-3 py-2 text-sm", saveError ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-800")}>{saveError || msg}</p>}
       <button onClick={() => void save()} disabled={!changed || saving} className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-[#14432f] px-5 text-sm font-medium text-white transition hover:bg-[#103a28] disabled:cursor-not-allowed disabled:bg-stone-300">{saving ? t.save + "…" : t.save}</button>
+    </section>
+
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 sm:px-5">
+      <label htmlFor="account-plan" className="text-sm font-medium text-zinc-800">{t.plan}</label>
+      <select id="account-plan" disabled={planBusy} value={user.plan} onChange={(event) => void choosePlan(event.target.value)} className="h-10 min-w-40 rounded-lg border border-stone-300 bg-white px-3 text-sm text-zinc-800 focus:border-[#14432f] focus:outline-none">
+        <option value="free">{t.freePlan}</option><option value="pro">{t.proPlan}</option><option value="business">{t.businessPlan}</option>
+      </select>
     </section>
 
     <section id="settings" className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">

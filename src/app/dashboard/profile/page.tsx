@@ -31,6 +31,7 @@ export default async function ProfilePage() {
           phone: user.phone,
           city: user.city,
           role: user.role,
+          plan: user.plan,
           bio: user.bio,
           avatarUrl: user.avatarUrl,
           ratingAvg: user.ratingAvg,
