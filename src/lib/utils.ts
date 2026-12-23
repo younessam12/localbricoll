@@ -2,13 +2,16 @@ export function cn(...classes: Array<string | false | null | undefined>): string
   return classes.filter(Boolean).join(" ");
 }
 
-export function formatMad(value: number): string {
-  return `${Math.round(value).toLocaleString("en-US")} درهم`;
+export function formatMad(value: number, lang: "ar" | "en" | "fr" = "ar"): string {
+  const amount = Math.round(value).toLocaleString(lang === "fr" ? "fr-MA" : "en-US");
+  return lang === "ar" ? `${amount} درهم` : `${amount} MAD`;
 }
 
-export function formatMadShort(value: number): string {
-  if (value >= 1000) return `${(value / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })}k درهم`;
-  return `${value} درهم`;
+export function formatMadShort(value: number, lang: "ar" | "en" | "fr" = "ar"): string {
+  const amount = value >= 1000
+    ? `${(value / 1000).toLocaleString(lang === "fr" ? "fr-MA" : "en-US", { maximumFractionDigits: 1 })}k`
+    : Math.round(value).toLocaleString(lang === "fr" ? "fr-MA" : "en-US");
+  return lang === "ar" ? `${amount} درهم` : `${amount} MAD`;
 }
 
 const dateFmt = new Intl.DateTimeFormat("ar-MA", {

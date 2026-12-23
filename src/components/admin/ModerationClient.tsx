@@ -7,6 +7,7 @@ import { SmartImage } from "@/components/Media";
 import { Badge, Button } from "@/components/ui";
 import { CATEGORY_MAP, EQUIPMENT_STATUS } from "@/lib/constants";
 import { cn, formatMad } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 export type ModerationItem = {
   id: string;
@@ -35,6 +36,7 @@ const rejectReasons = [
 ];
 
 export function ModerationClient({ pending, all }: { pending: ModerationItem[]; all: ModerationItem[] }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [list, setList] = useState(pending);
   const [rejecting, setRejecting] = useState<string | null>(null);
@@ -82,7 +84,7 @@ export function ModerationClient({ pending, all }: { pending: ModerationItem[]; 
                         <p className="text-sm font-black text-slate-900">{it.title}</p>
                         {suspicious && <Badge className="border-0 bg-rose-100 text-rose-700"><AlertTriangle className="h-3 w-3" /> سعر أقل بـ {Math.round((1 - it.marketRatio) * 100)}% من السوق</Badge>}
                       </div>
-                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">{cat?.name} · <MapPin className="h-3.5 w-3.5" /> {it.city} · <b className="text-brand-700">{formatMad(it.priceDay)}/يوم</b></p>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">{cat?.name} · <MapPin className="h-3.5 w-3.5" /> {it.city} · <b className="text-brand-700">{formatMad(it.priceDay, lang)} / {lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"}</b></p>
                       <p className="mt-1 text-[11px] text-slate-400">
                         المالك: {it.ownerName} ({it.ownerPlan}) · تقييم {it.ownerRating.toFixed(1)} · {it.ownerListings} إعلان
                       </p>
@@ -141,7 +143,7 @@ export function ModerationClient({ pending, all }: { pending: ModerationItem[]; 
                       <p className="text-[10px] text-slate-400">{cat?.name} · {it.city}</p>
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-600">{it.ownerName}</td>
-                    <td className="px-4 py-3 font-black text-brand-700">{formatMad(it.priceDay)}</td>
+                    <td className="px-4 py-3 font-black text-brand-700">{formatMad(it.priceDay, lang)}</td>
                     <td className="px-4 py-3">
                       <Badge className={EQUIPMENT_STATUS[it.status]?.classes}>{EQUIPMENT_STATUS[it.status]?.label}</Badge>
                     </td>

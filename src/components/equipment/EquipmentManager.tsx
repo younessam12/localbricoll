@@ -8,6 +8,7 @@ import { SmartImage } from "@/components/Media";
 import { Badge, EmptyState, Button } from "@/components/ui";
 import { CATEGORY_MAP, EQUIPMENT_STATUS } from "@/lib/constants";
 import { cn, formatMad } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 type Managed = {
   id: string;
@@ -25,6 +26,7 @@ type Managed = {
 };
 
 export function EquipmentManager({ items }: { items: Managed[] }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [local, setLocal] = useState(items);
   const [pending, startTransition] = useTransition();
@@ -92,7 +94,7 @@ export function EquipmentManager({ items }: { items: Managed[] }) {
                   <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">سبب الرفض: {it.rejectionReason}</p>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                  <span className="font-black text-brand-700">{formatMad(it.priceDay)} / يوم</span>
+                  <span className="font-black text-brand-700">{formatMad(it.priceDay, lang)} / {lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"}</span>
                   <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {it.views}</span>
                   <span className="inline-flex items-center gap-1 font-bold text-amber-600">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />

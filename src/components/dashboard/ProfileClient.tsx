@@ -95,7 +95,7 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
       <div className="flex min-w-0 items-center gap-4">
         <Avatar name={form.name || user.name} src={form.avatarUrl || null} size={72} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5"><h2 className="text-base font-semibold text-zinc-900">{user.name}</h2>{identityStatus === "verified" && <VerifiedBadge size={16} showLabel label={t.verified}/>}</div>
+          <div className="flex flex-wrap items-center gap-1.5"><h2 className="text-base font-semibold text-zinc-900">{user.name}</h2>{identityStatus === "verified" && <VerifiedBadge size={24}/>}</div>
           <p className="mt-1 truncate text-[13px] text-stone-500" dir="ltr">{user.email}</p>
         </div>
       </div>

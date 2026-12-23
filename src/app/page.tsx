@@ -316,7 +316,7 @@ export default async function HomePage() {
               <p className="mt-1 text-sm text-stone-600">{isEn ? (plan.id === "free" ? "Perfect for beginners" : plan.id === "pro" ? "For active equipment owners" : "For companies and institutions") : isFr ? (plan.id === "free" ? "Parfait pour débuter" : plan.id === "pro" ? "Pour les propriétaires actifs" : "Pour les entreprises et institutions") : (plan.id === "free" ? "مثالي للمبتدئين" : plan.id === "pro" ? "لأصحاب المعدات النشطين" : "للشركات والمؤسسات")}</p>
               <div className="mt-5 flex min-h-12 items-baseline gap-2 border-b border-[#e7ebe5] pb-5">
                 <span className="text-3xl font-black tracking-tight text-[#183b2a]">{plan.price}</span>
-                <span className="text-sm font-bold text-stone-600">{plan.id === "free" ? (isEn ? "dirham" : isFr ? "dirham" : "درهم") : (isEn ? "AED / city" : isFr ? "AED / ville" : "AED / المدينة")}</span>
+                <span className="text-sm font-bold text-stone-600">{plan.id === "free" ? (isEn ? "MAD" : isFr ? "MAD" : "درهم") : (isEn ? "MAD / city" : isFr ? "MAD / ville" : "درهم / المدينة")}</span>
               </div>
               <ul className="mt-5 flex-1 space-y-3">
                 {(isEn ? planFeaturesEn[plan.id] : isFr ? plan.featuresFr : plan.features).map((f) => <li key={f} className="flex items-start gap-2.5 text-sm leading-6 text-stone-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#21834f]" /><span>{f}</span></li>)}
@@ -356,6 +356,7 @@ export default async function HomePage() {
                       <div>
                         <p className="flex items-center gap-1.5 text-sm font-extrabold text-zinc-900">
                           <Link href={`/users/${review.renter.id}`} className="hover:text-[#14432f]">{displayName}</Link>
+                          {review.renter.identityStatus === "verified" && <VerifiedBadge size={22} />}
                         </p>
                         <p className="text-xs text-stone-500">{reviewCity}</p>
                       </div>

@@ -7,6 +7,7 @@ import { AlertTriangle, CheckCircle2, Mail, ShieldCheck, ShieldAlert, MessageCir
 import { inputCls, btnPrimary, btnSecondary, Modal } from "@/components/ui";
 import { computeQuote, findOverlap } from "@/lib/booking";
 import { cn, formatMad, toDateInput, addDays } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 type WidgetEquipment = {
   id: string;
@@ -30,6 +31,7 @@ export function BookingWidget({
   authed: boolean;
   isOwner: boolean;
 }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [start, setStart] = useState(toDateInput(addDays(new Date(), 2)));
   const [end, setEnd] = useState(toDateInput(addDays(new Date(), 4)));
@@ -104,7 +106,7 @@ export function BookingWidget({
       ) : (
         <>
           <div className="flex items-baseline justify-between">
-            <p className="text-2xl font-black text-brand-700">{formatMad(item.priceDay)}<span className="text-xs font-bold text-slate-400"> / يوم</span></p>
+            <p className="text-2xl font-black text-brand-700">{formatMad(item.priceDay, lang)}<span className="text-xs font-bold text-slate-400">{lang === "ar" ? " / نهار" : lang === "fr" ? " / jour" : " / day"}</span></p>
             <button onClick={() => setMsgOpen(true)} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-700">
               <MessageCircle className="h-4 w-4" /> راسل المالك
             </button>
@@ -139,12 +141,12 @@ export function BookingWidget({
 
           {quote && (
             <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3.5 text-sm">
-              <Row label={`مبلغ الكراء (${quote.days} يوم)`} value={formatMad(quote.subtotal)} />
+              <Row label={`مبلغ الكراء (${quote.days} يوم)`} value={formatMad(quote.subtotal, lang)} />
               <Row label="العمولة" value="مجانية للمستأجر" muted />
-              {insurance && <Row label="التأمين (7%)" value={formatMad(quote.insuranceAmount)} />}
+              {insurance && <Row label="التأمين (7%)" value={formatMad(quote.insuranceAmount, lang)} />}
               <div className="flex items-center justify-between border-t border-dashed border-slate-200 pt-2 font-black text-slate-900">
                 <span>المجموع</span>
-                <span className="text-brand-700">{formatMad(quote.total)}</span>
+                <span className="text-brand-700">{formatMad(quote.total, lang)}</span>
               </div>
             </div>
           )}

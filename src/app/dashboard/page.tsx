@@ -123,8 +123,8 @@ export default async function DashboardHome() {
   const me = user;
   const isFr = lang === "fr";
 
-  if (me.role === "renter") return <RenterOverview userId={me.id} verificationStatus={me.verificationStatus} isFr={isFr} />;
-  return <OwnerOverview userId={me.id} userName={me.name} verificationStatus={me.verificationStatus} isFr={isFr} />;
+  if (me.role === "renter") return <RenterOverview userId={me.id} verificationStatus={me.verificationStatus} isFr={isFr} lang={lang} />;
+  return <OwnerOverview userId={me.id} userName={me.name} verificationStatus={me.verificationStatus} isFr={isFr} lang={lang} />;
 }
 
 async function OwnerOverview({
@@ -132,11 +132,13 @@ async function OwnerOverview({
   userName,
   verificationStatus,
   isFr,
+  lang,
 }: {
   userId: string;
   userName: string;
   verificationStatus: string;
   isFr: boolean;
+  lang: "ar" | "en" | "fr";
 }) {
   const [stats, series, bookingRows, listings] = await Promise.all([
     getOwnerStats(userId),
@@ -159,7 +161,7 @@ async function OwnerOverview({
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatCard icon={<Wallet className="h-5 w-5" />} label="الرصيد المتاح للسحب" value={formatMad(stats.available)} sub={`محتجز: ${formatMad(stats.pending)}`} />
+        <StatCard icon={<Wallet className="h-5 w-5" />} label="الرصيد المتاح للسحب" value={formatMad(stats.available, lang)} sub={`محتجز: ${formatMad(stats.pending, lang)}`} />
         <StatCard icon={<Inbox className="h-5 w-5" />} label="طلبات قيد الانتظار" value={stats.requests} sub={stats.requests ? "تحتاج تأكيدك" : "لا جديد"} gradient="amber" />
         <StatCard icon={<Gauge className="h-5 w-5" />} label="معدل الإشغال (90 يوم)" value={`${stats.occupancy}%`} sub={`${stats.totalBookings} كراء مؤكد`} />
         <StatCard icon={<Store className="h-5 w-5" />} label="معدات نشطة" value={stats.activeListings} sub={`${stats.pendingListings} قيد المراجعة`} />
@@ -172,7 +174,7 @@ async function OwnerOverview({
               <h3 className="flex items-center gap-2 text-sm font-black text-slate-900"><TrendingUp className="h-4 w-4 text-brand-700" /> تطور الأرباح</h3>
               <p className="text-xs text-slate-400">صافي المبالغ المحصّلة آخر 6 أشهر</p>
             </div>
-            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{formatMad(series.reduce((s, p) => s + p.payout, 0))}</span>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{formatMad(series.reduce((s, p) => s + p.payout, 0), lang)}</span>
           </div>
           <EarningsChart data={series} mode="owner" />
         </div>
@@ -191,7 +193,7 @@ async function OwnerOverview({
           </div>
           <div className={cardCls + " p-5"}>
             <h3 className="mb-3 flex items-center gap-2 text-sm font-black text-slate-900"><Banknote className="h-4 w-4 text-brand-700" /> سحب الأرباح</h3>
-            <p className="text-2xl font-black text-brand-700">{formatMad(stats.available)}</p>
+            <p className="text-2xl font-black text-brand-700">{formatMad(stats.available, lang)}</p>
             <p className="mt-1 text-xs text-slate-400">رصيد قابل للتحويل إلى حسابك البنكي</p>
             <Link href="/dashboard/payments" className="mt-3 block rounded-xl bg-slate-900 py-2.5 text-center text-xs font-bold text-white hover:bg-slate-800">
               إدارة المدفوعات
@@ -230,7 +232,7 @@ async function OwnerOverview({
                   <SmartImage src={it.images[0]} alt={it.title} gradient={cat?.gradient} className="h-12 w-16 rounded-lg" imgClassName="rounded-lg" />
                   <div className="min-w-0 flex-1">
                     <Link href={`/equipment/${it.id}`} className="line-clamp-1 text-sm font-bold text-slate-800 hover:text-brand-700">{it.title}</Link>
-                    <p className="text-[11px] text-slate-400">{formatMad(it.priceDay)}/يوم · <Eye className="inline h-3 w-3" /> {it.views}</p>
+                    <p className="text-[11px] text-slate-400">{formatMad(it.priceDay, lang)} / {lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"} · <Eye className="inline h-3 w-3" /> {it.views}</p>
                   </div>
                   <Badge className={EQUIPMENT_STATUS[it.status]?.classes}>{EQUIPMENT_STATUS[it.status]?.label}</Badge>
                   <span className="hidden items-center gap-1 text-xs font-bold text-amber-600 sm:inline-flex"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {it.ratingAvg.toFixed(1)}</span>
@@ -248,10 +250,12 @@ async function RenterOverview({
   userId,
   verificationStatus,
   isFr,
+  lang,
 }: {
   userId: string;
   verificationStatus: string;
   isFr: boolean;
+  lang: "ar" | "en" | "fr";
 }) {
   const [stats, bookingRows, popular] = await Promise.all([
     getRenterStats(userId),
@@ -269,7 +273,7 @@ async function RenterOverview({
         <StatCard icon={<CalendarClock className="h-5 w-5" />} label="حجوزات جارية" value={stats.active} sub="قيد التأكيد أو مؤكدة" gradient="from-sky-500 to-blue-700" />
         <StatCard icon={<History className="h-5 w-5" />} label="كراء مكتمل" value={stats.completed} sub="تجربة موثّقة" gradient="from-brand-500 to-emerald-700" />
         <StatCard icon={<Heart className="h-5 w-5" />} label="في المفضلة" value={stats.favorites} sub="معدات تحتفظ بها" gradient="from-rose-500 to-pink-600" />
-        <StatCard icon={<PiggyBank className="h-5 w-5" />} label="وفّرت حوالي" value={formatMad(stats.estimatedSavings)} sub={`أنفقت ${formatMad(stats.spent)} فقط`} gradient="from-amber-500 to-orange-600" />
+        <StatCard icon={<PiggyBank className="h-5 w-5" />} label="وفّرت حوالي" value={formatMad(stats.estimatedSavings, lang)} sub={`أنفقت ${formatMad(stats.spent, lang)} فقط`} gradient="from-amber-500 to-orange-600" />
       </div>
 
       <div>

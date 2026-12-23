@@ -8,12 +8,14 @@ import { getBookingById } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { CATEGORY_MAP, PAYMENT_STATUS } from "@/lib/constants";
 import { formatDate, formatMad } from "@/lib/utils";
+import { getServerLang } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export default async function InvoicePage({ params }: Ctx) {
+  const lang = await getServerLang();
   const user = (await getCurrentUser())!;
   const { id } = await params;
   const b = await getBookingById(id);
@@ -83,13 +85,13 @@ export default async function InvoicePage({ params }: Ctx) {
             <tr>
               <td className="py-3 font-semibold text-slate-700">مبلغ الكراء ({b.days} يوم، التعرفة اليومية/الأسبوعية/الشهرية)</td>
               <td className="py-3 text-center text-slate-500">1</td>
-              <td className="py-3 text-left font-bold text-slate-900">{formatMad(b.subtotal)}</td>
+              <td className="py-3 text-left font-bold text-slate-900">{formatMad(b.subtotal, lang)}</td>
             </tr>
             {b.insuranceAmount > 0 && (
               <tr>
                 <td className="py-3 font-semibold text-slate-700">تأمين شامل ضد التلف والضياع (7%)</td>
                 <td className="py-3 text-center text-slate-500">1</td>
-                <td className="py-3 text-left font-bold text-slate-900">{formatMad(b.insuranceAmount)}</td>
+                <td className="py-3 text-left font-bold text-slate-900">{formatMad(b.insuranceAmount, lang)}</td>
             </tr>
             )}
             <tr>
@@ -104,7 +106,7 @@ export default async function InvoicePage({ params }: Ctx) {
           <div className="w-full max-w-xs rounded-2xl bg-brand-900 p-5 text-white">
             <div className="flex items-center justify-between text-sm">
               <span className="font-bold text-white/70">المجموع شامل الضرائب</span>
-              <span className="text-xl font-black">{formatMad(b.total)}</span>
+              <span className="text-xl font-black">{formatMad(b.total, lang)}</span>
             </div>
             {b.payment && <p className="mt-2 text-[11px] text-white/60">طريقة الأداء: {b.payment.method}</p>}
           </div>

@@ -6,6 +6,7 @@ import { Gavel, Scale } from "lucide-react";
 import { Avatar } from "@/components/Media";
 import { Badge, Button, EmptyState } from "@/components/ui";
 import { cn, formatDate, formatMad } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 type DisputeRow = {
   id: string;
@@ -31,6 +32,7 @@ const tabs = [
 ];
 
 export function DisputesClient({ disputes }: { disputes: DisputeRow[] }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [tab, setTab] = useState("open");
   const [resolutionFor, setResolutionFor] = useState<string | null>(null);
@@ -102,7 +104,7 @@ export function DisputesClient({ disputes }: { disputes: DisputeRow[] }) {
                     <span>ضد: <b className="text-slate-700">{d.againstName}</b></span>
                     <span>· {d.equipmentTitle}</span>
                     <span>· {formatDate(d.startDate)} ← {formatDate(d.endDate)}</span>
-                    <span>· <b>{formatMad(d.total)}</b></span>
+                    <span>· <b>{formatMad(d.total, lang)}</b></span>
                   </div>
 
                   {d.resolution && (

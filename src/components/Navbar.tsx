@@ -173,7 +173,7 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
                         </div>
                         <p className="mt-0.5 text-xs font-semibold text-stone-500">
                           {user.identityStatus === "verified"
-                            ? <span className="inline-flex items-center gap-1"><BadgeCheck className="h-3.5 w-3.5" /> {t.common.verified}</span>
+                            ? null
                             : user.verificationStatus === "pending"
                               ? <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> {t.common.pending}</span>
                               : t.common.unverified}

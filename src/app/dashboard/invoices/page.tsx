@@ -5,11 +5,13 @@ import { getCurrentUser } from "@/lib/auth";
 import { getBookingsFor } from "@/lib/data";
 import { PAYMENT_STATUS } from "@/lib/constants";
 import { formatDate, formatMad } from "@/lib/utils";
+import { getServerLang } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function InvoicesPage() {
   const user = (await getCurrentUser())!;
+  const lang = await getServerLang();
   const bookings = await getBookingsFor(user.id, "renter");
   const invoiced = bookings
     .filter((b) => b.payment)
@@ -44,7 +46,7 @@ export default async function InvoicesPage() {
                 </p>
               </div>
               <div className="text-left">
-                <p className="text-sm font-black text-slate-900">{formatMad(b.total)}</p>
+                <p className="text-sm font-black text-slate-900">{formatMad(b.total, lang)}</p>
                 {b.payment && <Badge className={PAYMENT_STATUS[b.payment.status]?.classes ?? ""}>{PAYMENT_STATUS[b.payment.status]?.label}</Badge>}
               </div>
               <Link

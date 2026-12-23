@@ -5,8 +5,10 @@ import { useState } from "react";
 import { Banknote, Loader2 } from "lucide-react";
 import { Button, inputCls, labelCls } from "@/components/ui";
 import { cn, formatMad } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 export function WithdrawPanel({ available }: { available: number }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [amount, setAmount] = useState<number | "">(Math.min(available, 1000));
   const [method, setMethod] = useState("تحويل بنكي (RIB)");
@@ -35,7 +37,7 @@ export function WithdrawPanel({ available }: { available: number }) {
       <p className="flex items-center gap-2 text-sm font-black text-brand-900">
         <Banknote className="h-4.5 w-4.5" width={18} height={18} /> طلب سحب الأرباح
       </p>
-      <p className="mt-3 text-3xl font-black text-brand-700">{formatMad(available)}</p>
+      <p className="mt-3 text-3xl font-black text-brand-700">{formatMad(available, lang)}</p>
       <p className="text-xs text-brand-700/70">الرصيد المتاح للتحويل</p>
 
       <div className="mt-4 space-y-3">

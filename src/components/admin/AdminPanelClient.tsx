@@ -48,6 +48,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import type { SiteConfigData } from "@/lib/site-config-shared";
 import { MarketingManager } from "@/components/admin/MarketingManager";
 import { cn, formatDate, formatMad, timeAgo } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 export type AdminDashboardData = {
   adminEmail: string;
@@ -206,6 +207,7 @@ function compressImage(file: File, maxDim = 600): Promise<string> {
 }
 
 export function AdminPanelClient({ initialData }: { initialData: AdminDashboardData }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [data, setData] = useState(initialData);
   const [tab, setTab] = useState<TabId>("overview");
@@ -925,7 +927,7 @@ export function AdminPanelClient({ initialData }: { initialData: AdminDashboardD
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-black text-white">{v.user.name}</h3>
-                            {v.user.verificationStatus === "verified" && <VerifiedBadge size={18} showLabel label="Verified" />}
+                            {v.user.verificationStatus === "verified" && <VerifiedBadge size={24} />}
                             <span
                               className={cn(
                                 "rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase",
@@ -1036,7 +1038,7 @@ export function AdminPanelClient({ initialData }: { initialData: AdminDashboardD
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-1.5 font-bold text-white">
                                 <span>{u.name}</span>
-                                {isVerified && <VerifiedBadge size={16} />}
+                                {isVerified && <VerifiedBadge size={24} />}
                               </div>
                               <span className="text-[11px] text-zinc-400">{u.email}</span>
                             </td>
@@ -1159,11 +1161,11 @@ export function AdminPanelClient({ initialData }: { initialData: AdminDashboardD
                           <h3 className="mt-1 truncate text-sm font-black text-white">{eqItem.title}</h3>
                           <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-400">
                             <span>{eqItem.ownerName}</span>
-                            {eqItem.ownerVerified && <VerifiedBadge size={14} />}
+                            {eqItem.ownerVerified && <VerifiedBadge size={22} />}
                             <span>· {eqItem.city}</span>
                           </p>
                           <p className="mt-1 text-xs font-extrabold text-emerald-400">
-                            {formatMad(eqItem.priceDay)} / day
+                            {formatMad(eqItem.priceDay, lang)} / {lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"}
                           </p>
                         </div>
                       </div>
@@ -1239,7 +1241,7 @@ export function AdminPanelClient({ initialData }: { initialData: AdminDashboardD
                           <td className="px-4 py-3 text-zinc-400">
                             {b.startDate} → {b.endDate} ({b.days}d)
                           </td>
-                          <td className="px-4 py-3 font-extrabold text-emerald-400">{formatMad(b.total)}</td>
+                          <td className="px-4 py-3 font-extrabold text-emerald-400">{formatMad(b.total, lang)}</td>
                           <td className="px-4 py-3">
                             <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-[10px] font-bold uppercase text-zinc-200">
                               {b.status}

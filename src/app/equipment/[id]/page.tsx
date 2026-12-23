@@ -35,6 +35,7 @@ import { CATEGORY_MAP, EQUIPMENT_STATUS } from "@/lib/constants";
 import { getListingById, getRecommendations, getFavoriteIds } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate, formatMad } from "@/lib/utils";
+import { getServerLang } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
     getCurrentUser(),
     getRecommendations(item.category, item.city, item.id, 4),
   ]);
+  const lang = await getServerLang();
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
   const cat = CATEGORY_MAP[item.category];
   const CategoryIcon = item.category === "construction" ? HardHat : item.category === "agriculture" ? Tractor : item.category === "photography" ? Camera : item.category === "events" ? Tent : item.category === "household" ? Wrench : Truck;
@@ -102,7 +104,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                   </span>
                   {item.featured && <Badge className="border-0 bg-amber-100 text-amber-800"><Star className="h-3 w-3 fill-current" /> إعلان مميز</Badge>}
                   {item.owner.identityStatus === "verified" && (
-                    <VerifiedBadge size={17} showLabel label="مالك موثّق" />
+                    <VerifiedBadge size={24} />
                   )}
                   {planBadge && <Badge className="border-0 bg-stone-100 text-zinc-800"><BadgeCheck className="h-3 w-3" /> {planBadge}</Badge>}
                 </div>
@@ -128,7 +130,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
               ].map((t) => (
                 <div key={t.label} className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm">
                   <p className="text-xs font-bold text-slate-400">{t.label}</p>
-                  <p className="mt-1 text-base font-black text-brand-700 sm:text-lg">{formatMad(t.value)}</p>
+                  <p className="mt-1 text-base font-black text-brand-700 sm:text-lg">{formatMad(t.value, lang)}{t.label === "يومي" ? ` / ${lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"}` : ""}</p>
                   <p className="mt-0.5 text-[10px] font-bold text-emerald-600">{t.hint}</p>
                 </div>
               ))}
@@ -218,7 +220,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-sm font-extrabold text-slate-900">
                     <Link href={`/users/${item.owner.id}`} className="hover:text-[#14432f]">{item.owner.name}</Link>
-                    {item.owner.identityStatus === "verified" && <VerifiedBadge size={16} label="مالك موثّق" />}
+                    {item.owner.identityStatus === "verified" && <VerifiedBadge size={24} />}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">

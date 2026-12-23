@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { payouts } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { formatDate, formatMad } from "@/lib/utils";
+import { getServerLang } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ const payoutStatusMap: Record<string, { label: string; cls: string }> = {
 
 export default async function PaymentsPage() {
   const user = (await getCurrentUser())!;
+  const lang = await getServerLang();
   const [stats, series, payoutRows] = await Promise.all([
     getOwnerStats(user.id),
     getMonthlySeries(6, user.id),
@@ -29,10 +31,10 @@ export default async function PaymentsPage() {
       <PageHeader title="الأرباح والمدفوعات" description="تابع أرباحك، المبالغ المحتجزة، وطلبات السحب" />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard icon={<Wallet className="h-5 w-5" />} label="متاح للسحب" value={formatMad(stats.available)} gradient="from-brand-500 to-emerald-700" />
-        <StatCard icon={<Clock className="h-5 w-5" />} label="محتجز (حجوزات مؤكدة)" value={formatMad(stats.pending)} gradient="from-amber-500 to-orange-600" />
-        <StatCard icon={<Banknote className="h-5 w-5" />} label="إجمالي الأرباح المحصّلة" value={formatMad(stats.earned)} gradient="from-sky-500 to-blue-700" />
-        <StatCard icon={<Download className="h-5 w-5" />} label="تم سحبه" value={formatMad(stats.withdrawn + stats.requested)} sub={`${payoutRows.length} عملية سحب`} gradient="from-violet-500 to-purple-700" />
+        <StatCard icon={<Wallet className="h-5 w-5" />} label="متاح للسحب" value={formatMad(stats.available, lang)} gradient="from-brand-500 to-emerald-700" />
+        <StatCard icon={<Clock className="h-5 w-5" />} label="محتجز (حجوزات مؤكدة)" value={formatMad(stats.pending, lang)} gradient="from-amber-500 to-orange-600" />
+        <StatCard icon={<Banknote className="h-5 w-5" />} label="إجمالي الأرباح المحصّلة" value={formatMad(stats.earned, lang)} gradient="from-sky-500 to-blue-700" />
+        <StatCard icon={<Download className="h-5 w-5" />} label="تم سحبه" value={formatMad(stats.withdrawn + stats.requested, lang)} sub={`${payoutRows.length} عملية سحب`} gradient="from-violet-500 to-purple-700" />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
@@ -77,7 +79,7 @@ export default async function PaymentsPage() {
                 {payoutRows.map((p) => (
                   <tr key={p.id}>
                     <td className="px-5 py-3 font-semibold text-slate-600">{formatDate(p.createdAt)}</td>
-                    <td className="px-5 py-3 font-black text-slate-900">{formatMad(p.amount)}</td>
+                    <td className="px-5 py-3 font-black text-slate-900">{formatMad(p.amount, lang)}</td>
                     <td className="px-5 py-3 text-xs text-slate-500">{p.method}</td>
                     <td className="px-5 py-3">
                       <Badge className={payoutStatusMap[p.status]?.cls}>{payoutStatusMap[p.status]?.label}</Badge>

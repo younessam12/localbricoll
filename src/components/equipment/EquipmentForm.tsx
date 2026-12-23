@@ -6,6 +6,7 @@ import { ArrowRight, Bot, Camera, ImagePlus, Loader2, Minus, Sparkles, Trash2, T
 import { Button, inputCls, labelCls, cardCls, Spinner } from "@/components/ui";
 import { CATEGORIES, CITIES } from "@/lib/constants";
 import { cn, formatMad } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 type Initial = {
   id?: string;
@@ -35,6 +36,7 @@ type AiSuggestion = {
 };
 
 export function EquipmentForm({ initial }: { initial: Initial }) {
+  const { lang } = useLang();
   const router = useRouter();
   const editing = !!initial?.id;
   const [form, setForm] = useState({
@@ -181,7 +183,7 @@ export function EquipmentForm({ initial }: { initial: Initial }) {
           </div>
           {form.priceDay ? (
             <p className="mt-2 text-[11px] font-semibold text-slate-400">
-              مقترح تلقائي: أسبوعي {formatMad(Number(form.priceDay) * 6)} · شهري {formatMad(Number(form.priceDay) * 22)}
+              مقترح تلقائي: أسبوعي {formatMad(Number(form.priceDay) * 6, lang)} · شهري {formatMad(Number(form.priceDay) * 22, lang)}
             </p>
           ) : null}
         </div>

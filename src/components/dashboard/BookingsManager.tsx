@@ -22,6 +22,7 @@ import { SmartImage, Avatar } from "@/components/Media";
 import { Badge, Button, EmptyState, Modal, Stars, inputCls, labelCls } from "@/components/ui";
 import { BOOKING_STATUS_FLOW, PAYMENT_STATUS, CATEGORY_MAP } from "@/lib/constants";
 import { cn, formatDate, formatMad } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
 type BookingLike = {
   id: string;
@@ -63,6 +64,7 @@ export function BookingsManager({
   limit?: number;
   withTitle?: boolean;
 }) {
+  const { lang } = useLang();
   const tabs = useMemo(
     () =>
       scope === "owner"
@@ -164,6 +166,7 @@ function BookingRow({
   onReview: () => void;
   onDispute: () => void;
 }) {
+  const { lang } = useLang();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -241,9 +244,9 @@ function BookingRow({
 
         <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end">
           <div className="text-left">
-            <p className="text-base font-black text-slate-900">{formatMad(b.total)}</p>
-            {scope === "owner" && b.status === "completed" && <p className="text-[11px] font-bold text-brand-700">صافيك: {formatMad(b.payout)}</p>}
-            {b.insuranceAmount > 0 && <p className="text-[10px] text-slate-400">شامل تأمين {formatMad(b.insuranceAmount)}</p>}
+            <p className="text-base font-black text-slate-900">{formatMad(b.total, lang)}</p>
+            {scope === "owner" && b.status === "completed" && <p className="text-[11px] font-bold text-brand-700">صافيك: {formatMad(b.payout, lang)}</p>}
+            {b.insuranceAmount > 0 && <p className="text-[10px] text-slate-400">شامل تأمين {formatMad(b.insuranceAmount, lang)}</p>}
           </div>
           <div className="flex flex-wrap gap-1.5 sm:justify-end">
             {scope === "owner" && b.status === "pending" && (

@@ -125,8 +125,8 @@ export const PLANS = [
     name: "Pro",
     nameFr: "Pro",
     price: 99,
-    period: "AED / المدينة",
-    periodFr: "AED / ville",
+    period: "درهم / المدينة",
+    periodFr: "MAD / ville",
     tagline: "لأصحاب المعدات النشطين",
     taglineFr: "Pour propriétaires actifs",
     features: [
@@ -152,8 +152,8 @@ export const PLANS = [
     name: "Business",
     nameFr: "Entreprise",
     price: 299,
-    period: "AED / المدينة",
-    periodFr: "AED / ville",
+    period: "درهم / المدينة",
+    periodFr: "MAD / ville",
     tagline: "للشركات والمؤسسات",
     taglineFr: "Pour sociétés de location",
     features: [
