@@ -24,6 +24,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   phone: varchar("phone", { length: 40 }),
   city: varchar("city", { length: 80 }),
+  language: varchar("language", { length: 2 }).notNull().default("ar"),
   role: varchar("role", { length: 20 }).notNull().default("both"), // owner | renter | both
   bio: text("bio"),
   avatarUrl: text("avatar_url"),

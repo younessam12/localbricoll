@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BadgeCheck, CreditCard, Eye, EyeOff, HardHat, Layers, Loader2, LockKeyhole, Mail, PackageCheck, Phone, Search, ShieldCheck, User, Wrench } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { AuthVisualLayout } from "@/components/auth/AuthVisualLayout";
+import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { inputCls, labelCls } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { CITIES } from "@/lib/constants";
@@ -37,7 +38,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, language: lang }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -65,6 +66,11 @@ export default function RegisterPage() {
         <div>
           <h1 className="text-2xl font-black text-zinc-900">{t.register.title}</h1>
           <p className="mt-1.5 text-sm text-stone-500">{t.register.subtitle}</p>
+
+          <div className="mt-5 space-y-4">
+            <GoogleOAuthButton next="/verify-identity" />
+            <div className="flex items-center gap-3 text-xs font-medium text-stone-500"><span className="h-px flex-1 bg-stone-300" />{lang === "fr" ? "ou avec e-mail" : lang === "ar" ? "أو عبر البريد الإلكتروني" : "or with email"}<span className="h-px flex-1 bg-stone-300" /></div>
+          </div>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             {error && (
