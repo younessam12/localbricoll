@@ -67,7 +67,7 @@ export async function sendIdentityResultEmail(input: { to: string; name: string;
   const content = input.approved
     ? `<p>مرحبا ${name}، الهوية ديالك تأكدات بنجاح. تقدر دابا تستعمل خدمات LocalBrico.</p>`
     : `<p>مرحبا ${name}، ما قدرناش نأكدو الهوية ديالك بهاد المرة.</p><p><strong>السبب:</strong> ${reason}</p><p><a href="${input.retryUrl}">عاود صيفط التصاور</a></p>`;
-  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2>${content}</div>`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2>${content}</div>`;
   try {
     const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: gmailUser, pass: gmailPassword }, connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 20_000 });
     const delivered = await transport.sendMail({ from: `LocalBrico <${gmailUser}>`, to: input.to, subject, html });
@@ -85,7 +85,7 @@ export async function sendModerationEmail(input: { to: string; subject: string; 
   const title = escapeHtml(input.title); const message = escapeHtml(input.message); const actionUrl = input.actionUrl ? escapeHtml(input.actionUrl) : "";
   try {
     const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: gmailUser, pass: gmailPassword }, connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 20_000 });
-    const html = `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2><h3>${title}</h3><p>${message}</p>${actionUrl ? `<p><a href="${actionUrl}" style="color:#14432f;font-weight:bold">شوف التفاصيل</a></p>` : ""}</div>`;
+    const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;border:1px solid #e7e5e4;border-radius:18px;color:#292524;line-height:1.9"><h2 style="color:#14432f">LocalBrico</h2><h3>${title}</h3><p>${message}</p>${actionUrl ? `<p><a href="${actionUrl}" style="color:#14432f;font-weight:bold">شوف التفاصيل</a></p>` : ""}</div>`;
     const sent = await transport.sendMail({ from: `LocalBrico <${gmailUser}>`, to: input.to, subject: input.subject, html });
     return sent.accepted.some((address) => String(address).toLowerCase() === input.to.toLowerCase());
   } catch (error) {

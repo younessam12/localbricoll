@@ -4,6 +4,7 @@ import { users } from "@/db/schema";
 import { hashPassword, setSession, getUserByEmail } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { logActivity } from "@/lib/site-config";
+import { normalizeLang } from "@/lib/i18n";
 
 export async function POST(req: Request) {
   const lang = await getServerLang();
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
     const phone = String(body.phone ?? "").trim();
     const city = String(body.city ?? "").trim();
     const role = ["owner", "renter", "both"].includes(body.role) ? body.role : "both";
+    const language = normalizeLang(typeof body.language === "string" ? body.language : undefined);
     const password = String(body.password ?? "");
 
     if (name.length < 2) {
@@ -54,6 +56,7 @@ export async function POST(req: Request) {
         phone: phone || null,
         city: city || null,
         role,
+        language,
         verificationStatus: "unverified",
       })
       .returning({ id: users.id, verificationStatus: users.verificationStatus });

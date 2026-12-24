@@ -1,6 +1,6 @@
 export default function EquipmentLoading() {
   return (
-    <main dir="rtl" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="كنحمّلو الإعلانات">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="كنحمّلو الإعلانات">
       <div className="mb-5 h-9 w-56 animate-pulse rounded-lg bg-stone-200" />
       <div className="mb-6 h-16 animate-pulse rounded-2xl bg-stone-100" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">

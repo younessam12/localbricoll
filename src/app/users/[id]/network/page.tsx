@@ -24,7 +24,7 @@ export default async function NetworkPage({ params, searchParams }: { params: Pr
     ? new Set((await db.select({ id: follows.followingId }).from(follows).where(and(eq(follows.followerId, visitor.id), inArray(follows.followingId, rows.map((row) => row.id))))).map((row) => row.id))
     : new Set<string>();
 
-  return <SiteShell><main dir="rtl" className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
+  return <SiteShell><main className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
     <Link href={`/users/${id}`} className="inline-flex min-h-10 items-center text-sm font-bold text-[#14432f]">رجع للملف الشخصي</Link>
     <h1 className="mt-2 text-2xl font-black text-zinc-900">{followers ? "المتابعين" : "كيتابع"} · {person.name}</h1>
     <div className="mt-5 space-y-2">{rows.map((row) => <div key={row.id} className="flex items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white p-3 hover:border-emerald-200 hover:shadow-sm"><AccountIdentity userId={row.id} name={row.name} avatarUrl={row.avatarUrl} verified={row.identityStatus === "verified"} size={44} className="min-w-0 flex-1" nameClassName="text-sm"/>{visitor?.id !== row.id && <FollowButton userId={row.id} initialFollowing={followedIds.has(row.id)}/>}</div>)}

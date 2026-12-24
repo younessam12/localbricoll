@@ -3,6 +3,7 @@ import { and, desc, eq, lt, or } from "drizzle-orm";
 import { db } from "@/db";
 import { blocks, chatPresence, equipment, follows, messages, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { verifyChatUpload } from "@/lib/chat-upload";
 
 export const dynamic = "force-dynamic";
 const publicPerson = (user: { id: string; name: string; avatarUrl: string | null; identityStatus: string; city?: string | null }) => ({ id: user.id, name: user.name, avatarUrl: user.avatarUrl, identityStatus: user.identityStatus, ...(user.city ? { city: user.city } : {}) });
@@ -60,11 +61,14 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const current = await getCurrentUser();
   if (!current) return NextResponse.json({ error: "auth" }, { status: 401 });
-  let body: { receiverId?: string; content?: string; equipmentId?: string | null; imageUrl?: string | null };
+  let body: { receiverId?: string; content?: string; equipmentId?: string | null; imageUrl?: string | null; imageReceipt?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "الطلب ما مفهومش." }, { status: 400 }); }
   const receiverId = String(body.receiverId ?? "");
   const content = String(body.content ?? "").trim();
   const imageUrl = body.imageUrl ? String(body.imageUrl) : null;
+  if (imageUrl && (!body.imageReceipt || !verifyChatUpload(current.id, imageUrl, String(body.imageReceipt)))) {
+    return NextResponse.json({ error: "الصورة غير صالحة. أعد رفعها." }, { status: 400 });
+  }
   if (!receiverId || (!content && !imageUrl) || content.length > 2000) return NextResponse.json({ error: "الرسالة فارغة ولا طويلة." }, { status: 400 });
   if (receiverId === current.id) return NextResponse.json({ error: "ما تقدرش تراسل الحساب ديالك." }, { status: 400 });
   const [block] = await db.select({ id: blocks.id }).from(blocks).where(or(and(eq(blocks.blockerId, current.id), eq(blocks.blockedId, receiverId)), and(eq(blocks.blockerId, receiverId), eq(blocks.blockedId, current.id)))).limit(1);

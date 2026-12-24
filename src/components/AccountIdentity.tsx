@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
+import { uiText } from "@/lib/ui-translations";
 
 export function AccountIdentity({
   userId,
@@ -33,6 +37,7 @@ export function AccountIdentity({
   onClick?: () => void;
   asButton?: boolean;
 }) {
+  const { lang } = useLang();
   const content = <>
       <span className="relative shrink-0">
         <Avatar name={name} src={avatarUrl} size={size} className={size >= 80 ? "ring-4 ring-white shadow-lg" : undefined}/>
@@ -42,7 +47,7 @@ export function AccountIdentity({
       <span className="min-w-0">
         <span className="flex min-w-0 items-center gap-1">
           <span className={cn("truncate font-bold text-zinc-900", nameClassName)}>{name}</span>
-          {verified && <VerifiedBadge size={Math.max(13, Math.round(size * 0.34))} label="هوية مؤكدة"/>}
+          {verified && <VerifiedBadge size={Math.max(13, Math.round(size * 0.34))} label={uiText[lang].verified}/>}
         </span>
         {subtitle !== undefined && <span className="mt-0.5 block truncate text-[11px] text-stone-500">{subtitle}</span>}
       </span>

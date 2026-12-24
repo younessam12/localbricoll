@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BadgeCheck, Camera, Check, ChevronLeft, CircleAlert, Clock3, LoaderCircle, RotateCcw, ShieldCheck } from "lucide-react";
+import { useLang } from "@/components/LanguageProvider";
+import { uiText } from "@/lib/ui-translations";
 
 type IdentityState = "unverified" | "pending" | "verified" | "rejected";
 type Capture = Blob | null;
@@ -99,14 +101,6 @@ async function runAiChecks(front: Blob, selfie: Blob, registeredName: string): P
   }
 }
 
-const challengeLabels: Record<Challenge, string> = {
-  right: "دور راسك لليمن",
-  left: "دور راسك ليسر",
-  up: "طلع راسك للفوق",
-  down: "هبط راسك",
-  blink: "رمش بعينيك",
-};
-
 function GuideIllustration({ kind }: { kind: "intro" | "front" | "back" | "face" | "done" }) {
   if (kind === "face") return <svg viewBox="0 0 220 150" role="img" aria-label="رسم توضيحي للوجه" className="mx-auto h-32 w-full max-w-52"><ellipse cx="110" cy="76" rx="51" ry="64" fill="#eef6f0" stroke="#14432f" strokeWidth="3" strokeDasharray="7 5"/><path d="M89 68h1m40 0h1M97 98q13 10 26 0" stroke="#14432f" strokeWidth="4" strokeLinecap="round" fill="none"/><path d="M23 75h18m138 0h18" stroke="#e47724" strokeWidth="3" strokeLinecap="round"/><path d="m32 67 9 8-9 8m156-16-9 8 9 8" fill="none" stroke="#e47724" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>;
   if (kind === "done") return <svg viewBox="0 0 220 150" role="img" aria-label="رسم تأكيد الهوية" className="mx-auto h-32 w-full max-w-52"><path d="M110 15 175 40v42c0 29-24 48-65 63C69 130 45 111 45 82V40z" fill="#eef6f0" stroke="#14432f" strokeWidth="4"/><path d="m77 77 22 22 45-48" fill="none" stroke="#e47724" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
@@ -149,6 +143,13 @@ function blobFromCanvas(video: HTMLVideoElement, mirror = false): Promise<Blob> 
 }
 
 export function DarijaIdentityFlow({ initialStatus, initialReason, reviewedAt, registeredName }: { initialStatus: IdentityState; initialReason: string | null; reviewedAt: string | null; registeredName: string }) {
+  const { lang } = useLang();
+  const t = uiText[lang];
+  const challengeLabels: Record<Challenge, string> = lang === "ar"
+    ? { right: "أدر رأسك إلى اليمين", left: "أدر رأسك إلى اليسار", up: "ارفع رأسك إلى الأعلى", down: "اخفض رأسك", blink: "ارمش بعينيك" }
+    : lang === "fr"
+      ? { right: "Tournez la tête à droite", left: "Tournez la tête à gauche", up: "Levez la tête", down: "Baissez la tête", blink: "Clignez des yeux" }
+      : { right: "Turn your head right", left: "Turn your head left", up: "Raise your head", down: "Lower your head", blink: "Blink your eyes" };
   const [status, setStatus] = useState<IdentityState>(initialStatus);
   const [reason, setReason] = useState(initialReason);
   const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
@@ -234,11 +235,11 @@ export function DarijaIdentityFlow({ initialStatus, initialReason, reviewedAt, r
   const previewUrl = currentCapture ? URL.createObjectURL(currentCapture) : null;
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
-  if (step !== 4 && (status === "verified" || status === "pending")) return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-[#14432f]">{status === "verified" ? <BadgeCheck className="h-8 w-8"/> : <Clock3 className="h-8 w-8"/>}</div><h1 className="mt-5 text-2xl font-black text-zinc-900">{status === "verified" ? "الهوية ديالك مؤكدة" : "طلب التأكيد ديالك كيتراجع"}</h1><p className="mt-3 text-sm leading-7 text-stone-600">{status === "verified" ? "تأكدات الهوية ديالك، وتقدر تستافد من خدمات المنصة." : "وصلنا بالوثائق ديالك. غادي نراجعوها ونعلموك بالنتيجة فالحساب ديالك وبالإيميل."}</p><p className="mt-4 text-xs text-stone-400">{reviewedAt ? `آخر تحديث: ${new Date(reviewedAt).toLocaleDateString("ar-MA")}` : ""}</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
+  if (step !== 4 && (status === "verified" || status === "pending")) return <main className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-[#14432f]">{status === "verified" ? <BadgeCheck className="h-8 w-8"/> : <Clock3 className="h-8 w-8"/>}</div><h1 className="mt-5 text-2xl font-black text-zinc-900">{status === "verified" ? "الهوية ديالك مؤكدة" : "طلب التأكيد ديالك كيتراجع"}</h1><p className="mt-3 text-sm leading-7 text-stone-600">{status === "verified" ? "تأكدات الهوية ديالك، وتقدر تستافد من خدمات المنصة." : "وصلنا بالوثائق ديالك. غادي نراجعوها ونعلموك بالنتيجة فالحساب ديالك وبالإيميل."}</p><p className="mt-4 text-xs text-stone-400">{reviewedAt ? `آخر تحديث: ${new Date(reviewedAt).toLocaleDateString("ar-MA")}` : ""}</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
 
-  if (step === 4) return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><GuideIllustration kind="done"/><h1 className="mt-3 text-2xl font-black text-[#14432f]">{status === "verified" ? "الهوية ديالك تأكدات" : status === "rejected" ? "خاصنا نعاودو نراجعو الطلب" : "توصلنا بالمعلومات ديالك"}</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-stone-600">{status === "verified" ? "تأكدات الهوية ديالك بنجاح، وتقدر تستافد من خدمات المنصة." : status === "rejected" ? reason || "خاصنا معلومات أوضح. تقدر تعاود المحاولة من صفحة تأكيد الهوية." : "غادي نتحققو من الهوية ديالك في مدة ما بين 24 و48 ساعة، وغادي توصلك النتيجة في الإيميل وفي الحساب ديالك."}</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
+  if (step === 4) return <main className="mx-auto max-w-2xl px-4 py-10"><section className="rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:p-10"><GuideIllustration kind="done"/><h1 className="mt-3 text-2xl font-black text-[#14432f]">{status === "verified" ? "الهوية ديالك تأكدات" : status === "rejected" ? "خاصنا نعاودو نراجعو الطلب" : "توصلنا بالمعلومات ديالك"}</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-stone-600">{status === "verified" ? "تأكدات الهوية ديالك بنجاح، وتقدر تستافد من خدمات المنصة." : status === "rejected" ? reason || "خاصنا معلومات أوضح. تقدر تعاود المحاولة من صفحة تأكيد الهوية." : "غادي نتحققو من الهوية ديالك في مدة ما بين 24 و48 ساعة، وغادي توصلك النتيجة في الإيميل وفي الحساب ديالك."}</p><a href="/" className="mt-7 inline-flex rounded-xl bg-[#14432f] px-6 py-3 text-sm font-bold text-white">رجع للرئيسية</a></section></main>;
 
-  return <main dir="rtl" className="mx-auto max-w-3xl px-4 py-7 sm:py-10"><section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"><header className="border-b border-stone-100 px-5 py-5 sm:px-8"><div className="flex items-center justify-between"><p className="text-xs font-bold text-stone-500">تأكيد الهوية</p>{step > 0 && <p className="text-sm font-black text-[#14432f]">الخطوة {step} من 4</p>}</div>{step > 0 && <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-[#14432f] transition-all" style={{ width: `${(step / 4) * 100}%` }}/></div>}</header>
+  return <main className="mx-auto max-w-3xl px-4 py-7 sm:py-10"><section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"><header className="border-b border-stone-100 px-5 py-5 sm:px-8"><div className="flex items-center justify-between"><p className="text-xs font-bold text-stone-500">تأكيد الهوية</p>{step > 0 && <p className="text-sm font-black text-[#14432f]">الخطوة {step} من 4</p>}</div>{step > 0 && <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-[#14432f] transition-all" style={{ width: `${(step / 4) * 100}%` }}/></div>}</header>
     <div className="px-5 py-7 sm:px-8 sm:py-9">
       {step === 0 ? <div className="text-center"><GuideIllustration kind="intro"/><h1 className="mt-2 text-2xl font-black text-zinc-900">خاصنا نتأكدو من الهوية ديالك</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-stone-600">هاد الخطوة كتعاوننا نحافظو على الثقة والسلامة فالمعاملات. وجد البطاقة الوطنية ديالك؛ العملية كتحتاج تقريباً جوج دقايق.</p><div className="mx-auto mt-5 flex max-w-md items-center gap-3 rounded-2xl bg-stone-50 p-4 text-right"><ShieldCheck className="h-6 w-6 shrink-0 text-[#14432f]"/><p className="text-xs leading-6 text-stone-600">التصاور غادي يتخزنو فمساحة خاصة، وما يقدر يشوفهم غير فريق الإدارة المصرح ليه.</p></div>{status === "rejected" && <p className="mx-auto mt-4 max-w-md rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-800">السبب: {reason || "خاصنا تصاور أوضح."}</p>}<button onClick={begin} className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#14432f] px-7 text-sm font-bold text-white hover:bg-[#0d3524]">بدا التأكيد<ChevronLeft className="h-4 w-4"/></button></div> : <div><h1 className="text-center text-xl font-black text-zinc-900">{stepLabel}</h1><p className="mt-2 text-center text-sm text-stone-600">{step === 1 ? "حط البطاقة الوطنية وسط الإطار" : step === 2 ? "دابا قلب البطاقة وصورها من اللور" : "خلي وجهك فالوسط، ومن بعد تبع التعليمات اللي غادي يبينو ليك."}</p><div className="mt-4"><GuideIllustration kind={step === 1 ? "front" : step === 2 ? "back" : "face"}/></div>
         {step === 3 && <div className="mx-auto mt-3 max-w-md rounded-xl bg-[#f3f8f4] px-4 py-3 text-center text-sm font-bold text-[#14432f]">{modelReady ? challengeIndex < challengeList.length ? challengeLabels[challengeList[challengeIndex]] : "كمل التأكيد…" : "كنوجدو التأكيد الآمن…"}</div>}

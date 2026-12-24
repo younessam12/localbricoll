@@ -15,5 +15,5 @@ export default async function AdminUsersPage() {
   ]);
   const byUser = new Map(counts.map((row) => [row.userId, row.count]));
   const rows: ModeratedUser[] = allUsers.map((row) => ({ ...row, reportCount: byUser.get(row.id) ?? 0 }));
-  return <main dir="rtl" className="mx-auto max-w-6xl px-4 py-8"><div className="mb-5"><Link href="/admin" className="text-sm font-bold text-[#e47724]">لوحة الإدارة</Link><h1 className="mt-2 text-2xl font-black text-zinc-900">المستخدمين</h1><p className="mt-1 text-sm text-stone-500">{rows.length} حساب مسجل</p></div><AdminUsersClient initialRows={rows}/></main>;
+  return <main className="mx-auto max-w-6xl px-4 py-8"><div className="mb-5"><Link href="/admin" className="text-sm font-bold text-[#e47724]">لوحة الإدارة</Link><h1 className="mt-2 text-2xl font-black text-zinc-900">المستخدمين</h1><p className="mt-1 text-sm text-stone-500">{rows.length} حساب مسجل</p></div><AdminUsersClient initialRows={rows}/></main>;
 }

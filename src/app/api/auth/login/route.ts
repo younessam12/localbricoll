@@ -6,6 +6,7 @@ import { verifyPassword, setSession, getUserByEmail } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { logActivity } from "@/lib/site-config";
 import { setAppealSession } from "@/lib/appeal-auth";
+import { LANG_COOKIE, normalizeLang } from "@/lib/i18n";
 
 export async function POST(req: Request) {
   const lang = await getServerLang();
@@ -53,12 +54,15 @@ export async function POST(req: Request) {
       userEmail: user.email,
       meta: "User signed in",
     });
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       role: user.role,
       isAdmin: user.isAdmin,
       verificationStatus: user.verificationStatus,
+      language: normalizeLang(user.language),
     });
+    response.cookies.set(LANG_COOKIE, normalizeLang(user.language), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    return response;
   } catch (err) {
     console.error(err);
     return NextResponse.json(

@@ -14,10 +14,10 @@ type LangCtx = {
 };
 
 const LanguageContext = createContext<LangCtx>({
-  lang: "fr",
+  lang: "ar",
   setLang: () => {},
   toggle: () => {},
-  t: copy.fr,
+  t: copy.ar,
 });
 
 export function LanguageProvider({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
@@ -41,7 +41,9 @@ export function LanguageProvider({ initialLang, children }: { initialLang: Lang;
     document.cookie = `${LANG_COOKIE}=${savedLang}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = savedLang;
     document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
-    router.refresh();
+    void fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: savedLang }) })
+      .catch(() => undefined)
+      .finally(() => router.refresh());
   }, [lang, router]);
 
   function setLang(next: Lang) {
@@ -52,7 +54,9 @@ export function LanguageProvider({ initialLang, children }: { initialLang: Lang;
     } catch {}
     document.documentElement.lang = next;
     document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
-    router.refresh();
+    void fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: next }) })
+      .catch(() => undefined)
+      .finally(() => router.refresh());
   }
 
   function toggle() {
@@ -107,7 +111,7 @@ export function LangToggle({ className, dark = false, compact = false }: { class
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label="Choose language"
+        aria-label={copy[lang].nav.language}
         aria-expanded={open}
         className={cn(
           "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold transition",
@@ -127,7 +131,7 @@ export function LangToggle({ className, dark = false, compact = false }: { class
 }
 
 export function getClientLangFallback(): Lang {
-  if (typeof document === "undefined") return "fr";
+  if (typeof document === "undefined") return "ar";
   const m = document.cookie.match(/(?:^|;\s*)rentix_lang=([^;]+)/);
   return normalizeLang(m?.[1]);
 }

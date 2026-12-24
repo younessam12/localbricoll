@@ -30,7 +30,7 @@ export function ListingComments({ listingId, ownerId, viewerId }: { listingId: s
   }
   async function remove(id: string) { await fetch(`/api/equipment/${listingId}/comments/${id}`, { method: "DELETE" }); await load(); }
 
-  return <section id="comments" dir="rtl" className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+  return <section id="comments" className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
     <header className="mb-4"><h2 className="text-base font-black text-zinc-900">التعليقات</h2><p className="mt-1 text-xs text-stone-500">سول على المعدة ولا شارك تجربتك</p></header>
     <form onSubmit={submit} className="mb-5 flex items-start gap-2"><textarea value={text} onChange={(event) => setText(event.target.value)} maxLength={2000} rows={2} placeholder={reply ? "كتب الرد ديالك..." : "كتب تعليقك..."} className="min-h-12 flex-1 resize-y rounded-xl border border-stone-200 p-3 text-sm outline-none focus:border-[#14432f]"/><button disabled={busy || !text.trim()} aria-label="صيفط التعليق" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#14432f] text-white disabled:opacity-50"><Send className="h-4 w-4"/></button></form>
     {reply && <p className="-mt-3 mb-3 text-xs font-bold text-[#14432f]">كتجاوب على تعليق <button onClick={() => setReply(null)} className="underline">حيد الرد</button></p>}

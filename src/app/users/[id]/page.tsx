@@ -20,7 +20,7 @@ export default async function PublicUserPage({ params }: Context) {
   const [person] = await db.select({ id: users.id, name: users.name, avatarUrl: users.avatarUrl, city: users.city, createdAt: users.createdAt, identityStatus: users.identityStatus, verificationStatus: users.verificationStatus, accountStatus: users.accountStatus, isBlocked: users.isBlocked })
     .from(users).where(eq(users.id, id)).limit(1);
   if (!person) notFound();
-  if (person.accountStatus === "banned" || person.isBlocked) return <SiteShell><main dir="rtl" className="mx-auto max-w-3xl px-4 py-16"><section className="rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm"><h1 className="text-2xl font-black text-zinc-900">هاد الحساب موقوف</h1><p className="mt-2 text-sm text-stone-500">ما بقاش متاح للعموم.</p></section></main></SiteShell>;
+  if (person.accountStatus === "banned" || person.isBlocked) return <SiteShell><main className="mx-auto max-w-3xl px-4 py-16"><section className="rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm"><h1 className="text-2xl font-black text-zinc-900">هاد الحساب موقوف</h1><p className="mt-2 text-sm text-stone-500">ما بقاش متاح للعموم.</p></section></main></SiteShell>;
   const [visitor, listings, reviewStats, followerRows, followingRows] = await Promise.all([
     getCurrentUser(),
     getListings({ ownerId: person.id, status: "active", limit: 100 }),
@@ -32,7 +32,7 @@ export default async function PublicUserPage({ params }: Context) {
   const verified = person.identityStatus === "verified";
   const followersCount = Number(followerRows[0]?.n ?? 0);
   const followingCount = Number(followingRows[0]?.n ?? 0);
-  return <SiteShell><main dir="rtl" className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
+  return <SiteShell><main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
     <section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
       <div className="relative h-28 overflow-hidden bg-gradient-to-l from-[#0e3625] via-[#18583c] to-[#2b7850] sm:h-36"><div className="absolute -left-8 -top-16 h-52 w-52 rounded-full border border-white/10"/><div className="absolute left-28 top-9 h-28 w-28 rounded-full bg-white/5"/><div className="absolute -right-10 bottom-[-5rem] h-48 w-48 rounded-full border border-white/10"/></div>
       <div className="px-4 pb-5 sm:px-7 sm:pb-7"><div className="flex flex-wrap items-end gap-3 sm:gap-5"><AccountIdentity userId={person.id} name={person.name} avatarUrl={person.avatarUrl} verified={verified} size={96} subtitle={[person.city, `عضو من ${person.createdAt.toLocaleDateString("ar-MA", { year: "numeric", month: "long" })}`].filter(Boolean).join(" · ")} className="-mt-12 flex-1 items-end pb-1 sm:-mt-14" nameClassName="text-xl sm:text-2xl font-black"/></div>

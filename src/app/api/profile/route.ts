@@ -18,6 +18,7 @@ export async function PATCH(req: Request) {
     if (typeof body.city === "string" && (CITIES.includes(body.city) || body.city === "")) patch.city = body.city || null;
     if (["owner", "renter", "both"].includes(body.role)) patch.role = body.role;
     if (["free", "pro", "business"].includes(body.plan)) patch.plan = body.plan;
+    if (["ar", "en", "fr"].includes(body.language)) patch.language = body.language;
 
     await db.update(users).set(patch).where(eq(users.id, user.id));
     return NextResponse.json({ ok: true });

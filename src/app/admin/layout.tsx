@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     db.select({ count: sql<number>`count(*)::int` }).from(reports).where(eq(reports.status, "open")),
     db.select({ count: sql<number>`count(*)::int` }).from(appeals).where(eq(appeals.status, "pending")),
   ]);
-  return <div dir="rtl" className="min-h-screen bg-[#f7f8f6] lg:flex">
+  return <div className="min-h-screen bg-[#f7f8f6] lg:flex">
     <aside className="border-b border-stone-200 bg-white p-4 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-l lg:p-5">
       <Link href="/admin" className="block text-lg font-black text-[#14432f]">إدارة LocalBrico</Link>
       <nav aria-label="تنقل الإدارة" className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">

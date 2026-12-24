@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle, UserRoundPlus } from "lucide-react";
+import { useLang } from "@/components/LanguageProvider";
+import { uiText } from "@/lib/ui-translations";
 
 function publishCount(userId: string, count: number | undefined) {
   if (typeof count === "number") window.dispatchEvent(new CustomEvent("localbrico:follow-count", { detail: { userId, count } }));
@@ -17,6 +19,8 @@ export function FollowButton({
   initialFollowing: boolean;
   initialFollowerCount?: number;
 }) {
+  const { lang } = useLang();
+  const text = uiText[lang];
   const [following, setFollowing] = useState(initialFollowing);
   const [followerCount, setFollowerCount] = useState(initialFollowerCount);
   const [busy, setBusy] = useState(false);
@@ -55,7 +59,7 @@ export function FollowButton({
       setFollowing(previousFollowing);
       setFollowerCount(previousCount);
       publishCount(userId, previousCount);
-      setError(reason instanceof Error ? reason.message : "وقع مشكل فالأنترنت. عاود المحاولة.");
+      setError(reason instanceof Error ? reason.message : text.followError);
     } finally {
       setBusy(false);
     }
@@ -71,7 +75,7 @@ export function FollowButton({
         className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-wait disabled:opacity-65 ${following ? "border border-emerald-200 bg-emerald-50 text-[#14432f]" : "bg-[#14432f] text-white hover:bg-[#103624]"}`}
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : following ? <Check className="h-4 w-4" /> : <UserRoundPlus className="h-4 w-4" />}
-        {busy ? "كنحدّثو…" : following ? "كنتابعو" : "تابع"}
+        {busy ? text.followBusy : following ? text.unfollow : text.follow}
         {typeof followerCount === "number" && <span className="border-s border-current/20 ps-2 tabular-nums">{followerCount}</span>}
       </button>
       {error && <span role="alert" className="max-w-56 text-start text-xs leading-5 text-rose-700">{error}</span>}
