@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BadgeCheck, CreditCard, Eye, EyeOff, HardHat, Layers, Loader2, LockKeyhole, Mail, PackageCheck, Phone, Search, ShieldCheck, User, Wrench } from "lucide-react";
+import { BadgeCheck, CreditCard, Eye, EyeOff, HardHat, Layers, Loader2, Mail, PackageCheck, Phone, Search, ShieldCheck, User, Wrench } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { AuthVisualLayout } from "@/components/auth/AuthVisualLayout";
 import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
@@ -162,7 +162,6 @@ export default function RegisterPage() {
               <div>
                 <label className={labelCls}>{t.register.password}</label>
                 <div className="relative">
-                  <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                   <input
                     type={show ? "text" : "password"}
                     required
@@ -170,7 +169,7 @@ export default function RegisterPage() {
                     value={form.password}
                     onChange={(e) => set("password", e.target.value)}
                     placeholder={t.register.passwordPh}
-                    className={inputCls + " ps-10 pe-10"}
+                    className={inputCls + " ps-4 pe-10"}
                   />
                   <button
                     type="button"
