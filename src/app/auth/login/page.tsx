@@ -19,7 +19,9 @@ function LoginForm() {
   const [show, setShow] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(authError === "google_unavailable"
+  const [error, setError] = useState<string | null>(authError === "google_link_required"
+    ? (lang === "fr" ? "Connectez-vous à votre compte, puis associez Google depuis votre profil." : lang === "ar" ? "سجّل الدخول إلى حسابك ثم اربط Google من ملفك الشخصي." : "Sign in to your account, then link Google from your profile.")
+    : authError === "google_unavailable"
     ? (lang === "fr" ? "La connexion Google n’est pas configurée sur ce site." : lang === "ar" ? "تسجيل الدخول عبر Google غير مُعدّ على هذا الموقع." : "Google sign-in is not configured for this site.")
     : authError === "google_failed" ? (lang === "fr" ? "La connexion Google a échoué. Réessayez." : lang === "ar" ? "تعذر تسجيل الدخول عبر Google. حاول مرة أخرى." : "Google sign-in failed. Please try again.") : null);
 
@@ -70,7 +72,7 @@ function LoginForm() {
       if (data.language === "ar" || data.language === "en" || data.language === "fr") {
         try { localStorage.setItem("rentix_lang", data.language); } catch {}
       }
-      const target = nextUrl && nextUrl.startsWith("/") ? nextUrl : "/dashboard";
+      const target = nextUrl && nextUrl.startsWith("/") && !nextUrl.startsWith("//") && !nextUrl.includes("\\") ? nextUrl : "/dashboard";
       window.location.assign(target);
     } catch {
       setLoading(false);
@@ -78,56 +80,65 @@ function LoginForm() {
     }
   }
 
-  return (
-    <AuthVisualLayout
-      lang={lang}
-      heroTitle={t.login.heroTitle1}
-      heroSubtitle={heroSubtitle}
-      benefits={benefits}
-    >
-      <h1 className="text-center text-2xl font-black tracking-tight text-[#14432f] sm:text-[30px]">
-        {lang === "fr" ? "Se connecter" : lang === "ar" ? "تسجيل الدخول" : "Log in"}
-      </h1>
-      <p className="mt-1.5 text-center text-sm text-stone-600">
-        {lang === "fr" ? "Accédez à votre compte LocalBrico" : lang === "ar" ? "ادخل إلى حسابك على LocalBrico" : "Access your LocalBrico account"}
-      </p>
+  const fieldCls = inputCls + " min-h-[56px] rounded-2xl border-[#d8dcd6] bg-[#fbfbf8] ps-12 text-[15px] transition placeholder:text-stone-400 hover:border-[#b9c4ba] focus:border-[#14432f] focus:bg-white focus:ring-4 focus:ring-[#14432f]/10";
 
-      <form onSubmit={submit} autoComplete="off" className="mt-6 space-y-4">
-        {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">{error}</div>}
+  return (
+    <AuthVisualLayout lang={lang} heroTitle={t.login.heroTitle1} heroSubtitle={heroSubtitle} benefits={benefits}>
+      <div className="text-center">
+        <span className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-[#f4b444]" />
+        <h1 className="text-[28px] font-black leading-tight tracking-tight text-[#14432f] sm:text-[32px]">
+          {lang === "fr" ? "Se connecter" : lang === "ar" ? "تسجيل الدخول" : "Log in"}
+        </h1>
+        <p className="mt-2 text-sm text-stone-600">
+          {lang === "fr" ? "Accédez à votre compte LocalBrico" : lang === "ar" ? "ادخل إلى حسابك على LocalBrico" : "Access your LocalBrico account"}
+        </p>
+      </div>
+
+      <form onSubmit={submit} autoComplete="off" className="mt-7 space-y-4">
+        {error && <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold leading-6 text-rose-700">{error}</div>}
         <GoogleOAuthButton next={nextUrl} />
 
-        <div className="flex items-center gap-3 text-xs font-medium text-stone-500"><span className="h-px flex-1 bg-stone-300" />{lang === "fr" ? "ou avec e-mail" : lang === "ar" ? "أو عبر البريد الإلكتروني" : "or with email"}<span className="h-px flex-1 bg-stone-300" /></div>
-
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-[#1f2521]">{t.login.email}</span>
-          <span className="relative block">
-            <Mail className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-500" />
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" dir="ltr" className={inputCls + " min-h-[52px] rounded-xl border-[#cfd3d0] bg-white ps-11 text-start placeholder:text-stone-500 focus:border-[#14432f] focus:ring-[#14432f]/15"} />
-          </span>
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-[#1f2521]">{t.login.password}</span>
-          <span className="relative block">
-            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-500" />
-            <input type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" className={inputCls + " min-h-[52px] rounded-xl border-[#cfd3d0] bg-white ps-11 pe-11 text-start placeholder:text-stone-400 focus:border-[#14432f] focus:ring-[#14432f]/15"} />
-            <button type="button" onClick={() => setShow((v) => !v)} aria-label={lang === "fr" ? "Afficher ou masquer le mot de passe" : lang === "ar" ? "إظهار أو إخفاء كلمة المرور" : "Show or hide password"} className="absolute end-3.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-[#14432f]">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
-          </span>
-        </label>
-
-        <div className="flex items-center justify-between gap-3 text-[13px]">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[#313b34]"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-stone-400 accent-[#14432f]" />{lang === "fr" ? "Se souvenir de moi" : lang === "ar" ? "تذكرني" : "Remember me"}</label>
-          <Link href="/auth/forgot-password" className="font-semibold text-[#c97a25] hover:underline">{lang === "fr" ? "Mot de passe oublié ?" : lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}</Link>
+        <div className="flex items-center gap-3 py-1 text-xs font-semibold text-stone-500">
+          <span className="h-px flex-1 bg-stone-200" />
+          {lang === "fr" ? "ou avec e-mail" : lang === "ar" ? "أو عبر البريد الإلكتروني" : "or with email"}
+          <span className="h-px flex-1 bg-stone-200" />
         </div>
 
-        <button disabled={loading} className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-base font-bold text-white shadow-sm transition hover:bg-[#103826] hover:shadow-md active:scale-[.99] disabled:opacity-60">
+        <label className="block">
+          <span className="mb-2 block text-sm font-bold text-[#1f2521]">{t.login.email}</span>
+          <span className="relative block">
+            <Mail className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a8a7d]" />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" dir="ltr" className={fieldCls + " text-start"} />
+          </span>
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-bold text-[#1f2521]">{t.login.password}</span>
+          <span className="relative block">
+            <LockKeyhole className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a8a7d]" />
+            <input type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" dir="ltr" className={fieldCls + " pe-14 text-start"} />
+            <button type="button" onClick={() => setShow((v) => !v)} aria-label={lang === "fr" ? "Afficher ou masquer le mot de passe" : lang === "ar" ? "إظهار أو إخفاء كلمة المرور" : "Show or hide password"} className="absolute end-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-stone-500 transition hover:bg-[#eef3ee] hover:text-[#14432f]">
+              {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
+          </span>
+        </label>
+
+        <div className="flex items-center justify-between gap-3 pt-1 text-[13px]">
+          <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#313b34]">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-stone-400 accent-[#14432f]" />
+            {lang === "fr" ? "Se souvenir de moi" : lang === "ar" ? "تذكرني" : "Remember me"}
+          </label>
+          <Link href="/auth/forgot-password" className="font-bold text-[#c97a25] hover:underline">{lang === "fr" ? "Mot de passe oublié ?" : lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}</Link>
+        </div>
+
+        <button disabled={loading} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#1a523a,#103826)] px-5 text-base font-black text-white shadow-[0_16px_28px_-16px_rgba(20,67,47,.75)] transition active:scale-[.99] disabled:opacity-60">
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (lang === "fr" ? "Se connecter" : lang === "ar" ? "تسجيل الدخول" : "Log in")}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-stone-600">
+      <p className="mt-6 rounded-2xl bg-[#f7f5ec] px-4 py-3.5 text-center text-sm text-stone-600">
         {lang === "fr" ? "Pas encore de compte ?" : lang === "ar" ? "ليس لديك حساب بعد؟" : "Don’t have an account yet?"}{" "}
-        <Link href="/auth/register" className="font-bold text-[#14432f] hover:text-[#d4862a] hover:underline">{lang === "fr" ? "Créer un compte" : lang === "ar" ? "أنشئ حساباً" : "Create an account"}</Link>
+        <Link href="/auth/register" className="font-black text-[#14432f] hover:text-[#d4862a] hover:underline">{lang === "fr" ? "Créer un compte" : lang === "ar" ? "أنشئ حساباً" : "Create an account"}</Link>
       </p>
     </AuthVisualLayout>
   );
