@@ -6,6 +6,7 @@ import { users, type User } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 const COOKIE_NAME = "rentix_session";
+const LEGACY_COOKIE_NAMES = ["localbrico_session", "rentix_auth"] as const;
 const authSecret = process.env.AUTH_SECRET?.trim();
 if (process.env.NODE_ENV === "production" && !authSecret) {
   throw new Error("AUTH_SECRET must be configured in production.");
@@ -63,7 +64,8 @@ export async function clearSession(): Promise<void> {
 
 export async function getCurrentUser(): Promise<SafeUser | null> {
   const jar = await cookies();
-  const token = jar.get(COOKIE_NAME)?.value;
+  const token = jar.get(COOKIE_NAME)?.value
+    ?? LEGACY_COOKIE_NAMES.map((name) => jar.get(name)?.value).find((value) => Boolean(value));
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });

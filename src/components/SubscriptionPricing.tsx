@@ -6,12 +6,12 @@ import { Check, Copy, Crown, LoaderCircle, Sparkles } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import type { PlanPrices } from "@/lib/site-config-shared";
 
-export function SubscriptionPricing({ currentPlan, planPrices }: { currentPlan: "free" | "pro"; planPrices: PlanPrices }) {
+export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initialPlan }: { currentPlan: "free" | "pro"; planPrices: PlanPrices; isLoggedIn: boolean; initialPlan: 1 | 3 | 6 | 12 | null }) {
   const { lang } = useLang();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const [duration, setDuration] = useState<1 | 3 | 6 | 12>(1);
+  const [showForm, setShowForm] = useState(initialPlan !== null);
+  const [duration, setDuration] = useState<1 | 3 | 6 | 12>(initialPlan ?? 1);
   const [paymentMethod, setPaymentMethod] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
   const [copied, setCopied] = useState(false);
@@ -76,7 +76,14 @@ export function SubscriptionPricing({ currentPlan, planPrices }: { currentPlan: 
               <h2 className="pe-20 text-lg font-black">{months} {months === 1 ? copy.month : copy.months}</h2>
               <p className="mt-4 text-3xl font-black">{price} <span className="text-sm">MAD</span></p>
               <p className={`mt-1 text-xs ${months === 12 ? "text-white/70" : "text-stone-500"}`}>{monthly} {copy.perMonth}</p>
-              <button type="button" onClick={() => { setDuration(months); setShowForm(true); }} disabled={currentPlan === "pro"} className={`mt-6 min-h-11 w-full rounded-xl text-sm font-black disabled:opacity-60 ${months === 12 ? "bg-orange-500 text-zinc-950" : "bg-[#14432f] text-white"}`}>
+              <button type="button" onClick={() => {
+                setDuration(months);
+                if (!isLoggedIn) {
+                  window.location.assign(`/auth/login?next=${encodeURIComponent(`/pricing?plan=${months}`)}`);
+                  return;
+                }
+                setShowForm(true);
+              }} disabled={currentPlan === "pro"} className={`mt-6 min-h-11 w-full rounded-xl text-sm font-black disabled:opacity-60 ${months === 12 ? "bg-orange-500 text-zinc-950" : "bg-[#14432f] text-white"}`}>
                 {currentPlan === "pro" ? copy.choose : copy.choosePlan}
               </button>
             </article>

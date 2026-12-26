@@ -5,8 +5,10 @@ import { getSiteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
 
-export default async function PricingPage() {
+export default async function PricingPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const user = await getCurrentUser();
+  const params = await searchParams;
+  const initialPlan = ["1", "3", "6", "12"].includes(params.plan ?? "") ? Number(params.plan) as 1 | 3 | 6 | 12 : null;
   const now = new Date();
   const siteConfig = await getSiteConfig();
   const currentPlan =
@@ -18,7 +20,7 @@ export default async function PricingPage() {
       : "free";
   return (
     <SiteShell>
-      <SubscriptionPricing currentPlan={currentPlan} planPrices={siteConfig.planPrices} />
+      <SubscriptionPricing currentPlan={currentPlan} planPrices={siteConfig.planPrices} isLoggedIn={Boolean(user)} initialPlan={initialPlan} />
     </SiteShell>
   );
 }

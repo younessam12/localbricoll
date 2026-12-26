@@ -321,7 +321,7 @@ export default async function HomePage() {
               <ul className="mt-5 flex-1 space-y-3">
                 {(isEn ? planFeaturesEn[plan.id] : isFr ? plan.featuresFr : plan.features).map((f) => <li key={f} className="flex items-start gap-2.5 text-sm leading-6 text-stone-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#21834f]" /><span>{f}</span></li>)}
               </ul>
-              <Link href="/auth/register" className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
+              <Link href={plan.id === "free" ? "/auth/register" : "/pricing?plan=1"} className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
                 {isEn ? (plan.id === "free" ? "Start for free" : `Subscribe to ${plan.name}`) : isFr ? (plan.id === "free" ? "Commencer gratuitement" : `S’abonner à ${plan.nameFr}`) : (plan.id === "free" ? "ابدأ مجاناً" : `اشترك في ${plan.name}`)}
               </Link>
             </article>
