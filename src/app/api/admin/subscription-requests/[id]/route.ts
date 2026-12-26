@@ -18,21 +18,28 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!requestRow) return NextResponse.json({ error: "Request not found" }, { status: 404 });
 
   if (action === "activate") {
-    const endAt = new Date(now);
-    endAt.setMonth(endAt.getMonth() + 1);
+    const [user] = await db.select().from(users).where(eq(users.id, requestRow.userId)).limit(1);
+    if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
+    const activeEnd = user.subscriptionStatus === "active" && user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime()
+      ? user.subscriptionEndAt
+      : null;
+    const startAt = activeEnd ? (user.subscriptionStartAt ?? now) : now;
+    const endAt = new Date(activeEnd ?? now);
+    endAt.setMonth(endAt.getMonth() + (requestRow.durationMonths ?? 1));
     await db.transaction(async (tx) => {
-      await tx.update(subscriptionRequests).set({ status: "approved", reviewedAt: now, reviewedById: null }).where(eq(subscriptionRequests.id, id));
-      await tx.update(users).set({ plan: "pro", subscriptionStatus: "active", subscriptionEndAt: endAt }).where(eq(users.id, requestRow.userId));
+      await tx.update(subscriptionRequests).set({ status: "approved", reviewedAt: now, reviewedById: null, subscriptionStartAt: startAt, rejectionReason: null }).where(eq(subscriptionRequests.id, id));
+      await tx.update(users).set({ plan: "pro", subscriptionStatus: "active", subscriptionStartAt: startAt, subscriptionEndAt: endAt }).where(eq(users.id, requestRow.userId));
     });
-    return NextResponse.json({ ok: true, status: "approved", subscriptionEndAt: endAt.toISOString() });
+    return NextResponse.json({ ok: true, status: "approved", subscriptionStartAt: startAt.toISOString(), subscriptionEndAt: endAt.toISOString() });
   }
 
-  if (action === "cancel") {
+  if (action === "reject") {
+    const reason = String(body.reason ?? "").trim().slice(0, 300);
+    if (!reason) return NextResponse.json({ error: "Rejection reason is required" }, { status: 400 });
     await db.transaction(async (tx) => {
-      await tx.update(subscriptionRequests).set({ status: "cancelled", reviewedAt: now, reviewedById: null }).where(eq(subscriptionRequests.id, id));
-      await tx.update(users).set({ plan: "free", subscriptionStatus: "inactive", subscriptionEndAt: null }).where(eq(users.id, requestRow.userId));
+      await tx.update(subscriptionRequests).set({ status: "rejected", reviewedAt: now, reviewedById: null, rejectionReason: reason }).where(eq(subscriptionRequests.id, id));
     });
-    return NextResponse.json({ ok: true, status: "cancelled" });
+    return NextResponse.json({ ok: true, status: "rejected" });
   }
 
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });

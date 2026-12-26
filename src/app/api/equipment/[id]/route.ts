@@ -5,6 +5,7 @@ import { equipment } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getAdminSession } from "@/lib/admin-auth";
 import { CATEGORY_MAP } from "@/lib/constants";
+import { validListingImage } from "@/lib/image-validation";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -48,22 +49,29 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
     const patch: Record<string, unknown> = {};
     const textFields = ["title", "description", "subcategory", "city", "address", "manufacturer", "weight", "consumption"] as const;
-    for (const f of textFields) if (body[f] !== undefined) patch[f] = String(body[f]).trim() || null;
+    for (const f of textFields) if (body[f] !== undefined) {
+      if (typeof body[f] !== "string" || body[f].length > (f === "description" ? 10000 : 160)) return NextResponse.json({ error: "بيانات غير صالحة" }, { status: 400 });
+      patch[f] = body[f].trim() || null;
+    }
     if (body.category !== undefined && CATEGORY_MAP[String(body.category)]) patch.category = String(body.category);
     for (const n of ["priceDay", "priceWeek", "priceMonth", "yearMade"]) {
-      if (body[n] !== undefined) patch[n] = Number(body[n]) || null;
+      if (body[n] !== undefined) {
+        const value = Number(body[n]);
+        if (!Number.isFinite(value) || value < 0 || value > 10000000) return NextResponse.json({ error: "سعر غير صالح" }, { status: 400 });
+        patch[n] = value || null;
+      }
     }
     if (Array.isArray(body.images)) {
       patch.images = body.images
         .map((i: unknown) => String(i).trim())
-        .filter((i: string) => i.startsWith("http") || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(i))
+        .filter(validListingImage)
         .slice(0, 6);
     }
 
     await db.update(equipment).set(patch).where(eq(equipment.id, id));
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر تحديث الإعلان" }, { status: 500 });
   }
 }
@@ -80,7 +88,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     await db.delete(equipment).where(eq(equipment.id, id));
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر الحذف" }, { status: 500 });
   }
 }

@@ -1,8 +1,8 @@
 import { ProfileClient } from "@/components/dashboard/ProfileClient";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/db";
-import { equipment, bookings } from "@/db/schema";
-import { and, eq, or, sql } from "drizzle-orm";
+import { equipment, bookings, subscriptionRequests } from "@/db/schema";
+import { eq, or, sql, desc } from "drizzle-orm";
 import { getServerLang } from "@/lib/i18n-server";
 import { accountSettingsText } from "@/lib/ui-translations";
 
@@ -19,6 +19,7 @@ export default async function ProfilePage() {
       .from(bookings)
       .where(or(eq(bookings.renterId, user.id), eq(bookings.ownerId, user.id))),
   ]);
+  const [latestSubscription] = await db.select().from(subscriptionRequests).where(eq(subscriptionRequests.userId, user.id)).orderBy(desc(subscriptionRequests.requestedAt)).limit(1);
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -33,7 +34,15 @@ export default async function ProfilePage() {
           role: user.role,
           plan: user.plan,
           subscriptionStatus: user.subscriptionStatus,
+          subscriptionStartAt: user.subscriptionStartAt?.toISOString() ?? null,
           subscriptionEndAt: user.subscriptionEndAt?.toISOString() ?? null,
+          subscriptionRequestStatus: latestSubscription?.status ?? null,
+          subscriptionRequestPlan: latestSubscription?.plan ?? null,
+          subscriptionPaymentMethod: latestSubscription?.paymentMethod ?? null,
+          subscriptionRequestedAt: latestSubscription?.requestedAt.toISOString() ?? null,
+          subscriptionPriceMad: latestSubscription?.priceMad ?? null,
+          subscriptionDurationMonths: latestSubscription?.durationMonths ?? null,
+          subscriptionRejectionReason: latestSubscription?.rejectionReason ?? null,
           bio: user.bio,
           avatarUrl: user.avatarUrl,
           ratingAvg: user.ratingAvg,

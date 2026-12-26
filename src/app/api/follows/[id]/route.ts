@@ -12,7 +12,7 @@ async function followerCount(userId: string) {
     const [row] = await db.select({ count: sql<number>`count(*)::int` }).from(follows).where(eq(follows.followingId, userId));
     return row?.count ?? 0;
   } catch (error) {
-    console.error("Follow count query failed:", error);
+    console.error("Operation failed");
     return null;
   }
 }
@@ -42,12 +42,12 @@ export async function POST(_request: Request, { params }: Context) {
         });
       } catch (error) {
         // Keep the follow successful if a notification write fails; report the actual cause for repair.
-        console.error("Follow succeeded but notification insert failed:", error);
+        console.error("Operation failed");
       }
     }
     return NextResponse.json({ ok: true, following: true, followerCount: await followerCount(id) });
   } catch (error) {
-    console.error("Follow request failed:", error);
+    console.error("Operation failed");
     return NextResponse.json({ error: "ما قدرناش نكملو المتابعة دابا. عاود المحاولة." }, { status: 500 });
   }
 }
@@ -62,7 +62,7 @@ export async function DELETE(_request: Request, { params }: Context) {
     await db.delete(follows).where(and(eq(follows.followerId, current.id), eq(follows.followingId, id)));
     return NextResponse.json({ ok: true, following: false, followerCount: await followerCount(id) });
   } catch (error) {
-    console.error("Unfollow request failed:", error);
+    console.error("Operation failed");
     return NextResponse.json({ error: "ما قدرناش نلغيو المتابعة دابا. عاود المحاولة." }, { status: 500 });
   }
 }

@@ -30,6 +30,7 @@ export async function getSiteConfig(): Promise<SiteConfigData> {
       announcementTranslations: row.announcementTranslations ?? {},
       promoBanners: row.promoBannersConfigured ? (row.promoBanners ?? []) : [DEFAULT_PROMO_BANNER],
       promoBannersConfigured: row.promoBannersConfigured ?? false,
+      planPrices: row.planPrices ?? DEFAULT_SITE_CONFIG.planPrices,
     };
   } catch {
     return DEFAULT_SITE_CONFIG;
@@ -54,6 +55,7 @@ export async function updateSiteConfig(patch: Partial<SiteConfigData>): Promise<
     announcementTranslations: patch.announcementTranslations ?? current.announcementTranslations,
     promoBanners: patch.promoBanners ?? current.promoBanners,
     promoBannersConfigured: patch.promoBannersConfigured ?? current.promoBannersConfigured,
+    planPrices: patch.planPrices ?? current.planPrices,
   };
 
   await db
@@ -91,13 +93,13 @@ export async function logActivity(entry: {
       eventType: entry.eventType,
       path: entry.path ?? null,
       userId: entry.userId ?? null,
-      userName: entry.userName ?? null,
-      userEmail: entry.userEmail ?? null,
-      ip: entry.ip ?? null,
-      userAgent: entry.userAgent ?? null,
+      userName: null,
+      userEmail: null,
+      ip: null,
+      userAgent: null,
       meta: entry.meta ?? null,
     });
   } catch (err) {
-    console.error("logActivity error:", err);
+    console.error("Activity recording failed");
   }
 }

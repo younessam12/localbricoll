@@ -5,11 +5,13 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { logActivity } from "@/lib/site-config";
+import { rateAllowed } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    if (!await rateAllowed(req, "track", 120, 3600)) return NextResponse.json({ ok: true });
     const body = await req.json().catch(() => ({}));
-    const path = String(body.path ?? "/").slice(0, 240);
+    const path = String(body.path ?? "/").split(/[?#]/)[0].slice(0, 240);
 
     // Do not log secret admin console visits as normal visitor traffic
     if (path.startsWith("/admin-access")) {

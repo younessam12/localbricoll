@@ -135,6 +135,15 @@ export async function PATCH(req: Request) {
     if (body.announcementEnabled !== undefined && typeof body.announcementEnabled !== "boolean") {
       return NextResponse.json({ error: "Announcement visibility must be on or off." }, { status: 400 });
     }
+    let planPrices = undefined;
+    if (body.planPrices !== undefined) {
+      const source = body.planPrices as Record<string, unknown>;
+      const normalized = { "1": Number(source["1"]), "3": Number(source["3"]), "6": Number(source["6"]), "12": Number(source["12"]) };
+      if (Object.values(normalized).some((price) => !Number.isInteger(price) || price <= 0 || price > 100000)) {
+        return NextResponse.json({ error: "Plan prices must be valid positive MAD amounts." }, { status: 400 });
+      }
+      planPrices = normalized;
+    }
 
     const updated = await updateSiteConfig({
       siteName: body.siteName !== undefined ? String(body.siteName) : undefined,
@@ -152,6 +161,7 @@ export async function PATCH(req: Request) {
       announcementTranslations,
       promoBanners,
       promoBannersConfigured: body.promoBanners !== undefined ? true : undefined,
+      planPrices,
     });
 
     await logActivity({
@@ -164,7 +174,7 @@ export async function PATCH(req: Request) {
 
     return NextResponse.json({ ok: true, config: updated });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "Failed to save site settings." }, { status: 500 });
   }
 }

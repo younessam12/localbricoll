@@ -2,38 +2,44 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { verifyPassword, setSession, getUserByEmail } from "@/lib/auth";
+import { hashPassword, verifyPassword, setSession, getUserByEmail } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { logActivity } from "@/lib/site-config";
 import { setAppealSession } from "@/lib/appeal-auth";
 import { LANG_COOKIE, normalizeLang } from "@/lib/i18n";
+import { rateAllowed } from "@/lib/security";
+
+let dummyHash: Promise<string> | undefined;
 
 export async function POST(req: Request) {
   const lang = await getServerLang();
   const isFr = lang === "fr";
   try {
+    if (!await rateAllowed(req, "login-ip", 20, 900)) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
     const body = await req.json();
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
     const remember = body.remember !== false;
-    if (!email || !password) {
+    if (!email || !password || email.length > 160 || Buffer.byteLength(password, "utf8") > 72) {
       return NextResponse.json(
         { error: isFr ? "Veuillez saisir votre e-mail et mot de passe" : "يرجى إدخال البريد وكلمة المرور" },
         { status: 400 }
       );
     }
+    if (!await rateAllowed(req, "login-account", 10, 900, email, true)) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
 
     const user = await getUserByEmail(email);
+    dummyHash ??= hashPassword("unused-localbrico-login-placeholder");
+    const ok = await verifyPassword(password, user?.passwordHash ?? await dummyHash);
     if (!user) {
       return NextResponse.json(
-        { error: isFr ? "Aucun compte trouvé avec cet e-mail" : "لا يوجد حساب مسجل بهذا البريد الإلكتروني" },
+        { error: isFr ? "Identifiants incorrects" : "بيانات تسجيل الدخول غير صحيحة" },
         { status: 401 }
       );
     }
-    const ok = await verifyPassword(password, user.passwordHash);
     if (!ok) {
       return NextResponse.json(
-        { error: isFr ? "Mot de passe incorrect" : "كلمة المرور غير صحيحة" },
+        { error: isFr ? "Identifiants incorrects" : "بيانات تسجيل الدخول غير صحيحة" },
         { status: 401 }
       );
     }
@@ -64,7 +70,7 @@ export async function POST(req: Request) {
     response.cookies.set(LANG_COOKIE, normalizeLang(user.language), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     return response;
   } catch (err) {
-    console.error(err);
+    console.error("Login failed");
     return NextResponse.json(
       { error: isFr ? "Une erreur inattendue est survenue" : "حدث خطأ غير متوقع" },
       { status: 500 }

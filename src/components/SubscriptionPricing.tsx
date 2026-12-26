@@ -1,80 +1,120 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Check, Crown, Info, LoaderCircle } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, Crown, LoaderCircle, Sparkles } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
-import { uiText } from "@/lib/ui-translations";
+import type { PlanPrices } from "@/lib/site-config-shared";
 
-export function SubscriptionPricing({ currentPlan }: { currentPlan: "free" | "pro" }) {
+export function SubscriptionPricing({ currentPlan, planPrices }: { currentPlan: "free" | "pro"; planPrices: PlanPrices }) {
   const { lang } = useLang();
-  const t = uiText[lang];
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [duration, setDuration] = useState<1 | 3 | 6 | 12>(1);
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  async function requestUpgrade() {
-    setBusy(true);
-    setMessage("");
+  const copy = {
+    ar: { title: "خطط الاشتراك", intro: "اختر المدة المناسبة ومكّن نشر معداتك.", free: "مجانية", browse: "تصفح المعدات", message: "المراسلة والحجز", publish: "نشر المعدات يتطلب اشتراكاً مدفوعاً نشيطاً", choose: "الخطة الحالية", choosePlan: "اختر الخطة", perMonth: "MAD / الشهر", best: "أفضل قيمة", payment: "معلومات الدفع", reference: "استخدم رقم هاتفك أو اسم المستخدم كمرجع للتحويل.", method: "طريقة الدفع", holder: "صاحب الحساب", copyNumber: "نسخ الرقم", copied: "تم النسخ", receipt: "إيصال الدفع (صورة أو PDF، 5 ميغابايت كحد أقصى)", submit: "إرسال الطلب", sent: "تم إرسال طلب الاشتراك وهو الآن قيد المراجعة.", error: "تعذّر إرسال الطلب.", selectMethod: "اختر طريقة الدفع.", uploadReceipt: "ارفع إيصال الدفع.", home: "العودة للرئيسية", month: "شهر", months: "أشهر" },
+    fr: { title: "Forfaits d’abonnement", intro: "Choisissez la durée adaptée et publiez vos équipements.", free: "Gratuite", browse: "Parcourir les équipements", message: "Messagerie et réservation", publish: "La publication nécessite un abonnement actif", choose: "Forfait actuel", choosePlan: "Choisir", perMonth: "MAD / mois", best: "Meilleur rapport", payment: "Informations de paiement", reference: "Indiquez votre numéro de téléphone ou nom d’utilisateur comme référence du virement.", method: "Méthode de paiement", holder: "Titulaire", copyNumber: "Copier le numéro", copied: "Copié", receipt: "Reçu de paiement (image ou PDF, 5 Mo max)", submit: "Envoyer la demande", sent: "Votre demande d’abonnement est en attente.", error: "Impossible d’envoyer la demande.", selectMethod: "Sélectionnez une méthode de paiement.", uploadReceipt: "Téléversez le reçu.", home: "Retour à l’accueil", month: "mois", months: "mois" },
+    en: { title: "Subscription plans", intro: "Choose the right duration and start publishing your equipment.", free: "Free", browse: "Browse equipment", message: "Messaging and booking", publish: "Publishing requires an active paid subscription", choose: "Current plan", choosePlan: "Choose plan", perMonth: "MAD / month", best: "Best value", payment: "Payment information", reference: "Put your phone number or username as the transfer reference.", method: "Payment method", holder: "Account holder", copyNumber: "Copy number", copied: "Copied", receipt: "Payment receipt (image or PDF, max 5 MB)", submit: "Submit request", sent: "Your subscription request is pending review.", error: "Could not submit the request.", selectMethod: "Select a payment method.", uploadReceipt: "Upload a payment receipt.", home: "Back to home", month: "month", months: "months" },
+  }[lang];
+
+  const methods = [
+    ["Barid Bank", "30045803"],
+    ["CIH Bank", "3407331211027900"],
+    ["Société Générale", "022780000760004001619474"],
+    ["Wafacash", "0708-086937"],
+    ["Cash Plus", "0694948256"],
+    ["Simple", "007150000633430040252544"],
+  ] as const;
+  const plans = [1, 3, 6, 12] as const;
+  const selectedMethod = methods.find(([name]) => name === paymentMethod);
+
+  async function submit() {
+    setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/subscription-requests", { method: "POST" });
-      if (!response.ok) throw new Error("request");
-      setMessage(t.upgradeRequestSent);
-    } catch {
-      setMessage(t.upgradeRequestError);
-    } finally {
-      setBusy(false);
-    }
+      if (!paymentMethod) { setMessage(copy.selectMethod); return; }
+      if (!receipt) { setMessage(copy.uploadReceipt); return; }
+      const form = new FormData();
+      form.set("paymentMethod", paymentMethod);
+      form.set("durationMonths", String(duration));
+      form.set("receipt", receipt);
+      const response = await fetch("/api/subscription-requests", { method: "POST", body: form });
+      if (!response.ok) throw new Error();
+      setMessage(copy.sent); setShowForm(false); setReceipt(null);
+    } catch { setMessage(copy.error); }
+    finally { setBusy(false); }
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14" dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-[#e47724]">LocalBrico</p>
-        <h1 className="mt-3 text-3xl font-black text-zinc-900 sm:text-4xl">{t.pricingTitle}</h1>
-        <p className="mt-3 text-sm leading-7 text-stone-600">{t.pricingIntro}</p>
+        <h1 className="mt-3 text-3xl font-black text-zinc-900 sm:text-4xl">{copy.title}</h1>
+        <p className="mt-3 text-sm leading-7 text-stone-600">{copy.intro}</p>
       </header>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <article className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-black text-zinc-900">{t.freePlanTitle}</h2>
-          <p className="mt-3 text-3xl font-black text-[#14432f]">0 <span className="text-sm">MAD</span></p>
-          <ul className="mt-6 space-y-3 text-sm text-stone-700">
-            {[t.freeLimit, t.freeBasic, t.freeNormalSearch].map((feature) => (
-              <li key={feature} className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-600"/>{feature}</li>
-            ))}
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <article className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm lg:col-span-1">
+          <h2 className="text-lg font-black text-zinc-900">{copy.free}</h2>
+          <p className="mt-4 text-3xl font-black text-[#14432f]">0 <span className="text-sm">MAD</span></p>
+          <ul className="mt-5 space-y-3 text-sm text-stone-700">
+            {[copy.browse, copy.message, copy.publish].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/><span>{feature}</span></li>)}
           </ul>
-          <button disabled className="mt-7 min-h-12 w-full rounded-xl border border-stone-200 bg-stone-50 text-sm font-bold text-stone-500">{t.chooseFree}</button>
+          <button disabled className="mt-6 min-h-11 w-full rounded-xl bg-stone-100 text-sm font-bold text-stone-500">{copy.choose}</button>
         </article>
 
-        <article className="relative overflow-hidden rounded-3xl border-2 border-[#14432f] bg-[#14432f] p-6 text-white shadow-[0_20px_50px_-20px_rgba(20,67,47,.55)]">
-          <div className="absolute -end-10 -top-10 h-32 w-32 rounded-full bg-white/5"/>
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black">{t.proPlanTitle}</h2>
-            <Crown className="h-6 w-6 text-amber-300"/>
+        {plans.map((months) => {
+          const price = planPrices[String(months) as keyof PlanPrices];
+          const monthly = months === 1 ? price : Math.round(price / months);
+          return (
+            <article key={months} className={`relative overflow-hidden rounded-3xl p-5 shadow-sm transition ${months === 12 ? "border-2 border-[#e47724] bg-[#14432f] text-white" : "border border-stone-200 bg-white text-zinc-900"}`}>
+              {months === 12 && <span className="absolute end-4 top-4 inline-flex items-center gap-1 rounded-full bg-orange-400 px-2.5 py-1 text-[11px] font-black text-zinc-950"><Sparkles size={12}/>{copy.best}</span>}
+              <h2 className="pe-20 text-lg font-black">{months} {months === 1 ? copy.month : copy.months}</h2>
+              <p className="mt-4 text-3xl font-black">{price} <span className="text-sm">MAD</span></p>
+              <p className={`mt-1 text-xs ${months === 12 ? "text-white/70" : "text-stone-500"}`}>{monthly} {copy.perMonth}</p>
+              <button type="button" onClick={() => { setDuration(months); setShowForm(true); }} disabled={currentPlan === "pro"} className={`mt-6 min-h-11 w-full rounded-xl text-sm font-black disabled:opacity-60 ${months === 12 ? "bg-orange-500 text-zinc-950" : "bg-[#14432f] text-white"}`}>
+                {currentPlan === "pro" ? copy.choose : copy.choosePlan}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+
+      {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{message}</p>}
+      {showForm && (
+        <section className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex items-center gap-2"><Crown className="h-5 w-5 text-[#e47724]"/><h2 className="text-xl font-black">{copy.payment} · {duration} {duration === 1 ? copy.month : copy.months}</h2></div>
+          <p className="mt-2 text-sm leading-6 text-stone-600">{copy.reference}</p>
+          <h3 className="mt-5 text-sm font-black text-zinc-800">{copy.method}</h3>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {methods.map(([name, number]) => (
+              <button key={name} type="button" onClick={() => { setPaymentMethod(name); setCopied(false); }} className={`min-h-20 rounded-2xl border p-3 text-start transition ${paymentMethod === name ? "border-2 border-[#14432f] bg-emerald-50 ring-2 ring-[#14432f]/10" : "border-stone-200 bg-white hover:border-stone-300"}`}>
+                <span className="block text-sm font-black text-zinc-900">{name}</span>
+                <span dir="ltr" className="mt-2 block truncate font-mono text-xs text-stone-500">{number}</span>
+              </button>
+            ))}
           </div>
-          <p className="mt-3 text-3xl font-black">{t.perMonth}</p>
-          <ul className="mt-6 space-y-3 text-sm text-white/90">
-            {[t.proUnlimited, t.proBadge, t.proPriority].map((feature) => (
-              <li key={feature} className="flex items-center gap-2"><Check className="h-4 w-4 text-amber-300"/>{feature}</li>
-            ))}
-          </ul>
-          {currentPlan === "pro" ? (
-            <div className="mt-7 min-h-12 w-full rounded-xl bg-white/10 text-center text-sm font-bold leading-[3rem]">{t.chooseFree}</div>
-          ) : (
-            <button type="button" onClick={() => void requestUpgrade()} disabled={busy} className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-black text-zinc-950 hover:bg-orange-400 disabled:opacity-60">
-              {busy ? <LoaderCircle className="h-4 w-4 animate-spin"/> : <Crown className="h-4 w-4"/>}
-              {t.requestPro}
-            </button>
+          {selectedMethod && (
+            <div className="mt-5 rounded-2xl border-2 border-emerald-100 bg-emerald-50 p-5 sm:p-6">
+              <p className="text-sm font-bold text-[#14432f]">{selectedMethod[0]}</p>
+              <p className="mt-2 text-sm text-stone-700">{copy.holder}: <strong>Mohamed Aboussouf</strong></p>
+              <p dir="ltr" className="mt-4 break-all text-xl font-black tracking-wide text-zinc-950 sm:text-3xl" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{selectedMethod[1]}</p>
+              <button type="button" onClick={async () => { await navigator.clipboard.writeText(selectedMethod[1]); setCopied(true); }} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-black text-white sm:w-auto">
+                {copied ? <Check size={18}/> : <Copy size={18}/>} {copied ? copy.copied : copy.copyNumber}
+              </button>
+            </div>
           )}
-        </article>
-      </div>
-
-      <div className="mt-5 flex items-start gap-2 rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-900">
-        <Info className="mt-0.5 h-4 w-4 shrink-0"/>
-        <p>{t.paymentSoon}</p>
-      </div>
-      {message && <p role="status" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{message}</p>}
-      <div className="mt-6 text-center"><Link href="/" className="text-sm font-bold text-[#14432f] underline underline-offset-4">{lang === "ar" ? "العودة للرئيسية" : lang === "fr" ? "Retour à l’accueil" : "Back to home"}</Link></div>
+          <label className="mt-5 block text-sm font-black text-zinc-800">{copy.receipt}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setReceipt(event.target.files?.[0] ?? null)} className="mt-2 block w-full rounded-xl border border-stone-300 p-2 text-sm"/></label>
+          <button type="button" onClick={() => void submit()} disabled={busy} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-black text-white disabled:opacity-60">
+            {busy ? <LoaderCircle className="h-4 w-4 animate-spin"/> : <Crown className="h-4 w-4"/>}{copy.submit}
+          </button>
+        </section>
+      )}
+      <div className="mt-7 text-center"><Link href="/" className="text-sm font-bold text-[#14432f] underline underline-offset-4">{copy.home}</Link></div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Bot, Camera, ImagePlus, Loader2, Minus, Sparkles, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { Button, inputCls, labelCls, cardCls, Spinner } from "@/components/ui";
@@ -105,7 +106,10 @@ export function EquipmentForm({ initial }: { initial: Initial }) {
   return (
     <form onSubmit={submit} className="grid gap-5 lg:grid-cols-3">
       <div className={cn(cardCls, "space-y-4 p-6 lg:col-span-2")}>
-        {error && <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-600">{error}</div>}
+        {error && <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-600">
+          {error}
+          <Link href="/pricing" className="ms-2 underline underline-offset-2">{lang === "ar" ? "الذهاب إلى الاشتراكات" : lang === "fr" ? "Voir les abonnements" : "View subscriptions"}</Link>
+        </div>}
 
         <div>
           <label className={labelCls}>عنوان المعدة *</label>

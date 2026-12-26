@@ -73,7 +73,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ok: true, id: created[0].id });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر إرسال طلب الحجز" }, { status: 500 });
   }
 }

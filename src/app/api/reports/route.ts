@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { equipment, listingComments, reports } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { validImage } from "@/lib/image-validation";
+import { rateAllowed } from "@/lib/security";
 
 export const runtime = "nodejs";
 const allowedReasons = new Set(["كينصب", "كيكذب في الإعلان", "حساب مزور", "كيطلب الفلوس قبل", "تحرش ولا سبان", "صور مسروقة", "سبب آخر"]);
@@ -14,6 +16,7 @@ export async function POST(request: Request) {
   if (!reporter) return NextResponse.json({ error: "دخل للحساب ديالك باش تبلغ." }, { status: 401 });
   const uploaded: string[] = [];
   try {
+    if (!await rateAllowed(request, "report", 20, 3600, reporter.id, true)) return NextResponse.json({ error: "حاول لاحقاً." }, { status: 429 });
     const form = await request.formData();
     const reportedUserId = String(form.get("reported_user_id") ?? "");
     const listingId = String(form.get("listing_id") ?? "") || null;
@@ -28,7 +31,7 @@ export async function POST(request: Request) {
     const evidence = form.getAll("evidence").filter((entry): entry is File => entry instanceof File && entry.size > 0).slice(0, 3);
     if (evidence.length && !process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return NextResponse.json({ error: "التخزين الخاص ما مفعّلش دابا. صيفط البلاغ بلا صور ولا تاصل بالدعم." }, { status: 503 });
     for (const file of evidence) {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > maxImage) return NextResponse.json({ error: "كل صورة خاصها تكون JPG ولا PNG ولا WebP وما تفوتش 2 ميغا." }, { status: 400 });
+      if (file.size > maxImage || !await validImage(file)) return NextResponse.json({ error: "كل صورة خاصها تكون JPG ولا PNG ولا WebP وما تفوتش 2 ميغا." }, { status: 400 });
     }
     const evidenceUrls: string[] = [];
     for (const file of evidence) { const blob = await put(`reports/${reporter.id}/${crypto.randomUUID()}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`, file, { access: "private", contentType: file.type, addRandomSuffix: true, allowOverwrite: false }); uploaded.push(blob.url); evidenceUrls.push(blob.url); }
@@ -37,7 +40,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: "توصلنا بالبلاغ ديالك، غادي نراجعوه ونعلموك بالنتيجة" });
   } catch (error) {
     if (uploaded.length) await del(uploaded).catch(() => undefined);
-    console.error("Report submission failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("Report submission failed");
     return NextResponse.json({ error: "ما قدرناش نصيفطو البلاغ دابا." }, { status: 500 });
   }
 }

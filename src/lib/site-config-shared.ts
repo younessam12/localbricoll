@@ -12,6 +12,8 @@ export type PromoBanner = {
   order: number;
 };
 
+export type PlanPrices = { "1": number; "3": number; "6": number; "12": number };
+
 export const DEFAULT_PROMO_BANNER: PromoBanner = {
   id: "localbrico-equipment-arrivals",
   copy: {
@@ -43,6 +45,7 @@ export type SiteConfigData = {
   announcementTranslations: Partial<SiteLanguageCopy>;
   promoBanners: PromoBanner[];
   promoBannersConfigured: boolean;
+  planPrices: PlanPrices;
 };
 
 export const DEFAULT_SITE_CONFIG: SiteConfigData = {
@@ -60,4 +63,5 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   announcementTranslations: {},
   promoBanners: [DEFAULT_PROMO_BANNER],
   promoBannersConfigured: false,
+  planPrices: { "1": 99, "3": 249, "6": 449, "12": 799 },
 };

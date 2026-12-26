@@ -48,7 +48,7 @@ export async function PATCH(req: Request) {
       message: "Admin credentials updated. Use your new email and password from now on.",
     });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "Failed to update settings." }, { status: 500 });
   }
 }

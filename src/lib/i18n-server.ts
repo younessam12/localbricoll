@@ -10,7 +10,7 @@ export async function getServerLang(): Promise<Lang> {
     const user = await getCurrentUser();
     if (user?.language === "ar" || user?.language === "en" || user?.language === "fr") return user.language;
   } catch (error) {
-    console.error("Could not load account language preference:", error);
+    console.error("Operation failed");
   }
   return normalizeLang(saved);
 }

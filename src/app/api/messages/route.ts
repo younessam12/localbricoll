@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { blocks, chatPresence, equipment, follows, messages, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { verifyChatUpload } from "@/lib/chat-upload";
+import { rateAllowed } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 const publicPerson = (user: { id: string; name: string; avatarUrl: string | null; identityStatus: string; city?: string | null }) => ({ id: user.id, name: user.name, avatarUrl: user.avatarUrl, identityStatus: user.identityStatus, ...(user.city ? { city: user.city } : {}) });
@@ -61,6 +62,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const current = await getCurrentUser();
   if (!current) return NextResponse.json({ error: "auth" }, { status: 401 });
+  if (!await rateAllowed(request, "message-send", 60, 60, current.id, true)) return NextResponse.json({ error: "حاول لاحقاً." }, { status: 429 });
   let body: { receiverId?: string; content?: string; equipmentId?: string | null; imageUrl?: string | null; imageReceipt?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "الطلب ما مفهومش." }, { status: 400 }); }
   const receiverId = String(body.receiverId ?? "");

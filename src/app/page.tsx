@@ -41,7 +41,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const safeDb = async <T,>(label: string, query: Promise<T>, fallback: T): Promise<T> => {
-    try { return await query; } catch (error) { console.error(`Homepage ${label} query failed:`, error); return fallback; }
+    try { return await query; } catch { console.error(`Homepage ${label} query failed`); return fallback; }
   };
   const [lang, user, siteConfig, listings, latestReviews, catCounts, totals] = await Promise.all([
     getServerLang(),

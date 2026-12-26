@@ -1,10 +1,9 @@
-import crypto from "crypto";
 import { cookies, headers } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { db } from "@/db";
-import { passwordResetTokens, users, type User } from "@/db/schema";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { users, type User } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 const COOKIE_NAME = "rentix_session";
 const authSecret = process.env.AUTH_SECRET?.trim();
@@ -16,7 +15,7 @@ const secret = new TextEncoder().encode(authSecret || "localbrico-development-on
 export type SafeUser = Omit<User, "passwordHash">;
 
 export function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 10);
+  return bcrypt.hash(password, 12);
 }
 
 export function verifyPassword(password: string, hash: string): Promise<boolean> {
@@ -24,7 +23,7 @@ export function verifyPassword(password: string, hash: string): Promise<boolean>
 }
 
 export async function createSessionToken(userId: string): Promise<string> {
-  return new SignJWT({ uid: userId })
+  return new SignJWT({ uid: userId, scope: "user_session" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("30d")
@@ -47,7 +46,7 @@ async function isHttpsRequest(): Promise<boolean> {
 export async function setSession(userId: string, remember = true): Promise<void> {
   const token = await createSessionToken(userId);
   const jar = await cookies();
-  const secure = await isHttpsRequest();
+  const secure = process.env.NODE_ENV === "production" || await isHttpsRequest();
   jar.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -67,10 +66,12 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
   const token = jar.get(COOKIE_NAME)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
+    if (typeof payload.uid !== "string" || (payload.scope !== undefined && payload.scope !== "user_session")) return null;
     const userId = payload.uid as string;
     const rows = await db.select().from(users).where(eq(users.id, userId)).limit(1);
     if (!rows[0]) return null;
+    if (rows[0].passwordChangedAt && (!payload.iat || payload.iat * 1000 <= rows[0].passwordChangedAt.getTime())) return null;
     if (rows[0].accountStatus === "banned" || rows[0].isBlocked) return null;
     const { passwordHash, ...safe } = rows[0];
     return safe;
@@ -78,7 +79,6 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
     return null;
   }
 }
-
 export async function requireUser(): Promise<SafeUser> {
   const user = await getCurrentUser();
   if (!user) throw new Error("UNAUTHORIZED");
@@ -88,55 +88,4 @@ export async function requireUser(): Promise<SafeUser> {
 export async function getUserByEmail(email: string): Promise<User | null> {
   const rows = await db.select().from(users).where(eq(users.email, email.toLowerCase().trim())).limit(1);
   return rows[0] ?? null;
-}
-
-export function hashResetToken(token: string): string {
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
-
-export async function createPasswordResetToken(userId: string): Promise<{ token: string; expiresAt: Date }> {
-  const token = crypto.randomBytes(32).toString("hex");
-  const tokenHash = hashResetToken(token);
-  const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
-
-  await db.insert(passwordResetTokens).values({
-    userId,
-    tokenHash,
-    expiresAt,
-  });
-
-  return { token, expiresAt };
-}
-
-export async function findValidResetToken(token: string) {
-  const tokenHash = hashResetToken(token);
-  const now = new Date();
-  const rows = await db
-    .select()
-    .from(passwordResetTokens)
-    .where(
-      and(
-        eq(passwordResetTokens.tokenHash, tokenHash),
-        isNull(passwordResetTokens.usedAt),
-        gt(passwordResetTokens.expiresAt, now)
-      )
-    )
-    .limit(1);
-  return rows[0] ?? null;
-}
-
-export async function resetPasswordWithToken(token: string, newPassword: string): Promise<boolean> {
-  const record = await findValidResetToken(token);
-  if (!record) return false;
-
-  const passwordHash = await hashPassword(newPassword);
-  const now = new Date();
-
-  await db.update(users).set({ passwordHash }).where(eq(users.id, record.userId));
-  await db
-    .update(passwordResetTokens)
-    .set({ usedAt: now })
-    .where(eq(passwordResetTokens.id, record.id));
-
-  return true;
 }

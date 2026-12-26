@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ ok: true, favorited: want });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "favorite failed" }, { status: 500 });
   }
 }

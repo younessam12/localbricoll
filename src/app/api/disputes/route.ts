@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     await db.insert(disputes).values({ bookingId, openedById: user.id, againstId: against, reason, description });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر فتح النزاع" }, { status: 500 });
   }
 }

@@ -65,7 +65,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "فشل الإجراء" }, { status: 500 });
   }
 }

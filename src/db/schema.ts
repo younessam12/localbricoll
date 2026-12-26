@@ -31,6 +31,7 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   plan: varchar("plan", { length: 20 }).notNull().default("free"), // free | pro | business
   subscriptionStatus: varchar("subscription_status", { length: 20 }).notNull().default("inactive"), // inactive | active
+  subscriptionStartAt: timestamp("subscription_start_at", { withTimezone: true }),
   subscriptionEndAt: timestamp("subscription_end_at", { withTimezone: true }),
   isAdmin: boolean("is_admin").notNull().default(false),
   isBlocked: boolean("is_blocked").notNull().default(false),
@@ -59,6 +60,12 @@ export const subscriptionRequests = pgTable(
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     plan: varchar("plan", { length: 20 }).notNull().default("pro"),
     status: varchar("status", { length: 20 }).notNull().default("pending"), // pending | approved | cancelled
+    paymentMethod: varchar("payment_method", { length: 40 }),
+    receiptReference: text("receipt_reference"),
+    subscriptionStartAt: timestamp("subscription_start_at", { withTimezone: true }),
+    rejectionReason: text("rejection_reason"),
+    durationMonths: integer("duration_months"),
+    priceMad: integer("price_mad"),
     requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     reviewedById: uuid("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
@@ -470,6 +477,7 @@ export const siteSettings = pgTable("site_settings", {
     order: number;
   }>>().notNull().default([]),
   promoBannersConfigured: boolean("promo_banners_configured").notNull().default(false),
+  planPrices: jsonb("plan_prices").$type<{ "1": number; "3": number; "6": number; "12": number }>().notNull().default({ "1": 99, "3": 249, "6": 449, "12": 799 }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

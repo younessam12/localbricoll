@@ -19,6 +19,6 @@ export async function GET(request: Request) {
   const target = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   target.search = new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: "code", scope: "openid email profile", state }).toString();
   const response = NextResponse.redirect(target);
-  response.cookies.set("localbrico_google_state", state, { httpOnly: true, sameSite: "lax", secure: new URL(request.url).protocol === "https:", path: "/", maxAge: 600 });
+  response.cookies.set("localbrico_google_state", state, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" || new URL(request.url).protocol === "https:", path: "/", maxAge: 600 });
   return response;
 }

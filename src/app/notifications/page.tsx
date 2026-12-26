@@ -16,7 +16,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const { from } = await searchParams;
   let current;
   try { current = await getCurrentUser(); }
-  catch (error) { console.error("Notifications auth lookup failed:", error); return <main className="mx-auto min-h-[65vh] max-w-3xl px-4 py-8"><header className="mb-5 flex items-center gap-3"><ReturnButton fallback="/"/><h1 className="text-2xl font-black text-zinc-900">{t.notifications}</h1></header><RouteFailure message={t.pageLoadError}/></main>; }
+  catch (error) { console.error("Operation failed"); return <main className="mx-auto min-h-[65vh] max-w-3xl px-4 py-8"><header className="mb-5 flex items-center gap-3"><ReturnButton fallback="/"/><h1 className="text-2xl font-black text-zinc-900">{t.notifications}</h1></header><RouteFailure message={t.pageLoadError}/></main>; }
   if (!current) redirect("/auth/login?next=%2Fnotifications");
   let initialRows: NotificationRow[] | null = null;
   try {
@@ -24,7 +24,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       .from(accountNotifications).leftJoin(users, eq(users.id, accountNotifications.actorId)).where(eq(accountNotifications.userId, current.id)).orderBy(desc(accountNotifications.createdAt)).limit(100);
     initialRows = rows.map((row) => ({ ...row, readAt: row.readAt?.toISOString() ?? null, createdAt: row.createdAt.toISOString() }));
   } catch (error) {
-    console.error("Notifications query failed for account:", current.id, error);
+    console.error("Notifications query failed");
   }
   return <main className="mx-auto min-h-[65vh] max-w-3xl px-4 py-6 sm:py-10"><header className="mb-5 flex items-center gap-3"><ReturnButton fallback={from || "/"}/><div><p className="text-xs font-bold text-[#e47724]">{t.account}</p><h1 className="mt-1 text-2xl font-black text-zinc-900">{t.notifications}</h1></div></header>{initialRows ? <NotificationList initialRows={initialRows}/> : <RouteFailure message={t.notificationLoadError}/>}</main>;
 }

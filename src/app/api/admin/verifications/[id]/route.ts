@@ -104,7 +104,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
       { status: 400 }
     );
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json(
       { error: isFr ? "Échec de l'opération" : "فشل تنفيذ الإجراء" },
       { status: 500 }

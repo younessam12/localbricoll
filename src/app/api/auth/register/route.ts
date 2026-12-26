@@ -5,11 +5,13 @@ import { hashPassword, setSession, getUserByEmail } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { logActivity } from "@/lib/site-config";
 import { normalizeLang } from "@/lib/i18n";
+import { rateAllowed } from "@/lib/security";
 
 export async function POST(req: Request) {
   const lang = await getServerLang();
   const isFr = lang === "fr";
   try {
+    if (!await rateAllowed(req, "register-ip", 10, 3600)) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
     const body = await req.json();
     const name = String(body.name ?? "").trim();
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -19,7 +21,7 @@ export async function POST(req: Request) {
     const language = normalizeLang(typeof body.language === "string" ? body.language : undefined);
     const password = String(body.password ?? "");
 
-    if (name.length < 2) {
+    if (name.length < 2 || name.length > 120 || phone.length > 30 || city.length > 100 || email.length > 160) {
       return NextResponse.json(
         { error: isFr ? "Le nom est trop court" : "الاسم قصير جداً" },
         { status: 400 }
@@ -31,9 +33,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    if (password.length < 6) {
+    if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
       return NextResponse.json(
-        { error: isFr ? "Le mot de passe doit contenir au moins 6 caractères" : "كلمة المرور يجب أن تكون 6 أحرف على الأقل" },
+        { error: isFr ? "Le mot de passe doit contenir au moins 8 caractères et au plus 72 octets." : "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وألا تتجاوز 72 بايت." },
         { status: 400 }
       );
     }
@@ -72,7 +74,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ ok: true, verificationStatus: rows[0].verificationStatus });
   } catch (err) {
-    console.error(err);
+    console.error("Registration failed");
     return NextResponse.json(
       { error: isFr ? "Une erreur inattendue est survenue" : "حدث خطأ غير متوقع" },
       { status: 500 }

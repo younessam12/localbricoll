@@ -51,22 +51,16 @@ export default async function NewEquipmentPage() {
     !!user.subscriptionEndAt &&
     user.subscriptionEndAt.getTime() > now.getTime();
   if (!isActivePro) {
-    const [activeCount] = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(equipment)
-      .where(and(eq(equipment.ownerId, user.id), eq(equipment.status, "active")));
-    if ((activeCount?.count ?? 0) >= 3) {
-      return (
-        <div className="mx-auto max-w-2xl">
-          <div className="rounded-3xl border border-amber-200 bg-white p-7 text-center shadow-sm">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-700"><Crown className="h-7 w-7"/></div>
-            <h1 className="mt-4 text-2xl font-black text-zinc-900">{lang === "fr" ? "Limite Free atteinte" : lang === "en" ? "Free listing limit reached" : "وصلتي للحد ديال الخطة المجانية"}</h1>
-            <p className="mt-3 text-sm leading-7 text-stone-600">{lang === "fr" ? "Vous avez déjà 3 annonces actives. Passez à Pro pour publier des annonces illimitées." : lang === "en" ? "You already have 3 active listings. Upgrade to Pro to publish unlimited listings." : "عندك فعلاً 3 إعلانات نشطة. طوّر للحساب Pro باش تنشر إعلانات بلا حدود."}</p>
-            <Link href="/pricing" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white">{lang === "fr" ? "Voir les offres" : lang === "en" ? "View plans" : "شوف العروض"}</Link>
-          </div>
+    return (
+      <div className="mx-auto max-w-2xl">
+        <div className="rounded-3xl border border-amber-200 bg-white p-7 text-center shadow-sm">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-700"><Crown className="h-7 w-7"/></div>
+          <h1 className="mt-4 text-2xl font-black text-zinc-900">{lang === "fr" ? "Abonnement requis" : lang === "en" ? "Subscription required" : "خاصك اشتراك"}</h1>
+          <p className="mt-3 text-sm leading-7 text-stone-600">{lang === "fr" ? "Un abonnement payé actif est requis pour publier une nouvelle annonce." : lang === "en" ? "An active paid subscription is required to publish a new listing." : "خاصك اشتراك مدفوع نشيط باش تنشر معدة جديدة."}</p>
+          <Link href="/pricing" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white">{lang === "fr" ? "Voir les offres" : lang === "en" ? "View plans" : "شوف العروض"}</Link>
         </div>
-      );
-    }
+      </div>
+    );
   }
 
   return (

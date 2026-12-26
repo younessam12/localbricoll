@@ -1438,6 +1438,33 @@ export function AdminPanelClient({ initialData }: { initialData: AdminDashboardD
                     </div>
                   </div>
 
+                  <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+                    <p className="text-xs font-black text-zinc-200">Subscription Plan Prices (MAD)</p>
+                    <p className="mt-1 text-[11px] text-zinc-500">These prices appear on /pricing. No AED or other currency.</p>
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {(["1", "3", "6", "12"] as const).map((months) => (
+                        <label key={months} className="text-xs font-bold text-zinc-300">
+                          {months} {months === "1" ? "month" : "months"}
+                          <div className="mt-1.5 flex rounded-xl border border-zinc-800 bg-zinc-900">
+                            <input
+                              type="number"
+                              min="1"
+                              max="100000"
+                              required
+                              value={siteForm.planPrices[months]}
+                              onChange={(e) => setSiteForm((prev) => ({
+                                ...prev,
+                                planPrices: { ...prev.planPrices, [months]: Number(e.target.value) },
+                              }))}
+                              className="min-w-0 flex-1 rounded-xl bg-transparent px-3 py-2.5 text-sm text-white outline-none"
+                            />
+                            <span className="grid place-items-center px-2 text-[10px] text-zinc-500">MAD</span>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
                   <button
                     disabled={savingBrand}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-black text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60"

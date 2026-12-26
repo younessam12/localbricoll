@@ -44,7 +44,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
   const { id } = await params;
   const item = await getListingById(id);
-  return { title: item ? `${item.title} | LocalBrico` : "معدة | LocalBrico" };
+  return { title: item?.status === "active" && !item.owner.isBlocked && item.owner.accountStatus !== "banned" ? `${item.title} | LocalBrico` : "معدة | LocalBrico" };
 }
 
 export default async function EquipmentDetailPage({ params }: Ctx) {
@@ -57,6 +57,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
     getCurrentUser(),
     getRecommendations(item.category, item.city, item.id, 4),
   ]);
+  if (item.status !== "active" && user?.id !== item.ownerId && !user?.isAdmin) notFound();
   const lang = await getServerLang();
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
   const cat = CATEGORY_MAP[item.category];

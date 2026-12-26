@@ -15,7 +15,10 @@ import { uiText } from "@/lib/ui-translations";
 
 type ProfileUser = {
   id: string; name: string; email: string; phone: string | null; city: string | null; role: string; bio: string | null;
-  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; plan: string; subscriptionStatus?: string; subscriptionEndAt?: string | null; verificationStatus?: string; identityStatus?: string;
+  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; plan: string; subscriptionStatus?: string; subscriptionStartAt?: string | null; subscriptionEndAt?: string | null;
+  subscriptionRequestStatus?: string | null; subscriptionRequestPlan?: string | null; subscriptionPaymentMethod?: string | null; subscriptionRequestedAt?: string | null; subscriptionRejectionReason?: string | null;
+  subscriptionPriceMad?: number | null; subscriptionDurationMonths?: number | null;
+  verificationStatus?: string; identityStatus?: string;
   identityRejectionReason?: string | null; identityReviewedAt?: string | null;
 };
 
@@ -133,13 +136,32 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 sm:px-5">
       <div>
         <span className="text-sm font-medium text-zinc-800">{s.subscriptionPlan}</span>
-        {effectivePro && user.subscriptionEndAt && (
-          <p className="mt-1 text-xs text-stone-500">{s.subscriptionExpires}: {new Date(user.subscriptionEndAt).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US")}</p>
-        )}
+        {effectivePro && user.subscriptionStartAt && user.subscriptionEndAt ? (
+          <div className="mt-1 space-y-1 text-xs text-stone-500">
+            <p>{lang === "ar" ? "تاريخ البدء" : lang === "fr" ? "Date de début" : "Start date"}: {new Date(user.subscriptionStartAt).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US")}</p>
+            <p>{s.subscriptionExpires}: {new Date(user.subscriptionEndAt).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US")}</p>
+            <p>{lang === "ar" ? "الأيام المتبقية" : lang === "fr" ? "Jours restants" : "Days remaining"}: {Math.max(0, Math.ceil((new Date(user.subscriptionEndAt).getTime() - Date.now()) / 86400000))}</p>
+          </div>
+        ) : null}
       </div>
       <span className={cn("rounded-full px-3 py-1 text-sm font-bold", effectivePro ? "bg-[#14432f] text-white" : "bg-stone-100 text-stone-600")}>{effectivePro ? "Pro" : t.freePlan}</span>
     </section>
 
+    {user.subscriptionRequestStatus === "pending" && (
+      <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p className="font-bold">{lang === "ar" ? "طلب اشتراك قيد المراجعة" : lang === "fr" ? "Demande d’abonnement en attente" : "Subscription request pending"}</p>
+        <p className="mt-2">{lang === "ar" ? "الخطة" : lang === "fr" ? "Forfait" : "Plan"}: {user.subscriptionRequestPlan === "pro" ? "Pro" : user.subscriptionRequestPlan} · {user.subscriptionPriceMad ?? "—"} MAD · {user.subscriptionDurationMonths ?? 1} {lang === "ar" ? "شهر" : lang === "fr" ? "mois" : "months"}</p>
+        <p>{lang === "ar" ? "طريقة الدفع" : lang === "fr" ? "Paiement" : "Payment"}: {user.subscriptionPaymentMethod}</p>
+        <p>{lang === "ar" ? "تاريخ الطلب" : lang === "fr" ? "Date de demande" : "Request date"}: {user.subscriptionRequestedAt ? new Date(user.subscriptionRequestedAt).toLocaleString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US") : "—"}</p>
+      </section>
+    )}
+    {user.subscriptionRequestStatus === "rejected" && (
+      <section className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <p className="font-bold">{lang === "ar" ? "تم رفض طلب الاشتراك" : lang === "fr" ? "Demande d’abonnement rejetée" : "Subscription request rejected"}</p>
+        {user.subscriptionRejectionReason && <p className="mt-2">{user.subscriptionRejectionReason}</p>}
+        <Link href="/pricing" className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-[#14432f] px-4 font-bold text-white">{lang === "ar" ? "إرسال طلب جديد" : lang === "fr" ? "Envoyer une nouvelle demande" : "Submit a new request"}</Link>
+      </section>
+    )}
     <section className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">
       <a href="/api/auth/google?next=/dashboard/profile" className="flex min-h-14 items-center gap-3 text-sm font-medium text-[#14432f]">
         <KeyRound size={18}/>{lang === "ar" ? "ربط حساب Google" : lang === "fr" ? "Associer un compte Google" : "Link Google account"}
@@ -167,3 +189,4 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
     </section>
   </div>;
 }
+

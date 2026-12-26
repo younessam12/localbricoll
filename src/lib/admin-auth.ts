@@ -77,7 +77,7 @@ export async function createAdminSessionToken(email: string, sessionVersion: num
 export async function setAdminSession(email: string, sessionVersion: number): Promise<void> {
   const token = await createAdminSessionToken(email, sessionVersion);
   const jar = await cookies();
-  const secure = await isHttpsRequest();
+  const secure = process.env.NODE_ENV === "production" || await isHttpsRequest();
   jar.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -98,7 +98,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, adminSecret);
+    const { payload } = await jwtVerify(token, adminSecret, { algorithms: ["HS256"] });
     if (payload.scope !== "owner_admin") return null;
     const tokenEmail = String(payload.adminEmail ?? "").toLowerCase().trim();
     const tokenVersion = Number(payload.v);

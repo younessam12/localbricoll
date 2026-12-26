@@ -65,7 +65,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
     return NextResponse.json({ ok: true, status: rule.next });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر تحديث الحجز" }, { status: 500 });
   }
 }

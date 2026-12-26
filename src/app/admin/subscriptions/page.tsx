@@ -18,7 +18,15 @@ export default async function SubscriptionRequestsPage() {
       userName: users.name,
       userEmail: users.email,
       userPlan: users.plan,
+      userSubscriptionStartAt: users.subscriptionStartAt,
       userSubscriptionEndAt: users.subscriptionEndAt,
+      plan: subscriptionRequests.plan,
+      durationMonths: subscriptionRequests.durationMonths,
+      priceMad: subscriptionRequests.priceMad,
+      paymentMethod: subscriptionRequests.paymentMethod,
+      receiptReference: subscriptionRequests.receiptReference,
+      rejectionReason: subscriptionRequests.rejectionReason,
+      subscriptionStartAt: subscriptionRequests.subscriptionStartAt,
     })
     .from(subscriptionRequests)
     .innerJoin(users, eq(users.id, subscriptionRequests.userId))
@@ -36,8 +44,16 @@ export default async function SubscriptionRequestsPage() {
             name: row.userName,
             email: row.userEmail,
             plan: row.userPlan,
+            subscriptionStartAt: row.userSubscriptionStartAt?.toISOString() ?? null,
             subscriptionEndAt: row.userSubscriptionEndAt?.toISOString() ?? null,
           },
+          plan: row.plan,
+          durationMonths: row.durationMonths,
+          priceMad: row.priceMad,
+          paymentMethod: row.paymentMethod,
+          receiptReference: row.receiptReference,
+          rejectionReason: row.rejectionReason,
+          subscriptionStartAt: row.subscriptionStartAt?.toISOString() ?? null,
         }))}
       />
     </main>

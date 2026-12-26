@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     await recalcOwner(booking.ownerId);
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر إرسال التقييم" }, { status: 500 });
   }
 }

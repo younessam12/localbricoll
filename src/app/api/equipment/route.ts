@@ -51,19 +51,12 @@ export async function POST(req: Request) {
       !!user.subscriptionEndAt &&
       user.subscriptionEndAt.getTime() > now.getTime();
     if (!isActivePro) {
-      const [activeCount] = await db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(equipment)
-        .where(and(eq(equipment.ownerId, user.id), eq(equipment.status, "active")));
-      if ((activeCount?.count ?? 0) >= 3) {
-        const error =
-          lang === "fr"
-            ? "Vous avez atteint la limite gratuite de 3 annonces actives. Passez à Pro pour publier des annonces illimitées."
-            : lang === "en"
-              ? "You have reached the Free plan limit of 3 active listings. Upgrade to Pro to publish unlimited listings."
-              : "وصلتي للحد ديال الخطة المجانية: 3 إعلانات نشطة. طوّر للحساب Pro باش تنشر إعلانات بلا حدود.";
-        return NextResponse.json({ error, code: "FREE_LISTING_LIMIT", maxActiveListings: 3 }, { status: 403 });
-      }
+      const error = lang === "fr"
+        ? "Un abonnement Pro actif est requis pour publier une annonce."
+        : lang === "en"
+          ? "An active paid subscription is required to publish a listing."
+          : "خاصك اشتراك مدفوع نشيط باش تنشر معدة.";
+      return NextResponse.json({ error, code: "SUBSCRIPTION_REQUIRED", pricingUrl: "/pricing" }, { status: 403 });
     }
 
     const body = await req.json();
