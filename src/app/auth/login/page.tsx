@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { BadgeDollarSign, Eye, EyeOff, IdCard, Loader2, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { BadgeDollarSign, Eye, EyeOff, IdCard, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { AuthVisualLayout } from "@/components/auth/AuthVisualLayout";
 import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { useLang } from "@/components/LanguageProvider";
@@ -115,8 +115,7 @@ function LoginForm() {
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-[#1f2521]">{t.login.password}</span>
           <span className="relative block">
-            <LockKeyhole className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7a8a7d]" />
-            <input type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" dir="ltr" className={fieldCls + " pe-14 text-start"} />
+            <input type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" dir="ltr" className={fieldCls.replace("ps-12", "ps-4") + " pe-14 text-start"} />
             <button type="button" onClick={() => setShow((v) => !v)} aria-label={lang === "fr" ? "Afficher ou masquer le mot de passe" : lang === "ar" ? "إظهار أو إخفاء كلمة المرور" : "Show or hide password"} className="absolute end-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-stone-500 transition hover:bg-[#eef3ee] hover:text-[#14432f]">
               {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
