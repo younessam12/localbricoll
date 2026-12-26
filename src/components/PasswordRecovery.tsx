@@ -8,9 +8,9 @@ import { LangToggle, useLang } from "@/components/LanguageProvider";
 import { inputCls, labelCls } from "@/components/ui";
 
 const copy = {
-  en: { title: "Forgot password", description: "Enter your email to request a six-digit code.", email: "Email address", send: "Send code", generic: "Si cet e-mail existe, vous recevrez un lien de réinitialisation.", reset: "Reset password", code: "Reset code", password: "New password", confirm: "Confirm password", save: "Save password", invalid: "Invalid or expired code, or invalid password.", mismatch: "Passwords must match.", success: "Your password has been updated.", login: "Back to login" },
-  fr: { title: "Mot de passe oublié", description: "Saisissez votre adresse e-mail pour recevoir un code à six chiffres.", email: "Adresse e-mail", send: "Envoyer le code", generic: "Si cet e-mail existe, vous recevrez un lien de réinitialisation.", reset: "Réinitialiser le mot de passe", code: "Code de réinitialisation", password: "Nouveau mot de passe", confirm: "Confirmer le mot de passe", save: "Enregistrer", invalid: "Code invalide ou expiré, ou mot de passe invalide.", mismatch: "Les mots de passe doivent correspondre.", success: "Votre mot de passe a été modifié.", login: "Retour à la connexion" },
-  ar: { title: "استعادة كلمة المرور", description: "أدخل بريدك الإلكتروني لطلب رمز من ستة أرقام.", email: "البريد الإلكتروني", send: "إرسال الرمز", generic: "Si cet e-mail existe, vous recevrez un lien de réinitialisation.", reset: "إعادة تعيين كلمة المرور", code: "رمز الاستعادة", password: "كلمة المرور الجديدة", confirm: "تأكيد كلمة المرور", save: "حفظ كلمة المرور", invalid: "الرمز غير صالح أو منتهي الصلاحية، أو كلمة المرور غير صالحة.", mismatch: "كلمتا المرور غير متطابقتين.", success: "تم تحديث كلمة المرور.", login: "العودة لتسجيل الدخول" },
+  en: { title: "Forgot password", description: "Enter your email to request a six-digit code.", email: "Email address", send: "Send code", generic: "We sent a six-digit code to your email.", notFound: "This email is not registered on LocalBrico yet.", register: "Create a new account", tooMany: "Too many attempts. Please try again later.", reset: "Reset password", code: "Reset code", password: "New password", confirm: "Confirm password", save: "Save password", invalid: "Invalid or expired code, or invalid password.", mismatch: "Passwords must match.", success: "Your password has been updated.", login: "Back to login" },
+  fr: { title: "Mot de passe oublié", description: "Saisissez votre adresse e-mail pour recevoir un code à six chiffres.", email: "Adresse e-mail", send: "Envoyer le code", generic: "Nous avons envoyé un code à six chiffres à votre adresse e-mail.", notFound: "Cette adresse e-mail n'est pas encore inscrite sur LocalBrico.", register: "Créer un nouveau compte", tooMany: "Trop de tentatives. Réessayez plus tard.", reset: "Réinitialiser le mot de passe", code: "Code de réinitialisation", password: "Nouveau mot de passe", confirm: "Confirmer le mot de passe", save: "Enregistrer", invalid: "Code invalide ou expiré, ou mot de passe invalide.", mismatch: "Les mots de passe doivent correspondre.", success: "Votre mot de passe a été modifié.", login: "Retour à la connexion" },
+  ar: { title: "استعادة كلمة المرور", description: "أدخل بريدك الإلكتروني لطلب رمز من ستة أرقام.", email: "البريد الإلكتروني", send: "إرسال الرمز", generic: "أرسلنا رمزاً من ستة أرقام إلى بريدك الإلكتروني.", notFound: "هذا البريد الإلكتروني غير مسجل في LocalBrico بعد.", register: "إنشاء حساب جديد", tooMany: "محاولات كثيرة. حاول مرة أخرى لاحقاً.", reset: "إعادة تعيين كلمة المرور", code: "رمز الاستعادة", password: "كلمة المرور الجديدة", confirm: "تأكيد كلمة المرور", save: "حفظ كلمة المرور", invalid: "الرمز غير صالح أو منتهي الصلاحية، أو كلمة المرور غير صالحة.", mismatch: "كلمتا المرور غير متطابقتين.", success: "تم تحديث كلمة المرور.", login: "العودة لتسجيل الدخول" },
 };
 
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
@@ -23,6 +23,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   const [confirm, setConfirm] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (reset) {
@@ -32,6 +33,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setNotFound(false);
     if (reset && password !== confirm) { setError(c.mismatch); return; }
     setBusy(true);
     try {
@@ -39,7 +41,13 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(reset ? { email, code, password } : { email }),
       });
-      if (!res.ok) { setError(reset ? c.invalid : t.login.networkError); return; }
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        if (!reset && data?.error === "email_not_found") { setError(c.notFound); setNotFound(true); }
+        else if (!reset && data?.error === "too_many_requests") setError(c.tooMany);
+        else setError(reset ? c.invalid : t.login.networkError);
+        return;
+      }
       if (reset) setNotice(c.success);
       else {
         try { sessionStorage.setItem("resetEmail", email); } catch {}
@@ -55,6 +63,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
         <h1 className="text-2xl font-semibold text-[#14432f]">{reset ? c.reset : c.title}</h1>
         {!reset && <p className="mt-2 text-sm text-stone-600">{c.description}</p>}
         {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+        {notFound && <Link href="/auth/register" className="mt-4 block w-full rounded-xl bg-[#14432f] py-3 text-center text-sm font-semibold text-white">{c.register}</Link>}
         {notice ? <div role="status" className="mt-5 space-y-4 text-sm text-[#14432f]">
           <p>{notice}</p>
           {!reset && <button className="w-full rounded-xl bg-[#14432f] py-3 text-white" onClick={() => router.push("/auth/reset-password")}>{c.reset}</button>}
