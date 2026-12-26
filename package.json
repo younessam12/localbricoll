@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build",
+    "build": "node src/db/migrate-security.mjs --vercel && next build",
+    "db:migrate-security": "node src/db/migrate-security.mjs",
     "start": "next start",
     "db:migrate-marketing": "node src/db/migrate-marketing.mjs",
     "db:migrate-identity": "node src/db/migrate-identity.mjs",
@@ -13,30 +14,38 @@
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
-    "@vercel/blob": "https://registry.npmjs.org/@vercel/blob/-/blob-2.9.0.tgz",
+    "@vercel/blob": "3.0.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
     "jose": "^6.2.12",
     "lucide-react": "^1.91.0",
-    "next": "16.2.6",
+    "next": "16.5.3",
     "nodemailer": "^10.6.8",
     "pg": "8.20.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "recharts": "^3.10.1",
-    "tsx": "^4.23.13"
+    "sharp": "0.35.6",
+    "tsx": "^4.23.13",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "drizzle-kit": "0.31.10",
+    "drizzle-kit": "0.31.11",
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
-    "postcss": "8.5.8",
+    "postcss": "8.5.35",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   }
