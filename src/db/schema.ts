@@ -30,6 +30,8 @@ export const users = pgTable("users", {
   bio: text("bio"),
   avatarUrl: text("avatar_url"),
   plan: varchar("plan", { length: 20 }).notNull().default("free"), // free | pro | business
+  subscriptionStatus: varchar("subscription_status", { length: 20 }).notNull().default("inactive"), // inactive | active
+  subscriptionEndAt: timestamp("subscription_end_at", { withTimezone: true }),
   isAdmin: boolean("is_admin").notNull().default(false),
   isBlocked: boolean("is_blocked").notNull().default(false),
   accountStatus: varchar("account_status", { length: 20 }).notNull().default("active"),
@@ -49,6 +51,23 @@ export const users = pgTable("users", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const subscriptionRequests = pgTable(
+  "subscription_requests",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    plan: varchar("plan", { length: 20 }).notNull().default("pro"),
+    status: varchar("status", { length: 20 }).notNull().default("pending"), // pending | approved | cancelled
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedById: uuid("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => ({
+    userIdx: index("subscription_requests_user_idx").on(t.userId),
+    statusIdx: index("subscription_requests_status_idx").on(t.status),
+  })
+);
 
 // ──────────────────────────────────────────────
 // Identity Verifications
@@ -494,6 +513,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   identityVerifications: many(identityVerifications, { relationName: "user_verifications" }),
   reviewedVerifications: many(identityVerifications, { relationName: "reviewed_verifications" }),
   identityDocuments: many(identityDocuments),
+  subscriptionRequests: many(subscriptionRequests),
 }));
 
 export const equipmentRelations = relations(equipment, ({ one, many }) => ({
@@ -551,6 +571,11 @@ export const identityDocumentsRelations = relations(identityDocuments, ({ one })
   user: one(users, { fields: [identityDocuments.userId], references: [users.id] }),
 }));
 
+export const subscriptionRequestsRelations = relations(subscriptionRequests, ({ one }) => ({
+  user: one(users, { fields: [subscriptionRequests.userId], references: [users.id] }),
+  reviewer: one(users, { fields: [subscriptionRequests.reviewedById], references: [users.id] }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type Equipment = typeof equipment.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
@@ -560,3 +585,4 @@ export type Message = typeof messages.$inferSelect;
 export type Dispute = typeof disputes.$inferSelect;
 export type Payout = typeof payouts.$inferSelect;
 export type IdentityVerification = typeof identityVerifications.$inferSelect;
+export type SubscriptionRequest = typeof subscriptionRequests.$inferSelect;

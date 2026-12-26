@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accountNotifications, equipment, follows, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
 import { logActivity } from "@/lib/site-config";
+import { validListingImage } from "@/lib/image-validation";
 
 export async function POST(req: Request) {
   const lang = await getServerLang();
@@ -37,6 +38,34 @@ export async function POST(req: Request) {
       );
     }
 
+    const now = new Date();
+    if (
+      user.plan === "pro" &&
+      (user.subscriptionStatus !== "active" || !user.subscriptionEndAt || user.subscriptionEndAt.getTime() <= now.getTime())
+    ) {
+      await db.update(users).set({ plan: "free", subscriptionStatus: "inactive", subscriptionEndAt: null }).where(eq(users.id, user.id));
+    }
+    const isActivePro =
+      user.plan === "pro" &&
+      user.subscriptionStatus === "active" &&
+      !!user.subscriptionEndAt &&
+      user.subscriptionEndAt.getTime() > now.getTime();
+    if (!isActivePro) {
+      const [activeCount] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(equipment)
+        .where(and(eq(equipment.ownerId, user.id), eq(equipment.status, "active")));
+      if ((activeCount?.count ?? 0) >= 3) {
+        const error =
+          lang === "fr"
+            ? "Vous avez atteint la limite gratuite de 3 annonces actives. Passez à Pro pour publier des annonces illimitées."
+            : lang === "en"
+              ? "You have reached the Free plan limit of 3 active listings. Upgrade to Pro to publish unlimited listings."
+              : "وصلتي للحد ديال الخطة المجانية: 3 إعلانات نشطة. طوّر للحساب Pro باش تنشر إعلانات بلا حدود.";
+        return NextResponse.json({ error, code: "FREE_LISTING_LIMIT", maxActiveListings: 3 }, { status: 403 });
+      }
+    }
+
     const body = await req.json();
     const title = String(body.title ?? "").trim();
     const description = String(body.description ?? "").trim();
@@ -46,16 +75,16 @@ export async function POST(req: Request) {
     const priceWeek = Number(body.priceWeek);
     const priceMonth = Number(body.priceMonth);
 
-    if (title.length < 4) return NextResponse.json({ error: "عنوان المعدة قصير جداً" }, { status: 400 });
+    if (title.length < 4 || title.length > 160 || description.length > 10000 || city.length > 80) return NextResponse.json({ error: "بيانات الإعلان غير صالحة" }, { status: 400 });
     if (description.length < 12) return NextResponse.json({ error: "أضف وصفاً أوضح (12 حرفاً على الأقل)" }, { status: 400 });
     if (!CATEGORY_MAP[category]) return NextResponse.json({ error: "الفئة غير صحيحة" }, { status: 400 });
     if (!city) return NextResponse.json({ error: "المدينة مطلوبة" }, { status: 400 });
-    if (!(priceDay > 0)) return NextResponse.json({ error: "السعر اليومي مطلوب" }, { status: 400 });
+    if (!Number.isFinite(priceDay) || priceDay <= 0 || priceDay > 10000000 || !Number.isFinite(priceWeek) || !Number.isFinite(priceMonth)) return NextResponse.json({ error: "السعر اليومي مطلوب" }, { status: 400 });
 
     let images: string[] = Array.isArray(body.images)
       ? body.images
           .map((i: unknown) => String(i).trim())
-          .filter((i: string) => i.startsWith("http") || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(i))
+          .filter(validListingImage)
       : [];
     if (images.length === 0) {
       const cat = CATEGORIES.find((c) => c.slug === category)!;
@@ -106,7 +135,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ok: true, id: rows[0].id, status: rows[0].status });
   } catch (err) {
-    console.error(err);
+    console.error("Request failed");
     return NextResponse.json({ error: "تعذّر نشر الإعلان" }, { status: 500 });
   }
 }

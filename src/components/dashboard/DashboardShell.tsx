@@ -37,6 +37,8 @@ type ShellUser = {
   avatarUrl?: string | null;
   role: string;
   plan: string;
+  subscriptionStatus?: string;
+  subscriptionEndAt?: string | null;
   isAdmin: boolean;
   verificationStatus: string;
   identityStatus: string;
@@ -74,6 +76,10 @@ export function DashboardShell({
   async function dismissNotice(id: string) { setNotices((all) => all.filter((notice) => notice.id !== id)); await fetch(`/api/account-notifications/${id}/read`, { method: "POST" }); }
   const isOwner = user.role === "owner" || user.role === "both";
   const isRenter = user.role === "renter" || user.role === "both";
+  const effectivePro = user.plan === "pro" &&
+    user.subscriptionStatus === "active" &&
+    !!user.subscriptionEndAt &&
+    new Date(user.subscriptionEndAt).getTime() > new Date().getTime();
 
   const groups: Array<{
     label: string;
@@ -129,6 +135,7 @@ export function DashboardShell({
       badge: pendingVerifications,
     },
     { href: "/dashboard/admin/equipment", label: isFr ? "Modération annonces" : "مراجعة الإعلانات", icon: FolderKanban },
+    { href: "/admin/subscriptions", label: isFr ? "Demandes d'abonnement" : "طلبات الاشتراكات", icon: Crown },
     { href: "/dashboard/admin/disputes", label: isFr ? "Litiges" : "النزاعات", icon: Gavel },
     { href: "/dashboard/admin/reports", label: isFr ? "Rapports financiers" : "التقارير المالية", icon: BarChart3 },
   ];
@@ -187,10 +194,10 @@ export function DashboardShell({
       <div className="m-3 rounded-2xl bg-[#113827] p-4 text-white">
         <div className="flex items-center gap-2 text-sm font-black">
           <Crown className="h-4 w-4 text-amber-400" />
-          {isFr ? "Offre" : "خطة"} {user.plan === "free" ? (isFr ? "Gratuite" : "المجانية") : user.plan === "pro" ? "Pro" : "Business"}
+          {isFr ? "Offre" : "خطة"} {effectivePro ? "Pro" : (isFr ? "Gratuite" : "المجانية")}
         </div>
         <p className="mt-1.5 text-[11px] leading-5 text-stone-300">
-          {user.plan === "free"
+          {!effectivePro
             ? isFr
               ? "Passez à Pro pour des annonces illimitées et commission réduite."
               : "ارتقِ إلى Pro لإعلانات غير محدودة وعمولة مخفّضة."
@@ -198,9 +205,9 @@ export function DashboardShell({
               ? "Merci pour votre abonnement LocalBrico Pro."
               : "شكراً لاشتراكك الاحترافي في LocalBrico."}
         </p>
-        {user.plan === "free" && (
+        {!effectivePro && (
           <Link
-            href="/#pricing"
+            href="/pricing"
             className="mt-3 block rounded-lg bg-orange-600 py-2 text-center text-xs font-black text-white transition hover:bg-orange-700"
           >
             {isFr ? "Voir les tarifs" : "ترقية الاشتراك"}

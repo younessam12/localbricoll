@@ -32,6 +32,8 @@ export default async function ProfilePage() {
           city: user.city,
           role: user.role,
           plan: user.plan,
+          subscriptionStatus: user.subscriptionStatus,
+          subscriptionEndAt: user.subscriptionEndAt?.toISOString() ?? null,
           bio: user.bio,
           avatarUrl: user.avatarUrl,
           ratingAvg: user.ratingAvg,

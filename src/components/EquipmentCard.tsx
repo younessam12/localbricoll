@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, HardHat, MapPin, Star, Tent, Tractor, Truck, Wheat, Wrench } from "lucide-react";
+import { Camera, Crown, HardHat, MapPin, Star, Tent, Tractor, Truck, Wheat, Wrench } from "lucide-react";
 import { SmartImage } from "./Media";
 import { AccountIdentity } from "./AccountIdentity";
 import { VerifiedBadge } from "./VerifiedBadge";
@@ -34,6 +34,8 @@ export type CardListing = {
     name: string;
     avatarUrl?: string | null;
     plan?: string;
+    subscriptionStatus?: string;
+    subscriptionEndAt?: Date | string | null;
     verificationStatus?: string;
     identityStatus?: string;
   };
@@ -44,6 +46,10 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
   const category = CATEGORY_MAP[item.category];
   const CategoryIcon = categoryIcons[item.category as keyof typeof categoryIcons] ?? Wheat;
   const verified = item.owner.identityStatus === "verified";
+  const isActivePro = item.owner.plan === "pro" &&
+    item.owner.subscriptionStatus === "active" &&
+    !!item.owner.subscriptionEndAt &&
+    new Date(item.owner.subscriptionEndAt).getTime() > new Date().getTime();
 
   return (
     <article className="group flex h-full min-h-[310px] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg active:scale-[.99]">
@@ -63,6 +69,7 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
         </span>
         <div className="absolute end-2 top-2 sm:end-3 sm:top-3"><FavoriteButton equipmentId={item.id} initial={favorite} /></div>
         {verified && <span className="absolute bottom-2 start-2 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md"><span className="sr-only">{t.common.verified}</span><VerifiedBadge size={24}/></span>}
+        {isActivePro && <span className="absolute bottom-2 start-12 inline-flex items-center gap-1 rounded-lg bg-[#14432f] px-2 py-1 text-[10px] font-black text-white shadow-sm"><Crown className="h-3 w-3 text-amber-300"/>Pro</span>}
         {item.featured && <span className="absolute bottom-2 end-2 rounded-lg bg-orange-400 px-2 py-1 text-[10px] font-black text-zinc-950 shadow-sm">{t.common.featuredBadge}</span>}
       </div>
 

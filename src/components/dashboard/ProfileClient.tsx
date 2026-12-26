@@ -11,10 +11,11 @@ import { accountSettingsText } from "@/lib/ui-translations";
 import { cityLabel } from "@/lib/i18n";
 import { CITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { uiText } from "@/lib/ui-translations";
 
 type ProfileUser = {
   id: string; name: string; email: string; phone: string | null; city: string | null; role: string; bio: string | null;
-  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; plan: string; verificationStatus?: string; identityStatus?: string;
+  avatarUrl: string | null; ratingAvg: number; rentalsCount: number; plan: string; subscriptionStatus?: string; subscriptionEndAt?: string | null; verificationStatus?: string; identityStatus?: string;
   identityRejectionReason?: string | null; identityReviewedAt?: string | null;
 };
 
@@ -22,12 +23,12 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
   const router = useRouter();
   const { lang } = useLang();
   const t = accountSettingsText[lang];
+  const s = uiText[lang];
   const [form, setForm] = useState({ name: user.name, phone: user.phone ?? "", city: user.city ?? "", bio: user.bio ?? "", role: user.role, avatarUrl: user.avatarUrl ?? "" });
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [saveError, setSaveError] = useState("");
   const [logoutBusy, setLogoutBusy] = useState(false);
-  const [planBusy, setPlanBusy] = useState(false);
   const [blockedUsers, setBlockedUsers] = useState<Array<{ id: string; name: string; avatarUrl: string | null }>>([]);
   const [blockedLoadError, setBlockedLoadError] = useState(false);
   const [unblocking, setUnblocking] = useState<string | null>(null);
@@ -38,6 +39,10 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
   const label = "mb-1.5 block text-[13px] font-medium text-zinc-700";
   const statusText = identityStatus === "verified" ? t.verified : identityStatus === "pending" ? t.pending : identityStatus === "rejected" ? t.rejected : t.unverified;
   const statusStyle = identityStatus === "verified" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : identityStatus === "pending" ? "border-amber-200 bg-amber-50 text-amber-800" : identityStatus === "rejected" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-stone-200 bg-stone-50 text-stone-600";
+  const effectivePro = user.plan === "pro" &&
+    user.subscriptionStatus === "active" &&
+    !!user.subscriptionEndAt &&
+    new Date(user.subscriptionEndAt).getTime() > new Date().getTime();
 
   async function save() {
     if (!changed || saving) return;
@@ -54,14 +59,6 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
     setLogoutBusy(true);
     try { await fetch("/api/auth/logout", { method: "POST" }); router.push("/"); router.refresh(); }
     finally { setLogoutBusy(false); }
-  }
-
-  async function choosePlan(plan: string) {
-    setPlanBusy(true);
-    try {
-      const response = await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
-      if (response.ok) router.refresh();
-    } finally { setPlanBusy(false); }
   }
 
   const settings = [
@@ -134,10 +131,19 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
     </section>
 
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 sm:px-5">
-      <label htmlFor="account-plan" className="text-sm font-medium text-zinc-800">{t.plan}</label>
-      <select id="account-plan" disabled={planBusy} value={user.plan} onChange={(event) => void choosePlan(event.target.value)} className="h-10 min-w-40 rounded-lg border border-stone-300 bg-white px-3 text-sm text-zinc-800 focus:border-[#14432f] focus:outline-none">
-        <option value="free">{t.freePlan}</option><option value="pro">{t.proPlan}</option><option value="business">{t.businessPlan}</option>
-      </select>
+      <div>
+        <span className="text-sm font-medium text-zinc-800">{s.subscriptionPlan}</span>
+        {effectivePro && user.subscriptionEndAt && (
+          <p className="mt-1 text-xs text-stone-500">{s.subscriptionExpires}: {new Date(user.subscriptionEndAt).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US")}</p>
+        )}
+      </div>
+      <span className={cn("rounded-full px-3 py-1 text-sm font-bold", effectivePro ? "bg-[#14432f] text-white" : "bg-stone-100 text-stone-600")}>{effectivePro ? "Pro" : t.freePlan}</span>
+    </section>
+
+    <section className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">
+      <a href="/api/auth/google?next=/dashboard/profile" className="flex min-h-14 items-center gap-3 text-sm font-medium text-[#14432f]">
+        <KeyRound size={18}/>{lang === "ar" ? "ربط حساب Google" : lang === "fr" ? "Associer un compte Google" : "Link Google account"}
+      </a>
     </section>
 
     <section id="settings" className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">

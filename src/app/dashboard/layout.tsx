@@ -18,7 +18,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   let user;
   try { user = await getCurrentUser(); }
   catch (error) {
-    console.error("Dashboard session lookup failed:", error);
+    console.error("Operation failed");
     return <main className="min-h-screen bg-[#fafaf9] p-4"><div className="mx-auto max-w-xl"><header className="mb-4 flex items-center gap-3"><Link href="/" className="grid h-10 w-10 place-items-center rounded-xl border border-stone-200 bg-white text-zinc-700">←</Link><h1 className="text-2xl font-black">حسابك</h1></header><RouteFailure message="وقع مشكل فالاتصال بقاعدة البيانات. عاود المحاولة من بعد."/></div></main>;
   }
   if (!user) redirect("/auth/login");
@@ -41,6 +41,14 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     );
   }
 
+  const subscriptionNow = new Date();
+  if (
+    user.plan === "pro" &&
+    (user.subscriptionStatus !== "active" || !user.subscriptionEndAt || user.subscriptionEndAt.getTime() <= subscriptionNow.getTime())
+  ) {
+    await db.update(users).set({ plan: "free", subscriptionStatus: "inactive", subscriptionEndAt: null }).where(eq(users.id, user.id));
+  }
+
   const [unread, notificationUnread, pendingVerifs, moderationNotifications] = await Promise.all([
     getUnreadCount(user.id),
     getUnreadNotificationsCount(user.id),
@@ -61,6 +69,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         avatarUrl: user.avatarUrl,
         role: user.role,
         plan: user.plan,
+        subscriptionStatus: user.subscriptionStatus,
+        subscriptionEndAt: user.subscriptionEndAt?.toISOString() ?? null,
         isAdmin: user.isAdmin,
         verificationStatus: user.verificationStatus,
         identityStatus: user.identityStatus,

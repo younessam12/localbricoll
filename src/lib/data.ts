@@ -24,8 +24,16 @@ export function safeUser(u: UserRow): SafeUser {
   return rest;
 }
 
+// Only these fields may cross the public listing boundary.
+function publicOwner(u: UserRow) {
+  const { id, name, avatarUrl, city, bio, plan, subscriptionStatus, subscriptionEndAt, identityStatus, verificationStatus,
+    ratingAvg, rentalsCount, isBlocked, accountStatus } = u;
+  return { id, name, avatarUrl, city, bio, plan, subscriptionStatus, subscriptionEndAt, identityStatus, verificationStatus,
+    ratingAvg, rentalsCount, isBlocked, accountStatus };
+}
+
 export type ListingCard = Omit<EquipmentRow, "owner"> & {
-  owner: SafeUser;
+  owner: ReturnType<typeof publicOwner>;
   ratingAvg: number;
   reviewCount: number;
 };
@@ -38,7 +46,8 @@ type ListingWithRelations = EquipmentRow & {
 export function enrichListing(e: ListingWithRelations): ListingCard {
   const revs = e.reviews ?? [];
   const ratingAvg = revs.length ? revs.reduce((s, r) => s + r.rating, 0) / revs.length : 0;
-  return { ...e, owner: safeUser(e.owner), ratingAvg, reviewCount: revs.length };
+  const { owner, reviews, ...listing } = e;
+  return { ...listing, owner: publicOwner(owner), ratingAvg, reviewCount: revs.length };
 }
 
 type ListingsOpts = {
@@ -84,7 +93,7 @@ export async function getListingCount(opts: ListingsOpts = {}): Promise<number> 
       .where(conditions.length ? and(...conditions) : undefined);
     return row?.count ?? 0;
   } catch (error) {
-    console.error("getListingCount failed:", error);
+    console.error("Listing count query failed");
     return 0;
   }
 }
@@ -106,12 +115,19 @@ export async function getListings(opts: ListingsOpts = {}): Promise<ListingCard[
       where: conds.length ? and(...conds) : undefined,
       with: { owner: true, reviews: true },
       orderBy: order,
-      limit: opts.limit ?? 100,
-      offset: opts.offset,
+      limit: Math.max(opts.limit ?? 100, 1000),
+      offset: 0,
     });
-    return rows.map(enrichListing);
+    const now = Date.now();
+    const listings = rows.map(enrichListing).sort((a, b) => {
+      const aPro = a.owner.plan === "pro" && a.owner.subscriptionStatus === "active" && !!a.owner.subscriptionEndAt && new Date(a.owner.subscriptionEndAt).getTime() > now;
+      const bPro = b.owner.plan === "pro" && b.owner.subscriptionStatus === "active" && !!b.owner.subscriptionEndAt && new Date(b.owner.subscriptionEndAt).getTime() > now;
+      return Number(bPro) - Number(aPro);
+    });
+    const start = opts.offset ?? 0;
+    return listings.slice(start, start + (opts.limit ?? 100));
   } catch (error) {
-    console.error("getListings failed:", error);
+    console.error("Listings query failed");
     return [];
   }
 }
@@ -128,16 +144,17 @@ export async function getListingById(id: string) {
       },
     },
   }); } catch (error) {
-    console.error("getListingById failed:", error);
-    const cause = (error as { cause?: unknown })?.cause;
-    if (cause) console.error("getListingById underlying cause:", cause);
+    console.error("Listing detail query failed");
     return null;
   }
   if (!row) return null;
   const ratingAvg = row.reviews.length
     ? row.reviews.reduce((s, r) => s + r.rating, 0) / row.reviews.length
     : 0;
-  return { ...row, owner: safeUser(row.owner), ratingAvg, reviewCount: row.reviews.length };
+  return { ...row, owner: publicOwner(row.owner),
+    reviews: row.reviews.map(r => ({ ...r, renter: publicOwner(r.renter) })),
+    bookings: row.bookings.map(({ startDate, endDate, status }) => ({ startDate, endDate, status })),
+    ratingAvg, reviewCount: row.reviews.length };
 }
 
 export async function getFavoriteIds(userId: string): Promise<Set<string>> {
@@ -162,8 +179,8 @@ export async function getBookingsFor(userId: string, role: "renter" | "owner") {
   const payMap = new Map(pays.map((p) => [p.bookingId, p]));
   return rows.map((b) => ({
     ...b,
-    renter: safeUser(b.renter),
-    owner: safeUser(b.owner),
+    renter: publicOwner(b.renter),
+    owner: publicOwner(b.owner),
     payment: payMap.get(b.id) ?? null,
   }));
 }
@@ -332,10 +349,10 @@ export async function getConversations(userId: string) {
     const other = m.senderId === userId ? m.receiver : m.sender;
     if (!groups.has(otherId)) groups.set(otherId, { ...m, other });
   }
-  return [...groups.values()].map((g) => ({
+  return [...groups.values()].map(({ sender, receiver, other, ...g }) => ({
     ...g,
-    other: safeUser(g.other),
-    unread: rows.filter((m) => m.receiverId === userId && m.senderId === g.other.id && !m.read).length,
+    other: publicOwner(other),
+    unread: rows.filter((m) => m.receiverId === userId && m.senderId === other.id && !m.read).length,
   }));
 }
 
@@ -354,7 +371,7 @@ export async function getThread(userId: string, otherId: string) {
     .update(messages)
     .set({ read: true })
     .where(and(eq(messages.senderId, otherId), eq(messages.receiverId, userId), eq(messages.read, false)));
-  return { messages: rows, other: other[0] ? safeUser(other[0]) : null };
+  return { messages: rows, other: other[0] ? publicOwner(other[0]) : null };
 }
 
 export async function getUnreadCount(userId: string): Promise<number> {
