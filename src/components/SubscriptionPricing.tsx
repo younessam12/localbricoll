@@ -15,6 +15,7 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
   const [paymentMethod, setPaymentMethod] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
   const [copied, setCopied] = useState(false);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   const copy = {
     ar: { title: "خطط الاشتراك", intro: "اختر المدة المناسبة ومكّن نشر معداتك.", free: "مجانية", browse: "تصفح المعدات", message: "المراسلة والحجز", publish: "نشر المعدات يتطلب اشتراكاً مدفوعاً نشيطاً", choose: "الخطة الحالية", choosePlan: "اختر الخطة", perMonth: "MAD / الشهر", best: "أفضل قيمة", payment: "معلومات الدفع", reference: "استخدم رقم هاتفك أو اسم المستخدم كمرجع للتحويل.", method: "طريقة الدفع", holder: "صاحب الحساب", copyNumber: "نسخ الرقم", copied: "تم النسخ", receipt: "إيصال الدفع (صورة أو PDF، 5 ميغابايت كحد أقصى)", submit: "إرسال الطلب", sent: "تم إرسال طلب الاشتراك وهو الآن قيد المراجعة.", error: "تعذّر إرسال الطلب.", selectMethod: "اختر طريقة الدفع.", uploadReceipt: "ارفع إيصال الدفع.", home: "العودة للرئيسية", month: "شهر", months: "أشهر" },
@@ -23,15 +24,15 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
   }[lang];
 
   const methods = [
-    ["Barid Bank", "30045803"],
-    ["CIH Bank", "3407331211027900"],
-    ["Société Générale", "022780000760004001619474"],
-    ["Wafacash", "0708-086937"],
-    ["Cash Plus", "0694948256"],
-    ["Simple", "007150000633430040252544"],
+    ["Barid Bank", "30045803", "/payment-logos/barid-bank.png"],
+    ["CIH Bank", "3407331211027900", "/payment-logos/cih-bank.png"],
+    ["Société Générale", "022780000760004001619474", "/payment-logos/soge.png"],
+    ["Wafacash", "0708-086937", "/payment-logos/wafacash.png"],
+    ["Cash Plus", "0694948256", "/payment-logos/cash-plus.png"],
+    ["Simple", "007150000633430040252544", "/payment-logos/simple.png"],
   ] as const;
   const plans = [1, 3, 6, 12] as const;
-  const selectedMethod = methods.find(([name]) => name === paymentMethod);
+  const selectedMethod = methods.find(([name]) => name.toLocaleLowerCase() === paymentMethod.toLocaleLowerCase());
 
   async function submit() {
     setBusy(true); setMessage("");
@@ -98,10 +99,21 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
           <p className="mt-2 text-sm leading-6 text-stone-600">{copy.reference}</p>
           <h3 className="mt-5 text-sm font-black text-zinc-800">{copy.method}</h3>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {methods.map(([name, number]) => (
-              <button key={name} type="button" onClick={() => { setPaymentMethod(name); setCopied(false); }} className={`min-h-20 rounded-2xl border p-3 text-start transition ${paymentMethod === name ? "border-2 border-[#14432f] bg-emerald-50 ring-2 ring-[#14432f]/10" : "border-stone-200 bg-white hover:border-stone-300"}`}>
-                <span className="block text-sm font-black text-zinc-900">{name}</span>
-                <span dir="ltr" className="mt-2 block truncate font-mono text-xs text-stone-500">{number}</span>
+            {methods.map(([name, number, logo]) => (
+              <button key={name} type="button" onClick={() => { setPaymentMethod(name); setCopied(false); }} className={`min-w-0 min-h-32 rounded-2xl border p-2.5 text-start transition sm:p-3 ${paymentMethod.toLocaleLowerCase() === name.toLocaleLowerCase() ? "border-2 border-[#14432f] bg-emerald-50 ring-2 ring-[#14432f]/10" : "border-stone-200 bg-white hover:border-stone-300"}`}>
+                <div className="grid h-14 w-full place-items-center overflow-hidden rounded-xl bg-white px-2">
+                  {!failedLogos[name] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={logo}
+                      alt=""
+                      className="h-12 w-full max-w-full object-contain"
+                      onError={() => setFailedLogos((current) => ({ ...current, [name]: true }))}
+                    />
+                  )}
+                </div>
+                <span className="mt-2 block truncate text-xs font-black text-zinc-900 sm:text-sm">{name}</span>
+                <span dir="ltr" className="mt-1 block truncate font-mono text-[10px] text-stone-500 sm:text-xs">{number}</span>
               </button>
             ))}
           </div>
