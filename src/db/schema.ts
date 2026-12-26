@@ -22,6 +22,7 @@ export const users = pgTable("users", {
   name: varchar("name", { length: 120 }).notNull(),
   email: varchar("email", { length: 160 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
   phone: varchar("phone", { length: 40 }),
   city: varchar("city", { length: 80 }),
   language: varchar("language", { length: 2 }).notNull().default("ar"),
@@ -80,8 +81,9 @@ export const identityDocuments = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     userId: uuid("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+    documentType: varchar("document_type", { length: 20 }).notNull().default("id_card"),
     idFrontUrl: text("id_front_url").notNull(),
-    idBackUrl: text("id_back_url").notNull(),
+    idBackUrl: text("id_back_url"),
     selfieUrl: text("selfie_url").notNull(),
     aiFaceScore: integer("ai_face_score"),
     aiOcrName: text("ai_ocr_name"),
