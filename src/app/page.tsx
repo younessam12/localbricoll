@@ -27,7 +27,7 @@ import { EquipmentCard } from "@/components/EquipmentCard";
 import { Avatar } from "@/components/Media";
 import { Reveal, AnimatedCounter } from "@/components/Motion";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
-import { CATEGORIES, PLANS } from "@/lib/constants";
+import { CATEGORIES } from "@/lib/constants";
 import { getListings, getFavoriteIds } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
@@ -93,12 +93,50 @@ export default async function HomePage() {
     household: { en: "Tools for work and repairs", fr: "Outillage pro et bricolage", ar: "أدوات الورش والإصلاح" },
     transport: { en: "Vans, trucks and trailers", fr: "Utilitaires et camions", ar: "شاحنات ومركبات النقل" },
   };
-  const planFeaturesEn: Record<(typeof PLANS)[number]["id"], string[]> = {
-    month1: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
-    month3: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
-    month6: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
-    month12: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
-  };
+  const packageCards = [
+    {
+      id: "free",
+      name: isEn ? "Free" : isFr ? "Gratuit" : "مجاني",
+      desc: isEn ? "Ideal for beginners" : isFr ? "Idéal pour débuter" : "مثالي للمبتدئين",
+      price: "0",
+      unit: isEn ? "MAD" : isFr ? "MAD" : "درهم",
+      features: isEn
+        ? ["One active ad", "10% commission on every rental", "Basic booking calendar", "Email support"]
+        : isFr
+          ? ["Une annonce active", "10 % de commission par location", "Calendrier de réservation de base", "Support par email"]
+          : ["إعلان واحد نشط", "عمولة 10% على كل عملية كراء", "تقويم أساسي للحجوزات", "دعم عبر البريد الإلكتروني"],
+      link: "/auth/register",
+      highlight: false,
+    },
+    {
+      id: "pro",
+      name: "Pro",
+      desc: isEn ? "For active equipment owners" : isFr ? "Pour les propriétaires actifs" : "لأصحاب المعدات النشطين",
+      price: "99",
+      unit: isEn ? "MAD / City" : isFr ? "MAD / ville" : "درهم / المدينة",
+      features: isEn
+        ? ["Unlimited ads", "7% reduced commission", "Reliable Pro badge", "One featured ad each month", "Advanced reports and analytics"]
+        : isFr
+          ? ["Annonces illimitées", "Commission réduite à 7%", "Badge Pro vérifié", "Une annonce mise en avant par mois", "Rapports et analyses avancés"]
+          : ["إعلانات غير محدودة", "عمولة مخفّضة 7%", "شارة Pro موثوقة", "إعلان مميز واحد كل شهر", "تقارير وتحليلات متقدمة"],
+      link: "/pricing?plan=1",
+      highlight: true,
+    },
+    {
+      id: "business",
+      name: isEn ? "Business" : isFr ? "Entreprise" : "Business",
+      desc: isEn ? "For companies and institutions" : isFr ? "Pour les entreprises et institutions" : "للشركات والمؤسسات",
+      price: "299",
+      unit: isEn ? "MAD / City" : isFr ? "MAD / ville" : "درهم / المدينة",
+      features: isEn
+        ? ["All Pro benefits", "5% reduced commission", "5 featured ads each month", "Team control panel", "Dedicated account manager", "24/7 priority support"]
+        : isFr
+          ? ["Tous les avantages Pro", "Commission réduite à 5%", "5 annonces mises en avant par mois", "Panneau de contrôle équipe", "Gestionnaire de compte dédié", "Support prioritaire 24/7"]
+          : ["كل مزايا Pro", "عمولة مخفّضة 5%", "5 إعلانات مميزة كل شهر", "لوحة تحكم للفريق", "مدير حساب مخصص", "دعم أولوي 24/7"],
+      link: "/pricing?plan=1",
+      highlight: false,
+    },
+  ];
 
   return (
     <SiteShell>
@@ -302,28 +340,28 @@ export default async function HomePage() {
       </section>
 
       {/* ───────────── Pricing ───────────── */}
-      <section id="pricing" className="scroll-mt-36 bg-[#f5f6f2] px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-3xl">
-            <span className="text-xs font-black uppercase tracking-[.16em] text-orange-700">{isEn ? "Clear plans" : isFr ? "Des offres claires" : "باقات واضحة"}</span>
-            <h2 className="mt-2 text-2xl font-black leading-tight text-[#183b2a] sm:text-3xl">{isEn ? "Packages suitable for individuals and businesses" : isFr ? "Des offres adaptées aux particuliers et aux entreprises" : "باقات مناسبة للأفراد والشركات"}</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600 sm:text-base">{isEn ? "Choose the subscription duration that fits your equipment activity." : isFr ? "Choisissez la durée adaptée à votre activité." : "اختر مدة الاشتراك المناسبة لنشاط معداتك."}</p>
+      <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="text-[11px] font-black uppercase tracking-[.18em] text-[#d96827]">{isEn ? "Clear packages" : isFr ? "Offres claires" : "باقات واضحة"}</span>
+            <h2 className="mt-2 text-2xl font-black leading-tight text-[#183b2a] sm:text-4xl">{isEn ? "Packages suitable for individuals and businesses" : isFr ? "Des offres adaptées aux particuliers et aux entreprises" : "باقات مناسبة للأفراد والشركات"}</h2>
+            <p className="mt-2 text-sm leading-6 text-[#6f7d77] sm:text-base">{isEn ? "Start for free and choose the package based on the amount of equipment and bookings you have." : isFr ? "Commencez gratuitement et choisissez l’offre selon le nombre d’équipements et de réservations." : "ابدأ مجاناً واختر الباقة حسب عدد المعدات والحجوزات لديك."}</p>
           </div>
-          <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((plan, idx) => (
-            <article key={plan.id} className={`relative flex min-h-[430px] flex-col rounded-2xl border px-5 py-6 transition-shadow hover:shadow-lg sm:px-6 ${plan.highlight ? "border-[#14432f] bg-[#f2f7f2] shadow-[0_12px_32px_-20px_rgba(20,67,47,.65)] md:-translate-y-1" : "border-[#e2e5df] bg-white shadow-sm"}`}>
-              {plan.highlight && <span className="absolute -top-3 start-5 rounded-full bg-[#e58a30] px-3 py-1 text-[11px] font-black text-white shadow-sm">{isEn ? "Most in Demand" : isFr ? "Le plus demandé" : "الأكثر طلباً"}</span>}
-              <h3 className="text-xl font-black text-[#183b2a]">{isFr ? plan.nameFr : plan.name}</h3>
-              <p className="mt-1 text-sm text-stone-600">{isFr ? plan.taglineFr : plan.tagline}</p>
-              <div className="mt-5 flex min-h-12 items-baseline gap-2 border-b border-[#e7ebe5] pb-5">
-                <span className="text-3xl font-black tracking-tight text-[#183b2a]">{plan.price}</span>
-                <span className="text-sm font-bold text-stone-600">{isEn ? "MAD" : isFr ? "MAD" : "درهم"}</span>
+          <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {packageCards.map((plan) => (
+            <article key={plan.id} className={`relative flex min-h-[360px] flex-col rounded-xl border px-5 py-5 transition-shadow duration-200 sm:px-6 ${plan.highlight ? "border-[#91aaa0] bg-[#eef4ef] shadow-[0_14px_28px_-24px_rgba(20,67,47,.55)] lg:-translate-y-2" : "border-[#dfe5e2] bg-white/75 shadow-[0_10px_24px_-26px_rgba(20,67,47,.45)]"}`}>
+              {plan.highlight && <span className="absolute -top-3 start-5 rounded-md bg-[#d66f2d] px-3 py-1 text-[10px] font-black text-white shadow-sm">{isEn ? "Most in Demand" : isFr ? "Le plus demandé" : "الأكثر طلباً"}</span>}
+              <h3 className="text-lg font-black text-[#183b2a]">{plan.name}</h3>
+              <p className="mt-1 text-xs font-medium text-[#7d8984] sm:text-sm">{plan.desc}</p>
+              <div className="mt-5 flex min-h-14 items-baseline justify-end gap-2 border-b border-[#dde6e1] pb-4">
+                {plan.unit && <span className="text-xs font-bold text-[#718078]">{plan.unit}</span>}
+                <span className="text-4xl font-black tracking-tight text-[#183b2a]">{plan.price}</span>
               </div>
-              <ul className="mt-5 flex-1 space-y-3">
-                {(isEn ? planFeaturesEn[plan.id] : isFr ? plan.featuresFr : plan.features).map((f) => <li key={f} className="flex items-start gap-2.5 text-sm leading-6 text-stone-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#21834f]" /><span>{f}</span></li>)}
+              <ul className="mt-5 flex-1 space-y-2.5">
+                {plan.features.map((feature) => <li key={feature} className="flex items-center gap-2 text-xs font-medium leading-5 text-[#65736d] sm:text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#21834f]" /><span>{feature}</span></li>)}
               </ul>
-              <Link href="/pricing" className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
-                {isEn ? `Subscribe to ${plan.name}` : isFr ? `S’abonner à ${plan.nameFr}` : `اشترك في ${plan.name}`}
+              <Link href={plan.link} className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2.5 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#214f3b] text-white hover:bg-[#173e2e]" : "border border-[#b9c6bf] bg-transparent text-[#214f3b] hover:border-[#214f3b] hover:bg-white"}`}>
+                {isEn ? (plan.id === "free" ? "Start for free" : `Subscribe to ${plan.name}`) : isFr ? (plan.id === "free" ? "Commencer gratuitement" : `S’abonner à ${plan.name}`) : (plan.id === "free" ? "ابدأ مجاناً" : `اشترك في ${plan.name}`)}
               </Link>
             </article>
           ))}
