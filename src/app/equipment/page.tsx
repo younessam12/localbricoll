@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { Camera, HardHat, PackageSearch, Tent, Tractor, Truck, Wheat, Wrench } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { EquipmentCard } from "@/components/EquipmentCard";
-import { EquipmentFilters } from "@/components/equipment/EquipmentFilters";
+import { CatalogSidebar } from "@/components/equipment/CatalogSidebar";
+import { CatalogSort } from "@/components/equipment/CatalogSort";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
 import { EmptyState } from "@/components/ui";
 import { Suspense } from "react";
@@ -35,18 +36,20 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
   const q = get("q");
   const city = get("city");
   const category = get("category");
+  const price = (key: string) => get(key) && Number.isFinite(Number(get(key))) && Number(get(key)) >= 0 ? Number(get(key)) : undefined;
+  const filters = { q, city, category, minPrice: price("min"), maxPrice: price("max") };
   const sort = (get("sort") || "newest") as "newest" | "popular" | "price_asc" | "price_desc";
   const requestedPage = Math.max(1, Number.parseInt(get("page") || "1", 10) || 1);
 
   const [lang, user, totalCount] = await Promise.all([
     getServerLang(),
     getCurrentUser(),
-    getListingCount({ q, city, category }),
+    getListingCount(filters),
   ]);
   const totalPages = getPageCount(totalCount, PAGE_SIZE);
   const currentPage = totalPages ? Math.min(requestedPage, totalPages) : 1;
   const [listings, favSet] = await Promise.all([
-    getListings({ q, city, category, sort, limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }),
+    getListings({ ...filters, sort, limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }),
     user ? getFavoriteIds(user.id) : Promise.resolve(new Set<string>()),
   ]);
   const cat = category ? CATEGORY_MAP[category] : null;
@@ -63,27 +66,16 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           <span className="text-zinc-800">{cat ? categoryLabel(cat, lang) : t.catalogue.allTitle}</span>
         </nav>
 
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#edf4ef] text-[#18583c]">
-              <CategoryIcon className="h-7 w-7" strokeWidth={1.7} />
+        <header className="mb-6 rounded-xl bg-[#edf4ef] px-5 py-5 text-center">
+          <h1 className="text-2xl font-black text-[#14432f] sm:text-3xl">{lang === "ar" ? "كتالوج المعدات" : lang === "fr" ? "Catalogue du matériel" : "Equipment catalog"}</h1>
+        </header>
+        <div dir="ltr" className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <Suspense><CatalogSidebar /></Suspense>
+          <main dir={lang === "ar" ? "rtl" : "ltr"} className="min-w-0">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-stone-600">{totalCount} {resultWord}</p>
+              <Suspense><CatalogSort /></Suspense>
             </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-2xl font-black text-zinc-900 sm:text-3xl">
-                {cat ? categoryLabel(cat, lang) : t.catalogue.allTitle}
-              </h1>
-              <p className="mt-1 text-sm text-stone-500">
-                {q && <>{lang === "en" ? "Results for" : lang === "fr" ? "Résultats pour" : "نتائج البحث عن"} <span className="font-bold text-[#18583c]">“{q}”</span> · </>}
-                {city && <>{lang === "en" ? "in" : lang === "fr" ? "à" : "في"} <span className="font-bold">{city}</span> · </>}
-                <span className="font-bold text-zinc-700">{totalCount}</span> {resultWord}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-stone-100" />}>
-          <EquipmentFilters />
-        </Suspense>
 
         {listings.length === 0 ? (
           <div className="mt-8">
@@ -103,7 +95,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           </div>
         ) : (
           <>
-            <div id="equipment-grid" className="mt-5 grid scroll-mt-24 grid-cols-2 items-stretch gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div id="equipment-grid" className="mt-5 grid scroll-mt-24 grid-cols-3 items-stretch gap-2 sm:gap-3 lg:gap-4">
               {listings.map((item) => (
                 <EquipmentCard key={item.id} item={item} favorite={favSet.has(item.id)} />
               ))}
@@ -111,6 +103,8 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
             <EquipmentPagination currentPage={currentPage} totalPages={totalPages} />
           </>
         )}
+          </main>
+        </div>
       </div>
     </SiteShell>
   );

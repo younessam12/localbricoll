@@ -23,23 +23,32 @@ import {
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
 import { PromotionalCarousel } from "@/components/PromotionalCarousel";
+import { CategoryChips } from "@/components/CategoryChips";
+import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
+import { Suspense } from "react";
 import { EquipmentCard } from "@/components/EquipmentCard";
 import { Avatar } from "@/components/Media";
 import { Reveal, AnimatedCounter } from "@/components/Motion";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
-import { CATEGORIES } from "@/lib/constants";
-import { getListings, getFavoriteIds } from "@/lib/data";
+import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
+import { getListings, getFavoriteIds, getListingCount } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { getSiteConfig } from "@/lib/site-config";
 import { categoryLabel, copy, cityLabel } from "@/lib/i18n";
+import { timeAgo } from "@/lib/utils";
 import { db } from "@/db";
 import { reviews, equipment, users, bookings } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const category = typeof params.category === "string" ? params.category : "";
+  const total = await getListingCount({ category });
+  const pages = Math.max(1, Math.ceil(total / 12));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(String(params.page ?? "1"), 10) || 1));
   const safeDb = async <T,>(label: string, query: Promise<T>, fallback: T): Promise<T> => {
     try { return await query; } catch { console.error(`Homepage ${label} query failed`); return fallback; }
   };
@@ -47,7 +56,7 @@ export default async function HomePage() {
     getServerLang(),
     getCurrentUser(),
     getSiteConfig(),
-    getListings({ limit: 12, sort: "newest" }),
+    getListings({ category, limit: 12, offset: (page - 1) * 12, sort: "newest" }),
     safeDb("reviews", db.query.reviews.findMany({
       with: { renter: true, equipment: true },
       orderBy: [desc(reviews.createdAt)],
@@ -69,9 +78,6 @@ export default async function HomePage() {
   const isFr = lang === "fr";
   const isEn = lang === "en";
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
-  const featured = [...listings]
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.views - a.views)
-    .slice(0, 12);
   const countMap = new Map(catCounts.map((c) => [c.category, c.n]));
   const dbTestimonials = latestReviews.filter((r) => r.rating >= 4).slice(0, 3);
   const [listCount, bookingCount, userCount] = totals.map((r) => r[0]?.n ?? 0);
@@ -239,26 +245,15 @@ export default async function HomePage() {
       </section>
 
       {/* ───────────── Featured Equipment ───────────── */}
-      <section id="featured" className="scroll-mt-36 border-y border-stone-200 bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="featured" className="scroll-mt-36 bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div id="new-arrivals" className="scroll-mt-36" />
-          <Reveal>
-            <SectionTitle
-              eyebrow={t.home.featEyebrow}
-              title={t.home.featTitle}
-              desc={t.home.featDesc}
-              action={
-                <Link
-                  href="/equipment"
-                  className="hidden items-center gap-1.5 rounded-xl border border-stone-300 px-4 py-2 text-sm font-bold text-zinc-800 transition-all duration-200 hover:-translate-y-0.5 hover:bg-stone-50 hover:shadow-xs sm:inline-flex"
-                >
-                  {t.home.viewAll} <ArrowIcon className="h-4 w-4" />
-                </Link>
-              }
-            />
-          </Reveal>
+          <div className="mb-4 flex flex-col gap-3">
+            <h2 className="text-xl font-black text-[#14432f] sm:text-3xl">{lang === "ar" ? "اكتشف المعدات المتاحة" : lang === "fr" ? "Découvrez le matériel disponible" : "Discover available equipment"}</h2>
+            <Suspense><CategoryChips home /></Suspense>
+          </div>
 
-          {featured.length === 0 ? (
+          {listings.length === 0 ? (
             <Reveal delay={80}>
               <div className="mt-8 flex flex-col gap-7 rounded-2xl border border-stone-200 bg-[#f7faf8] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-xl">
@@ -281,19 +276,18 @@ export default async function HomePage() {
               </div>
             </Reveal>
           ) : (
-            <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {featured.map((item, idx) => (
-                <Reveal key={item.id} delay={idx * 45}>
-                  <EquipmentCard item={item} favorite={favSet.has(item.id)} />
-                </Reveal>
-              ))}
-            </div>
+            <>
+              <div id="equipment-grid" className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-4">
+                {listings.map(item => <EquipmentCard key={item.id} item={item} favorite={favSet.has(item.id)} />)}
+              </div>
+              <Suspense><EquipmentPagination currentPage={page} totalPages={pages} home /></Suspense>
+            </>
           )}
 
-          <div className="mt-8 text-center sm:hidden">
+          <div className="mt-8 text-center">
             <Link
               href="/equipment"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#18583c] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#14432f]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#18583c] px-6 py-2.5 text-sm font-black text-[#18583c] transition hover:bg-[#edf4ef]"
             >
               {t.home.viewAll}
             </Link>

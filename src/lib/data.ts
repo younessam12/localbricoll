@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, or, ilike, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, inArray, or, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import {
   users,
@@ -60,6 +60,8 @@ type ListingsOpts = {
   limit?: number;
   offset?: number;
   featuredFirst?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
 };
 
 function listingConditions(opts: ListingsOpts): SQL[] {
@@ -67,6 +69,8 @@ function listingConditions(opts: ListingsOpts): SQL[] {
   if (!opts.ownerId && !opts.status) conds.push(sql`EXISTS (SELECT 1 FROM users listing_owner WHERE listing_owner.id = ${equipment.ownerId} AND listing_owner.account_status <> 'banned' AND listing_owner.is_blocked = false)`);
   if (opts.status) conds.push(eq(equipment.status, opts.status));
   else if (!opts.ownerId) conds.push(eq(equipment.status, "active"));
+  if (opts.minPrice !== undefined) conds.push(gte(equipment.priceDay, opts.minPrice));
+  if (opts.maxPrice !== undefined) conds.push(lte(equipment.priceDay, opts.maxPrice));
   if (opts.category) conds.push(eq(equipment.category, opts.category));
   if (opts.city) conds.push(eq(equipment.city, opts.city));
   if (opts.ownerId) conds.push(eq(equipment.ownerId, opts.ownerId));

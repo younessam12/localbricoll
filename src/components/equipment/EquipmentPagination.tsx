@@ -12,7 +12,7 @@ function pageItems(current: number, total: number): Array<number | "left-gap" | 
   return [1, "left-gap", current - 1, current, current + 1, "right-gap", total];
 }
 
-export function EquipmentPagination({ currentPage, totalPages }: { currentPage: number; totalPages: number }) {
+export function EquipmentPagination({ currentPage, totalPages, home = false }: { currentPage: number; totalPages: number; home?: boolean }) {
   const searchParams = useSearchParams();
   const { lang, t } = useLang();
   if (totalPages <= 1) return null;
@@ -22,7 +22,7 @@ export function EquipmentPagination({ currentPage, totalPages }: { currentPage: 
     if (page === 1) params.delete("page");
     else params.set("page", String(page));
     const query = params.toString();
-    return `/equipment${query ? `?${query}` : ""}#equipment-grid`;
+    return `${home ? "/" : "/equipment"}${query ? `?${query}` : ""}#equipment-grid`;
   };
   const previousIcon = lang === "ar" ? ChevronRight : ChevronLeft;
   const nextIcon = lang === "ar" ? ChevronLeft : ChevronRight;
@@ -34,7 +34,7 @@ export function EquipmentPagination({ currentPage, totalPages }: { currentPage: 
         href={pageHref(Math.max(1, currentPage - 1))}
         aria-label={t.catalogue.previous}
         aria-disabled={currentPage === 1}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold transition ${currentPage === 1 ? "pointer-events-none border-stone-100 text-stone-300" : "border-stone-200 text-zinc-700 hover:bg-stone-50"}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-bold transition ${currentPage === 1 ? "pointer-events-none border-stone-100 text-stone-300" : "border-stone-200 text-zinc-700 hover:bg-stone-50"}`}
         tabIndex={currentPage === 1 ? -1 : undefined}
       >
         {(() => {
@@ -51,7 +51,7 @@ export function EquipmentPagination({ currentPage, totalPages }: { currentPage: 
           href={pageHref(page)}
           aria-current={page === currentPage ? "page" : undefined}
           aria-label={`${t.catalogue.page} ${page}`}
-          className={`flex h-11 min-w-11 items-center justify-center rounded-xl px-2 text-sm font-bold transition ${page === currentPage ? "bg-[#18583c] text-white" : "text-zinc-700 hover:bg-stone-100"}`}
+          className={`flex h-11 min-w-11 items-center justify-center rounded-full border border-stone-200 px-2 text-sm font-bold transition ${page === currentPage ? "bg-[#18583c] text-white" : "text-zinc-700 hover:bg-stone-100"}`}
         >
           {page}
         </Link>
@@ -60,7 +60,7 @@ export function EquipmentPagination({ currentPage, totalPages }: { currentPage: 
         href={pageHref(Math.min(totalPages, currentPage + 1))}
         aria-label={t.catalogue.next}
         aria-disabled={currentPage === totalPages}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold transition ${currentPage === totalPages ? "pointer-events-none border-stone-100 text-stone-300" : "border-stone-200 text-zinc-700 hover:bg-stone-50"}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-bold transition ${currentPage === totalPages ? "pointer-events-none border-stone-100 text-stone-300" : "border-stone-200 text-zinc-700 hover:bg-stone-50"}`}
         tabIndex={currentPage === totalPages ? -1 : undefined}
       >
         <span className="hidden sm:inline">{t.catalogue.next}</span>
