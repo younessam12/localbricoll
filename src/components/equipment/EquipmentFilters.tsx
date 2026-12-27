@@ -34,7 +34,7 @@ export function EquipmentFilters() {
   const [open, setOpen] = useState(false);
   const value = (key: string) => params.get(key) ?? "";
   const searchValue = value("q");
-  const activeCount = ["q", "city", "category", "subcategory", "maxPrice"].filter((key) => value(key)).length;
+  const activeCount = ["q", "city", "category"].filter((key) => value(key)).length;
 
   const update = useCallback(
     (patch: Record<string, string>) => {
@@ -107,40 +107,6 @@ export function EquipmentFilters() {
         <option value="">{t.catalogue.allCities}</option>
         {CITIES.map((city) => <option key={city} value={city}>{cityLabel(city, lang)}</option>)}
       </select>
-      {value("category") && (
-        <select
-          aria-label="التصنيف الفرعي"
-          value={value("subcategory")}
-          onChange={(event) => update({ subcategory: event.target.value })}
-          className="h-11 min-w-0 rounded-xl border border-stone-200 bg-white px-3 text-sm font-semibold text-zinc-700 outline-none focus:border-[#18583c]"
-        >
-          <option value="">كل التصنيفات الفرعية</option>
-          {(value("category") === "construction"
-            ? ["حفارات", "سقالات", "شاحنات قلاب", "خلاطات"]
-            : value("category") === "agriculture"
-              ? ["جرارات", "مضخات", "مواد حصاد", "رشاشات"]
-              : value("category") === "transport"
-                ? ["شاحنات", "سيارات", "مركبات خفيفة", "مقطورات"]
-                : value("category") === "events"
-                  ? ["خيام", "تجهيزات صوت", "إضاءة", "أثاث مناسبات"]
-                  : value("category") === "photography"
-                    ? ["كاميرات", "إضاءة تصوير", "درون", "ميكروفونات"]
-                    : ["مثاقب", "مولدات", "أدوات لحام", "معدات ورش"]
-          ).map((sub) => <option key={sub} value={sub}>{sub}</option>)}
-        </select>
-      )}
-      <select
-        aria-label="السعر اليومي"
-        value={value("maxPrice")}
-        onChange={(event) => update({ maxPrice: event.target.value })}
-        className="h-11 min-w-0 rounded-xl border border-stone-200 bg-white px-3 text-sm font-semibold text-zinc-700 outline-none focus:border-[#18583c]"
-      >
-        <option value="">السعر: كل الأسعار</option>
-        <option value="300">أقل من 300 درهم</option>
-        <option value="600">أقل من 600 درهم</option>
-        <option value="1000">أقل من 1000 درهم</option>
-        <option value="2000">أقل من 2000 درهم</option>
-      </select>
       <select
         aria-label={t.catalogue.sort}
         value={value("sort") || "newest"}
@@ -168,7 +134,7 @@ export function EquipmentFilters() {
   return (
     <div className="sticky top-16 z-30 -mx-4 mt-4 bg-[#f8faf8]/95 px-4 py-2 backdrop-blur sm:top-[72px] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div className="hidden rounded-2xl border border-stone-200 bg-stone-50/70 p-3 lg:block">
-        <div className="grid gap-2.5 lg:grid-cols-[minmax(12rem,2fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_auto]">
+        <div className="grid gap-2.5 lg:grid-cols-[minmax(14rem,2fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_auto]">
           {controls}
         </div>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-stone-200/80 pt-3">

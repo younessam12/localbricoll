@@ -77,8 +77,7 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
         <h3 className="line-clamp-2 min-h-[2.6rem] text-sm font-extrabold leading-[1.35] text-zinc-900 group-hover:text-[#14432f] sm:text-[15px]">{item.title}</h3>
         <div className="mt-2.5 flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-base font-black text-[#14432f] sm:text-lg">
-            {lang === "ar" ? item.priceDay.toLocaleString("ar-MA") : formatMad(item.priceDay, lang).replace(/ (MAD|درهم)$/, "")}
-            <span className="ms-1 text-[11px] font-bold text-stone-500">{lang === "ar" ? "درهم / نهار" : lang === "fr" ? "MAD / jour" : "MAD / day"}</span>
+            {formatMad(item.priceDay, lang)} <span className="text-[11px] font-bold text-stone-500">{lang === "ar" ? "درهم / نهار" : lang === "fr" ? "MAD / jour" : "MAD / day"}</span>
           </p>
           {item.ratingAvg > 0 && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-zinc-700"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400"/>{item.ratingAvg.toFixed(1)}<span className="font-normal text-stone-400">({item.reviewCount})</span></span>}
         </div>
@@ -89,14 +88,6 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
         <p className={cn("mt-auto pt-2 text-[10px] font-semibold text-stone-400", !item.createdAt && "hidden")}>{formatMad(item.priceWeek, lang)} {t.common.perWeek}</p>
       </Link>
 
-      <div className="px-3.5 pb-3 sm:px-4">
-        <Link
-          href={`/equipment/${item.id}`}
-          className="flex min-h-10 w-full items-center justify-center rounded-xl bg-[#ef7b22] text-sm font-black text-white transition hover:bg-[#d96a18]"
-        >
-          احجز الآن
-        </Link>
-      </div>
       <AccountIdentity userId={item.owner.id} name={item.owner.name} avatarUrl={item.owner.avatarUrl} verified={verified} size={30} className="min-h-12 border-t border-stone-100 px-3.5 py-2.5 hover:bg-stone-50 sm:px-4" nameClassName="text-xs text-stone-700" />
     </article>
   );

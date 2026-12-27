@@ -31,12 +31,7 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
     ["cash-plus", "Cash Plus", "0694948256", "/payment-logos/cash-plus.png"],
     ["simple", "Simple", "007150000633430040252544", "/payment-logos/simple.png"],
   ] as const;
-  const plans = [
-    { months: 1 as const, price: 93, label: lang === "ar" ? "باقة شهر" : lang === "fr" ? "1 mois" : "1 month" },
-    { months: 3 as const, price: 249, label: lang === "ar" ? "باقة 3 أشهر" : lang === "fr" ? "3 mois" : "3 months" },
-    { months: 6 as const, price: 449, label: lang === "ar" ? "باقة 6 أشهر" : lang === "fr" ? "6 mois" : "6 months" },
-    { months: 12 as const, price: 799, label: lang === "ar" ? "باقة سنة" : lang === "fr" ? "12 mois" : "12 months" },
-  ] as const;
+  const plans = [1, 3, 6, 12] as const;
   const selectedMethod = methods.find(([id]) => id === paymentMethod);
 
   async function submit() {
@@ -65,13 +60,23 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
         <p className="mt-3 text-sm leading-7 text-stone-600">{copy.intro}</p>
       </header>
 
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {plans.map(({ months, price, label }) => {
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <article className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm lg:col-span-1">
+          <h2 className="text-lg font-black text-zinc-900">{copy.free}</h2>
+          <p className="mt-4 text-3xl font-black text-[#14432f]">0 <span className="text-sm">MAD</span></p>
+          <ul className="mt-5 space-y-3 text-sm text-stone-700">
+            {[copy.browse, copy.message, copy.publish].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/><span>{feature}</span></li>)}
+          </ul>
+          <button disabled className="mt-6 min-h-11 w-full rounded-xl bg-stone-100 text-sm font-bold text-stone-500">{copy.choose}</button>
+        </article>
+
+        {plans.map((months) => {
+          const price = planPrices[String(months) as keyof PlanPrices];
           const monthly = months === 1 ? price : Math.round(price / months);
           return (
             <article key={months} className={`relative overflow-hidden rounded-3xl p-5 shadow-sm transition ${months === 12 ? "border-2 border-[#e47724] bg-[#14432f] text-white" : "border border-stone-200 bg-white text-zinc-900"}`}>
               {months === 12 && <span className="absolute end-4 top-4 inline-flex items-center gap-1 rounded-full bg-orange-400 px-2.5 py-1 text-[11px] font-black text-zinc-950"><Sparkles size={12}/>{copy.best}</span>}
-              <h2 className="pe-20 text-lg font-black">{label}</h2>
+              <h2 className="pe-20 text-lg font-black">{months} {months === 1 ? copy.month : copy.months}</h2>
               <p className="mt-4 text-3xl font-black">{price} <span className="text-sm">MAD</span></p>
               <p className={`mt-1 text-xs ${months === 12 ? "text-white/70" : "text-stone-500"}`}>{monthly} {copy.perMonth}</p>
               <button type="button" onClick={() => {
