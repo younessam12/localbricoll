@@ -246,9 +246,22 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
         </div>
       </div>
 
-      <nav className="border-t border-stone-100 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-1 overflow-x-auto px-3 py-2 sm:gap-3 sm:px-6 lg:justify-start lg:px-8">
-          {links.map((l) => <Link key={l.href} href={l.href} className="shrink-0 rounded-full px-3 py-2 text-[11px] font-bold text-zinc-600 transition hover:bg-[#edf4ef] hover:text-[#14432f] sm:text-xs">{l.label}</Link>)}
+      <nav className="border-t border-[#edf1ee] bg-[#FFFFFF]" aria-label={lang === "ar" ? "التنقل الرئيسي" : lang === "fr" ? "Navigation principale" : "Main navigation"}>
+        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-3 py-2 no-scrollbar sm:px-6 lg:px-8">
+          {links.map((l, index) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={
+                index === links.length - 1
+                  ? "inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ef7b22] px-4 py-2 text-[11px] font-black text-white shadow-[0_8px_18px_-12px_rgba(239,123,34,.9)] transition hover:bg-[#d96a18] sm:text-xs"
+                  : "inline-flex shrink-0 items-center rounded-full border border-transparent px-3 py-2 text-[11px] font-bold text-[#5f6d66] transition hover:border-[#e2ebe5] hover:bg-[#f3f7f4] hover:text-[#14432f] sm:px-4 sm:text-xs"
+              }
+            >
+              {index === links.length - 1 && <Plus className="h-3.5 w-3.5" />}
+              {l.label}
+            </Link>
+          ))}
         </div>
       </nav>
 
