@@ -144,6 +144,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <SiteShell>
+      <CategoryBannerCarousel />
 
       <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -186,8 +187,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           ))}
         </div>
       </section>
-
-      <CategoryBannerCarousel />
 
       {/* ───────────── Equipment categories ───────────── */}
       <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">

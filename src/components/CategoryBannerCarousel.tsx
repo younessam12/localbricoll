@@ -37,11 +37,11 @@ export function CategoryBannerCarousel() {
 
   return (
     <section id="category-banners" aria-label={lang === "ar" ? "عروض المعدات" : lang === "fr" ? "Bannières matériel" : "Equipment banners"}
-      className="mx-auto max-w-7xl scroll-mt-32 px-3 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl scroll-mt-32 pt-3 px-3 sm:px-6 lg:px-8"
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-      <div dir="ltr" className="relative overflow-hidden rounded-2xl bg-[#14432f]"
+      <div dir="ltr" className="relative w-full overflow-hidden rounded-2xl"
         onTouchStart={event => { start.current = event.touches[0].clientX; swiped.current = false; setTouching(true); }}
         onTouchEnd={event => {
           if (start.current !== null) {
@@ -57,10 +57,10 @@ export function CategoryBannerCarousel() {
             <Link key={banner.image} href={`/equipment?category=${banner.category}`}
               tabIndex={i === index ? 0 : -1} aria-hidden={i !== index}
               onClick={event => { if (swiped.current) { event.preventDefault(); swiped.current = false; } }}
-              className="relative block aspect-[16/10] w-full shrink-0 overflow-hidden md:aspect-[21/9]">
+              className="relative block aspect-[8/3] w-full shrink-0 overflow-hidden">
               <Image src={`/banners/banner-${banner.image}.webp`} alt={banner.label[lang]} fill
                 sizes="(max-width: 767px) 100vw, 1200px" priority={i === 0}
-                className="object-contain object-center md:object-cover" />
+                className="object-cover object-center" />
             </Link>
           ))}
         </div>
