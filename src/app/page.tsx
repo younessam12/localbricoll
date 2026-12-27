@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
-import { PromotionalCarousel } from "@/components/PromotionalCarousel";
+import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
 import { Suspense } from "react";
@@ -34,7 +34,6 @@ import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
 import { getListings, getFavoriteIds, getListingCount } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
-import { getSiteConfig } from "@/lib/site-config";
 import { categoryLabel, copy, cityLabel } from "@/lib/i18n";
 import { timeAgo } from "@/lib/utils";
 import { db } from "@/db";
@@ -52,10 +51,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const safeDb = async <T,>(label: string, query: Promise<T>, fallback: T): Promise<T> => {
     try { return await query; } catch { console.error(`Homepage ${label} query failed`); return fallback; }
   };
-  const [lang, user, siteConfig, listings, latestReviews, catCounts, totals] = await Promise.all([
+  const [lang, user, listings, latestReviews, catCounts, totals] = await Promise.all([
     getServerLang(),
     getCurrentUser(),
-    getSiteConfig(),
     getListings({ category, limit: 12, offset: (page - 1) * 12, sort: "newest" }),
     safeDb("reviews", db.query.reviews.findMany({
       with: { renter: true, equipment: true },
@@ -146,7 +144,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <SiteShell>
-      <PromotionalCarousel banners={siteConfig.promoBanners} lang={lang} />
 
       <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -189,6 +186,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           ))}
         </div>
       </section>
+
+      <CategoryBannerCarousel />
 
       {/* ───────────── Equipment categories ───────────── */}
       <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
