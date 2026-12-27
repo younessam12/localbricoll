@@ -477,7 +477,7 @@ export const siteSettings = pgTable("site_settings", {
     order: number;
   }>>().notNull().default([]),
   promoBannersConfigured: boolean("promo_banners_configured").notNull().default(false),
-  planPrices: jsonb("plan_prices").$type<{ "1": number; "3": number; "6": number; "12": number }>().notNull().default({ "1": 99, "3": 249, "6": 449, "12": 799 }),
+  planPrices: jsonb("plan_prices").$type<{ "1": number; "3": number; "6": number; "12": number }>().notNull().default({ "1": 93, "3": 249, "6": 449, "12": 799 }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

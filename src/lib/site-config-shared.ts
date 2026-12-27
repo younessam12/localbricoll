@@ -63,5 +63,5 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   announcementTranslations: {},
   promoBanners: [DEFAULT_PROMO_BANNER],
   promoBannersConfigured: false,
-  planPrices: { "1": 99, "3": 249, "6": 449, "12": 799 },
+  planPrices: { "1": 93, "3": 249, "6": 449, "12": 799 },
 };

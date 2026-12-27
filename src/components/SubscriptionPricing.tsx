@@ -6,7 +6,7 @@ import { Check, Copy, Crown, LoaderCircle, Sparkles } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import type { PlanPrices } from "@/lib/site-config-shared";
 
-export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initialPlan }: { currentPlan: "free" | "pro"; planPrices: PlanPrices; isLoggedIn: boolean; initialPlan: 1 | 3 | 6 | 12 | null }) {
+export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLoggedIn, initialPlan }: { currentPlan: "free" | "pro"; planPrices: PlanPrices; isLoggedIn: boolean; initialPlan: 1 | 3 | 6 | 12 | null }) {
   const { lang } = useLang();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -15,12 +15,80 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
   const [paymentMethod, setPaymentMethod] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
   const [copied, setCopied] = useState(false);
-  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   const copy = {
-    ar: { title: "خطط الاشتراك", intro: "اختر المدة المناسبة ومكّن نشر معداتك.", free: "مجانية", browse: "تصفح المعدات", message: "المراسلة والحجز", publish: "نشر المعدات يتطلب اشتراكاً مدفوعاً نشيطاً", choose: "الخطة الحالية", choosePlan: "اختر الخطة", perMonth: "MAD / الشهر", best: "أفضل قيمة", payment: "معلومات الدفع", reference: "استخدم رقم هاتفك أو اسم المستخدم كمرجع للتحويل.", method: "طريقة الدفع", holder: "صاحب الحساب", copyNumber: "نسخ الرقم", copied: "تم النسخ", receipt: "إيصال الدفع (صورة أو PDF، 5 ميغابايت كحد أقصى)", submit: "إرسال الطلب", sent: "تم إرسال طلب الاشتراك وهو الآن قيد المراجعة.", error: "تعذّر إرسال الطلب.", selectMethod: "اختر طريقة الدفع.", uploadReceipt: "ارفع إيصال الدفع.", home: "العودة للرئيسية", month: "شهر", months: "أشهر" },
-    fr: { title: "Forfaits d’abonnement", intro: "Choisissez la durée adaptée et publiez vos équipements.", free: "Gratuite", browse: "Parcourir les équipements", message: "Messagerie et réservation", publish: "La publication nécessite un abonnement actif", choose: "Forfait actuel", choosePlan: "Choisir", perMonth: "MAD / mois", best: "Meilleur rapport", payment: "Informations de paiement", reference: "Indiquez votre numéro de téléphone ou nom d’utilisateur comme référence du virement.", method: "Méthode de paiement", holder: "Titulaire", copyNumber: "Copier le numéro", copied: "Copié", receipt: "Reçu de paiement (image ou PDF, 5 Mo max)", submit: "Envoyer la demande", sent: "Votre demande d’abonnement est en attente.", error: "Impossible d’envoyer la demande.", selectMethod: "Sélectionnez une méthode de paiement.", uploadReceipt: "Téléversez le reçu.", home: "Retour à l’accueil", month: "mois", months: "mois" },
-    en: { title: "Subscription plans", intro: "Choose the right duration and start publishing your equipment.", free: "Free", browse: "Browse equipment", message: "Messaging and booking", publish: "Publishing requires an active paid subscription", choose: "Current plan", choosePlan: "Choose plan", perMonth: "MAD / month", best: "Best value", payment: "Payment information", reference: "Put your phone number or username as the transfer reference.", method: "Payment method", holder: "Account holder", copyNumber: "Copy number", copied: "Copied", receipt: "Payment receipt (image or PDF, max 5 MB)", submit: "Submit request", sent: "Your subscription request is pending review.", error: "Could not submit the request.", selectMethod: "Select a payment method.", uploadReceipt: "Upload a payment receipt.", home: "Back to home", month: "month", months: "months" },
+    ar: {
+      eyebrow: "خطط مرنة تناسب احتياجاتك",
+      title: "باقات الاشتراك",
+      intro: "انشر معداتك واستقبل طلبات الكراء",
+      paymentTitle: "طرق الدفع",
+      paymentIntro: "اختر وسيلة الدفع المناسبة، جميع المعاملات آمنة ومشفرة",
+      choosePlan: "اشترك الآن",
+      current: "الخطة الحالية",
+      best: "الأكثر طلباً",
+      perMonth: "درهم / للشهر",
+      payment: "معلومات الدفع",
+      reference: "استخدم رقم هاتفك أو اسم المستخدم كمرجع للتحويل.",
+      method: "طريقة الدفع",
+      holder: "صاحب الحساب",
+      copyNumber: "نسخ الرقم",
+      copied: "تم النسخ",
+      receipt: "إيصال الدفع",
+      submit: "إرسال الطلب",
+      sent: "تم إرسال طلب الاشتراك وهو الآن قيد المراجعة.",
+      error: "تعذّر إرسال الطلب.",
+      selectMethod: "اختر طريقة الدفع.",
+      uploadReceipt: "ارفع إيصال الدفع.",
+      home: "العودة للرئيسية",
+    },
+    fr: {
+      eyebrow: "Des plans adaptés à vos besoins",
+      title: "Abonnements",
+      intro: "Publiez vos équipements et recevez des demandes",
+      paymentTitle: "Modes de paiement",
+      paymentIntro: "Choisissez votre moyen de paiement",
+      choosePlan: "Choisir",
+      current: "Forfait actuel",
+      best: "Le plus demandé",
+      perMonth: "MAD / mois",
+      payment: "Informations de paiement",
+      reference: "Indiquez votre téléphone ou nom d’utilisateur.",
+      method: "Méthode de paiement",
+      holder: "Titulaire",
+      copyNumber: "Copier",
+      copied: "Copié",
+      receipt: "Reçu de paiement",
+      submit: "Envoyer",
+      sent: "Votre demande est en attente.",
+      error: "Impossible d’envoyer la demande.",
+      selectMethod: "Sélectionnez un paiement.",
+      uploadReceipt: "Téléversez le reçu.",
+      home: "Retour",
+    },
+    en: {
+      eyebrow: "Flexible plans for your needs",
+      title: "Subscription plans",
+      intro: "Publish your equipment and receive booking requests",
+      paymentTitle: "Payment methods",
+      paymentIntro: "Choose your preferred payment method",
+      choosePlan: "Subscribe",
+      current: "Current plan",
+      best: "Most popular",
+      perMonth: "MAD / month",
+      payment: "Payment information",
+      reference: "Use your phone number or username as transfer reference.",
+      method: "Payment method",
+      holder: "Account holder",
+      copyNumber: "Copy",
+      copied: "Copied",
+      receipt: "Payment receipt",
+      submit: "Submit",
+      sent: "Your request is pending review.",
+      error: "Could not submit the request.",
+      selectMethod: "Select a payment method.",
+      uploadReceipt: "Upload the receipt.",
+      home: "Back home",
+    },
   }[lang];
 
   const methods = [
@@ -31,8 +99,18 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
     ["cash-plus", "Cash Plus", "0694948256", "/payment-logos/cash-plus.png"],
     ["simple", "Simple", "007150000633430040252544", "/payment-logos/simple.png"],
   ] as const;
-  const plans = [1, 3, 6, 12] as const;
+  const plans = [
+    { months: 1 as const, price: 93, monthly: 93, title: lang === "ar" ? "شهر واحد" : lang === "fr" ? "1 mois" : "1 month", saving: null },
+    { months: 3 as const, price: 249, monthly: 83, title: lang === "ar" ? "3 أشهر" : lang === "fr" ? "3 mois" : "3 months", saving: "11%" },
+    { months: 6 as const, price: 449, monthly: 75, title: lang === "ar" ? "6 أشهر" : lang === "fr" ? "6 mois" : "6 months", saving: "19%" },
+    { months: 12 as const, price: 799, monthly: 67, title: lang === "ar" ? "سنة كاملة" : lang === "fr" ? "12 mois" : "1 year", saving: "28%" },
+  ] as const;
   const selectedMethod = methods.find(([id]) => id === paymentMethod);
+  const features = lang === "ar"
+    ? ["نشر معدات بلا حدود", "ظهور في المقدمة", "شارة موثوقة", "دعم الأولوية"]
+    : lang === "fr"
+      ? ["Publication illimitée", "Priorité dans les résultats", "Badge vérifié", "Support prioritaire"]
+      : ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"];
 
   async function submit() {
     setBusy(true); setMessage("");
@@ -44,6 +122,7 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
       if (!methodName) { setMessage(copy.selectMethod); return; }
       form.set("paymentMethod", methodName);
       form.set("durationMonths", String(duration));
+      form.set("priceMad", String(plans.find((plan) => plan.months === duration)?.price ?? 0));
       form.set("receipt", receipt);
       const response = await fetch("/api/subscription-requests", { method: "POST", body: form });
       if (!response.ok) throw new Error();
@@ -53,86 +132,85 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className="mx-auto max-w-5xl px-4 py-7 sm:py-9" dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#e47724]">LocalBrico</p>
+        <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-1.5 text-xs font-black text-[#e47724]">
+          <Sparkles className="h-4 w-4" /> {copy.eyebrow}
+        </p>
         <h1 className="mt-3 text-3xl font-black text-zinc-900 sm:text-4xl">{copy.title}</h1>
-        <p className="mt-3 text-sm leading-7 text-stone-600">{copy.intro}</p>
+        <p className="mt-2 text-sm leading-6 text-stone-500 sm:text-base">{copy.intro}</p>
       </header>
 
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <article className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm lg:col-span-1">
-          <h2 className="text-lg font-black text-zinc-900">{copy.free}</h2>
-          <p className="mt-4 text-3xl font-black text-[#14432f]">0 <span className="text-sm">MAD</span></p>
-          <ul className="mt-5 space-y-3 text-sm text-stone-700">
-            {[copy.browse, copy.message, copy.publish].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/><span>{feature}</span></li>)}
-          </ul>
-          <button disabled className="mt-6 min-h-11 w-full rounded-xl bg-stone-100 text-sm font-bold text-stone-500">{copy.choose}</button>
-        </article>
-
-        {plans.map((months) => {
-          const price = planPrices[String(months) as keyof PlanPrices];
-          const monthly = months === 1 ? price : Math.round(price / months);
+      <div className="mt-6 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+        {plans.map((plan) => {
+          const highlighted = plan.months === 6;
+          const selected = duration === plan.months;
           return (
-            <article key={months} className={`relative overflow-hidden rounded-3xl p-5 shadow-sm transition ${months === 12 ? "border-2 border-[#e47724] bg-[#14432f] text-white" : "border border-stone-200 bg-white text-zinc-900"}`}>
-              {months === 12 && <span className="absolute end-4 top-4 inline-flex items-center gap-1 rounded-full bg-orange-400 px-2.5 py-1 text-[11px] font-black text-zinc-950"><Sparkles size={12}/>{copy.best}</span>}
-              <h2 className="pe-20 text-lg font-black">{months} {months === 1 ? copy.month : copy.months}</h2>
-              <p className="mt-4 text-3xl font-black">{price} <span className="text-sm">MAD</span></p>
-              <p className={`mt-1 text-xs ${months === 12 ? "text-white/70" : "text-stone-500"}`}>{monthly} {copy.perMonth}</p>
+            <article key={plan.months} className={`relative flex min-h-[280px] flex-col rounded-xl border bg-white px-2 pb-3 pt-6 text-center shadow-sm transition sm:min-h-[330px] sm:rounded-2xl sm:px-4 ${highlighted ? "border-2 border-[#14432f] shadow-[0_14px_28px_-18px_rgba(20,67,47,.7)]" : "border-stone-200"} ${selected ? "ring-2 ring-[#ef7b22]/20" : ""}`}>
+              {highlighted && (
+                <span className="absolute -top-3 start-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#ef7b22] px-3 py-1 text-[11px] font-black text-white">
+                  <Crown className="h-3.5 w-3.5" /> {copy.best}
+                </span>
+              )}
+              {plan.saving && <span className="absolute end-3 top-3 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-black text-[#ef7b22]">{lang === "ar" ? `وفّر ${plan.saving}` : `-${plan.saving}`}</span>}
+              <div className="flex min-h-7 items-center justify-center gap-1 text-[11px] font-black text-zinc-800 sm:gap-2 sm:text-sm">
+                <span className="rounded-lg border border-stone-200 p-1 text-[#14432f] sm:p-1.5">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                {plan.title}
+              </div>
+              <p className="mt-3 text-2xl font-black text-[#14432f] sm:text-4xl">{plan.monthly} <span className="text-xs sm:text-base">درهم</span></p>
+              <p className="mt-1 text-xs font-bold text-stone-400">{lang === "ar" ? "/ الشهر" : lang === "fr" ? "/ mois" : "/ month"}</p>
+              <p className="mt-2 text-xs font-bold text-stone-500">{plan.price} MAD</p>
+              <ul className="mt-3 flex-1 space-y-1.5 text-[10px] text-stone-700 sm:mt-4 sm:space-y-2 sm:text-sm">
+                {features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Check className="h-3 w-3" /></span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
               <button type="button" onClick={() => {
-                setDuration(months);
+                setDuration(plan.months);
                 if (!isLoggedIn) {
-                  window.location.assign(`/auth/login?next=${encodeURIComponent(`/pricing?plan=${months}`)}`);
+                  window.location.assign(`/auth/login?next=${encodeURIComponent(`/pricing?plan=${plan.months}`)}`);
                   return;
                 }
                 setShowForm(true);
-              }} disabled={currentPlan === "pro"} className={`mt-6 min-h-11 w-full rounded-xl text-sm font-black disabled:opacity-60 ${months === 12 ? "bg-orange-500 text-zinc-950" : "bg-[#14432f] text-white"}`}>
-                {currentPlan === "pro" ? copy.choose : copy.choosePlan}
+              }} disabled={currentPlan === "pro"} className={`mt-3 min-h-9 w-full rounded-full border text-xs font-black transition disabled:opacity-60 sm:mt-4 sm:min-h-10 sm:text-sm ${highlighted ? "border-[#ef7b22] bg-[#ef7b22] text-white hover:bg-[#dc6917]" : "border-[#14432f] bg-white text-[#14432f] hover:bg-[#14432f] hover:text-white"}`}>
+                {currentPlan === "pro" ? copy.current : copy.choosePlan}
               </button>
             </article>
           );
         })}
       </div>
 
-      {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{message}</p>}
+      <section className="mt-10">
+        <header className="text-center">
+          <h2 className="text-xl font-black text-[#14432f] sm:text-2xl">{copy.paymentTitle}</h2>
+          <p className="mt-2 text-xs text-stone-500 sm:text-sm">{copy.paymentIntro}</p>
+        </header>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {methods.map(([id, name, number, logo]) => (
+            <button
+              type="button"
+              key={id}
+              onClick={() => { setPaymentMethod(id); setCopied(false); setShowForm(true); }}
+              aria-pressed={paymentMethod === id}
+              className={`grid h-16 place-items-center rounded-xl border bg-white px-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${paymentMethod === id ? "border-[#14432f] ring-2 ring-[#14432f]/10" : "border-stone-200"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt={name} className="max-h-10 max-w-full object-contain" />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-800">{message}</p>}
       {showForm && (
-        <section className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex items-center gap-2"><Crown className="h-5 w-5 text-[#e47724]"/><h2 className="text-xl font-black">{copy.payment} · {duration} {duration === 1 ? copy.month : copy.months}</h2></div>
+        <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex items-center gap-2"><Crown className="h-5 w-5 text-[#e47724]"/><h2 className="text-xl font-black">{copy.payment} · {plans.find((plan) => plan.months === duration)?.title}</h2></div>
           <p className="mt-2 text-sm leading-6 text-stone-600">{copy.reference}</p>
-          <div className="mt-5 w-full rounded-xl bg-slate-50 p-3 shadow-md sm:p-4">
-            <p className="mb-3 capitalize text-sm font-semibold text-zinc-800">{copy.method}</p>
-            <div className="flex flex-col gap-1">
-              {methods.map(([id, name, number, logo]) => (
-                <label
-                  key={id}
-                  className="relative flex w-full cursor-pointer items-center justify-between overflow-hidden rounded-lg border border-transparent p-2.5 transition-all duration-500 hover:bg-slate-200 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 has-[:checked]:font-bold has-[:checked]:text-indigo-900 sm:p-3"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-white px-2 shadow-sm">
-                      {!failedLogos[id] && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={logo}
-                          alt=""
-                          className="h-10 w-full max-w-full object-contain"
-                          onError={() => setFailedLogos((current) => ({ ...current, [id]: true }))}
-                        />
-                      )}
-                    </div>
-                    <span className="min-w-0 truncate text-sm sm:text-base">{name}</span>
-                  </div>
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={id}
-                    checked={paymentMethod === id}
-                    onChange={() => { setPaymentMethod(id); setCopied(false); }}
-                    className="h-5 w-5 shrink-0 border-slate-300 text-indigo-500 checked:text-indigo-500 checked:ring-0 focus:ring-0 focus:ring-current"
-                  />
-                </label>
-              ))}
-            </div>
-          </div>
           {selectedMethod && (
             <div className="mt-5 rounded-2xl border-2 border-emerald-100 bg-emerald-50 p-5 sm:p-6">
               <p className="text-sm font-bold text-[#14432f]">{selectedMethod[1]}</p>

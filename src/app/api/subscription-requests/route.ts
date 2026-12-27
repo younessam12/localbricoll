@@ -4,7 +4,6 @@ import { db } from "@/db";
 import { subscriptionRequests } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { put, del } from "@vercel/blob";
-import { getSiteConfig } from "@/lib/site-config";
 
 export const runtime = "nodejs";
 
@@ -26,7 +25,13 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const paymentMethod = String(form.get("paymentMethod") ?? "").trim();
     const durationMonths = Number(form.get("durationMonths"));
+    const submittedPrice = Number(form.get("priceMad"));
     if (![1, 3, 6, 12].includes(durationMonths)) return NextResponse.json({ error: "Durée invalide." }, { status: 400 });
+    const exactPrices: Record<number, number> = { 1: 93, 3: 249, 6: 449, 12: 799 };
+    const priceMad = exactPrices[durationMonths];
+    if (!Number.isInteger(submittedPrice) || submittedPrice !== priceMad) {
+      return NextResponse.json({ error: "Montant invalide." }, { status: 400 });
+    }
     const receipt = form.get("receipt");
     if (!paymentMethods.has(paymentMethod)) return NextResponse.json({ error: "Sélectionnez une méthode de paiement." }, { status: 400 });
     if (!(receipt instanceof File) || receipt.size === 0) return NextResponse.json({ error: "Le reçu de paiement est requis." }, { status: 400 });
@@ -50,8 +55,6 @@ export async function POST(request: Request) {
     allowOverwrite: false,
   });
   uploadedUrl = blob.url;
-  const siteConfig = await getSiteConfig();
-  const priceMad = siteConfig.planPrices[String(durationMonths) as "1" | "3" | "6" | "12"];
   await db.insert(subscriptionRequests).values({
     userId: user.id,
     plan: "pro",

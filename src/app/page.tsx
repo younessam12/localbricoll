@@ -94,9 +94,10 @@ export default async function HomePage() {
     transport: { en: "Vans, trucks and trailers", fr: "Utilitaires et camions", ar: "شاحنات ومركبات النقل" },
   };
   const planFeaturesEn: Record<(typeof PLANS)[number]["id"], string[]> = {
-    free: ["One active ad", "10% commission on every rental", "Basic booking calendar", "Email support"],
-    pro: ["Unlimited ads", "7% reduced commission", "Reliable Pro badge", "One special ad per month", "Advanced reports and analytics"],
-    business: ["All Pro benefits", "5% reduced commission", "5 featured ads per month", "Team control panel", "Dedicated account manager", "24/7 priority support"],
+    month1: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
+    month3: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
+    month6: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
+    month12: ["Unlimited listings", "Priority visibility", "Verified badge", "Priority support"],
   };
 
   return (
@@ -306,23 +307,23 @@ export default async function HomePage() {
           <div className="max-w-3xl">
             <span className="text-xs font-black uppercase tracking-[.16em] text-orange-700">{isEn ? "Clear plans" : isFr ? "Des offres claires" : "باقات واضحة"}</span>
             <h2 className="mt-2 text-2xl font-black leading-tight text-[#183b2a] sm:text-3xl">{isEn ? "Packages suitable for individuals and businesses" : isFr ? "Des offres adaptées aux particuliers et aux entreprises" : "باقات مناسبة للأفراد والشركات"}</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600 sm:text-base">{isEn ? "Start for free and upgrade according to the amount of equipment and bookings you have." : isFr ? "Commencez gratuitement et choisissez une offre selon le nombre d’équipements et de réservations." : "ابدأ مجاناً واختر الباقة حسب عدد المعدات والحجوزات لديك."}</p>
+            <p className="mt-2 text-sm leading-6 text-stone-600 sm:text-base">{isEn ? "Choose the subscription duration that fits your equipment activity." : isFr ? "Choisissez la durée adaptée à votre activité." : "اختر مدة الاشتراك المناسبة لنشاط معداتك."}</p>
           </div>
-          <div className="mt-8 grid items-stretch gap-4 md:grid-cols-3 md:gap-5">
+          <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((plan, idx) => (
             <article key={plan.id} className={`relative flex min-h-[430px] flex-col rounded-2xl border px-5 py-6 transition-shadow hover:shadow-lg sm:px-6 ${plan.highlight ? "border-[#14432f] bg-[#f2f7f2] shadow-[0_12px_32px_-20px_rgba(20,67,47,.65)] md:-translate-y-1" : "border-[#e2e5df] bg-white shadow-sm"}`}>
               {plan.highlight && <span className="absolute -top-3 start-5 rounded-full bg-[#e58a30] px-3 py-1 text-[11px] font-black text-white shadow-sm">{isEn ? "Most in Demand" : isFr ? "Le plus demandé" : "الأكثر طلباً"}</span>}
-              <h3 className="text-xl font-black text-[#183b2a]">{isEn ? (plan.id === "free" ? "Free" : plan.name) : isFr ? plan.nameFr : plan.name}</h3>
-              <p className="mt-1 text-sm text-stone-600">{isEn ? (plan.id === "free" ? "Perfect for beginners" : plan.id === "pro" ? "For active equipment owners" : "For companies and institutions") : isFr ? (plan.id === "free" ? "Parfait pour débuter" : plan.id === "pro" ? "Pour les propriétaires actifs" : "Pour les entreprises et institutions") : (plan.id === "free" ? "مثالي للمبتدئين" : plan.id === "pro" ? "لأصحاب المعدات النشطين" : "للشركات والمؤسسات")}</p>
+              <h3 className="text-xl font-black text-[#183b2a]">{isFr ? plan.nameFr : plan.name}</h3>
+              <p className="mt-1 text-sm text-stone-600">{isFr ? plan.taglineFr : plan.tagline}</p>
               <div className="mt-5 flex min-h-12 items-baseline gap-2 border-b border-[#e7ebe5] pb-5">
                 <span className="text-3xl font-black tracking-tight text-[#183b2a]">{plan.price}</span>
-                <span className="text-sm font-bold text-stone-600">{plan.id === "free" ? (isEn ? "MAD" : isFr ? "MAD" : "درهم") : (isEn ? "MAD / city" : isFr ? "MAD / ville" : "درهم / المدينة")}</span>
+                <span className="text-sm font-bold text-stone-600">{isEn ? "MAD" : isFr ? "MAD" : "درهم"}</span>
               </div>
               <ul className="mt-5 flex-1 space-y-3">
                 {(isEn ? planFeaturesEn[plan.id] : isFr ? plan.featuresFr : plan.features).map((f) => <li key={f} className="flex items-start gap-2.5 text-sm leading-6 text-stone-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#21834f]" /><span>{f}</span></li>)}
               </ul>
-              <Link href={plan.id === "free" ? "/auth/register" : "/pricing?plan=1"} className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
-                {isEn ? (plan.id === "free" ? "Start for free" : `Subscribe to ${plan.name}`) : isFr ? (plan.id === "free" ? "Commencer gratuitement" : `S’abonner à ${plan.nameFr}`) : (plan.id === "free" ? "ابدأ مجاناً" : `اشترك في ${plan.name}`)}
+              <Link href="/pricing" className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
+                {isEn ? `Subscribe to ${plan.name}` : isFr ? `S’abonner à ${plan.nameFr}` : `اشترك في ${plan.name}`}
               </Link>
             </article>
           ))}
