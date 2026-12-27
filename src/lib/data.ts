@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, or, ilike, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, ilike, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import {
   users,
@@ -54,6 +54,8 @@ type ListingsOpts = {
   q?: string;
   city?: string;
   category?: string;
+  subcategory?: string;
+  maxPrice?: number;
   ownerId?: string;
   status?: string;
   sort?: "newest" | "price_asc" | "price_desc" | "popular" | "rating";
@@ -69,6 +71,8 @@ function listingConditions(opts: ListingsOpts): SQL[] {
   else if (!opts.ownerId) conds.push(eq(equipment.status, "active"));
   if (opts.category) conds.push(eq(equipment.category, opts.category));
   if (opts.city) conds.push(eq(equipment.city, opts.city));
+  if (opts.subcategory) conds.push(ilike(equipment.subcategory, `%${opts.subcategory.trim()}%`));
+  if (opts.maxPrice && opts.maxPrice > 0) conds.push(lte(equipment.priceDay, opts.maxPrice));
   if (opts.ownerId) conds.push(eq(equipment.ownerId, opts.ownerId));
   if (opts.q) {
     const p = `%${opts.q.trim()}%`;

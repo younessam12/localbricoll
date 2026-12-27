@@ -22,7 +22,8 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
-import { PromotionalCarousel } from "@/components/PromotionalCarousel";
+import { EquipmentFilters } from "@/components/equipment/EquipmentFilters";
+import { Suspense } from "react";
 import { EquipmentCard } from "@/components/EquipmentCard";
 import { Avatar } from "@/components/Media";
 import { Reveal, AnimatedCounter } from "@/components/Motion";
@@ -93,89 +94,45 @@ export default async function HomePage() {
     household: { en: "Tools for work and repairs", fr: "Outillage pro et bricolage", ar: "أدوات الورش والإصلاح" },
     transport: { en: "Vans, trucks and trailers", fr: "Utilitaires et camions", ar: "شاحنات ومركبات النقل" },
   };
-  const planFeaturesEn: Record<(typeof PLANS)[number]["id"], string[]> = {
-    free: ["One active ad", "10% commission on every rental", "Basic booking calendar", "Email support"],
-    pro: ["Unlimited ads", "7% reduced commission", "Reliable Pro badge", "One special ad per month", "Advanced reports and analytics"],
-    business: ["All Pro benefits", "5% reduced commission", "5 featured ads per month", "Team control panel", "Dedicated account manager", "24/7 priority support"],
-  };
-
   return (
     <SiteShell>
-      <PromotionalCarousel banners={siteConfig.promoBanners} lang={lang} />
-
-      <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="rounded-[24px] border border-stone-200 bg-white p-2 shadow-[0_18px_55px_-26px_rgba(15,60,37,.35)] sm:p-3">
-            <SearchBar />
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-2">
-              <Link href="/equipment" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#14432f] px-4 text-xs font-extrabold text-white transition hover:bg-[#103826] sm:text-sm">
-                <Search className="h-4 w-4" /> {t.home.viewAll}
-              </Link>
-              <Link href={user ? "/dashboard/equipment/new" : "/auth/register"} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-orange-300 bg-orange-50 px-4 text-xs font-bold text-[#744115] transition hover:bg-orange-100 sm:text-sm">
-                <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
-              </Link>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-bold text-stone-600 sm:text-xs">
-              <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-[#21834f]" />{t.home.trustId}</span>
-              <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4 text-[#21834f]" />{t.home.trustPay}</span>
-              <span className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4 text-[#21834f]" />{t.home.trustCities}</span>
+      <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+        <div className="relative isolate min-h-[300px] overflow-hidden rounded-[26px] bg-[#103826] shadow-[0_22px_54px_-25px_rgba(17,50,34,.32)] sm:min-h-[360px] lg:min-h-[390px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/banner-equipment.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center" />
+          <div className="absolute inset-0 bg-gradient-to-l from-[#0d3525]/85 via-[#0d3525]/45 to-transparent" />
+          <div className="relative z-10 flex h-full min-h-[300px] flex-col justify-center px-5 py-8 text-white sm:min-h-[360px] sm:px-10 lg:min-h-[390px] lg:px-14">
+            <span className="mb-3 w-fit rounded-full bg-[#14432f]/90 px-4 py-2 text-xs font-black">أكثر من 2,500 معدة متوفرة الآن</span>
+            <h1 className="max-w-2xl text-3xl font-black leading-tight sm:text-5xl lg:text-6xl">
+              <span className="block">معدات جديدة كل أسبوع</span>
+              <span className="mt-1 block text-[#ef7b22]">في المغرب</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm font-semibold text-white/90 sm:text-base">احجز معدات البناء والفلاحة والنقل والمناسبات من مالكين موثّقين في مدينتك.</p>
+            <div id="search" className="mt-5 max-w-4xl scroll-mt-36">
+              <SearchBar />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ───────────── Clean Stats Strip with Animated Counters ───────────── */}
-      <section className="border-b border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-stone-200 px-4 py-7 sm:grid-cols-4 sm:divide-x sm:px-6 lg:px-8">
-          {[
-            { value: listCount, suffix: listCount > 0 ? "+" : "", label: t.home.statsEquipment },
-            { value: 12, suffix: "", label: t.home.statsCities },
-            { value: bookingCount, suffix: bookingCount > 0 ? "+" : "", label: t.home.statsBookings },
-            { value: userCount, suffix: userCount > 0 ? "+" : "", label: t.home.statsMembers },
-          ].map((s) => (
-            <div key={s.label} className="px-3 py-2 text-center">
-              <p className="text-2xl font-black text-[#14432f] sm:text-3xl">
-                <AnimatedCounter value={s.value} suffix={s.suffix} />
-              </p>
-              <p className="mt-1 text-xs font-bold text-stone-500">{s.label}</p>
-            </div>
-          ))}
         </div>
       </section>
 
       {/* ───────────── Equipment categories ───────────── */}
-      <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8">
-        <Reveal>
-          <SectionTitle eyebrow={t.home.catEyebrow} title={t.home.catTitle} desc={t.home.catDesc} />
-        </Reveal>
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-7 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-5">
           {CATEGORIES.map((c, idx) => (
             <Reveal key={c.slug} delay={idx * 50}>
               <Link
                 href={`/equipment?category=${c.slug}`}
-                className="group block min-h-36 rounded-2xl border border-stone-200 bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-stone-300 hover:shadow-lg"
+                className="group flex min-w-0 flex-col items-center text-center"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf4ef] text-[#18583c] transition-colors group-hover:bg-[#dfece4]">
+                <div className="grid h-20 w-20 place-items-center rounded-full border-2 border-[#e7eee9] bg-white text-[#18583c] shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#ef7b22] group-hover:shadow-md sm:h-28 sm:w-28">
                   {(() => {
                     const CategoryIcon = categoryIcons[c.slug as keyof typeof categoryIcons] ?? Building2;
-                    return <CategoryIcon className="h-6 w-6" strokeWidth={1.8} />;
+                    return <CategoryIcon className="h-9 w-9 sm:h-12 sm:w-12" strokeWidth={1.8} />;
                   })()}
                 </div>
-                <div className="mt-4 min-w-0">
-                  <p className="text-sm font-extrabold text-zinc-900 transition group-hover:text-[#14432f]">
-                    {categoryLabel(c, lang)}
-                  </p>
-                  <p className="mt-1 truncate text-xs leading-5 text-stone-500">
-                    {categoryDescriptions[c.slug]?.[lang]}
-                  </p>
-                  {(countMap.get(c.slug) ?? 0) > 0 && (
-                    <p className="mt-2 text-xs font-bold text-[#18583c]">
-                      {countMap.get(c.slug)} {t.home.catCountUnit}
-                    </p>
-                  )}
-                </div>
+                <p className="mt-3 max-w-32 text-[11px] font-extrabold leading-5 text-zinc-900 sm:text-sm">
+                  {categoryLabel(c, lang)}
+                </p>
               </Link>
             </Reveal>
           ))}
@@ -188,8 +145,8 @@ export default async function HomePage() {
           <div id="new-arrivals" className="scroll-mt-36" />
           <Reveal>
             <SectionTitle
-              eyebrow={t.home.featEyebrow}
-              title={t.home.featTitle}
+              eyebrow="المعدات المتوفرة"
+              title="كاطالوگ المعدات"
               desc={t.home.featDesc}
               action={
                 <Link
@@ -201,6 +158,10 @@ export default async function HomePage() {
               }
             />
           </Reveal>
+
+          <Suspense fallback={<div className="mt-5 h-20 animate-pulse rounded-2xl bg-stone-100" />}>
+            <EquipmentFilters />
+          </Suspense>
 
           {featured.length === 0 ? (
             <Reveal delay={80}>
@@ -306,23 +267,23 @@ export default async function HomePage() {
           <div className="max-w-3xl">
             <span className="text-xs font-black uppercase tracking-[.16em] text-orange-700">{isEn ? "Clear plans" : isFr ? "Des offres claires" : "باقات واضحة"}</span>
             <h2 className="mt-2 text-2xl font-black leading-tight text-[#183b2a] sm:text-3xl">{isEn ? "Packages suitable for individuals and businesses" : isFr ? "Des offres adaptées aux particuliers et aux entreprises" : "باقات مناسبة للأفراد والشركات"}</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600 sm:text-base">{isEn ? "Start for free and upgrade according to the amount of equipment and bookings you have." : isFr ? "Commencez gratuitement et choisissez une offre selon le nombre d’équipements et de réservations." : "ابدأ مجاناً واختر الباقة حسب عدد المعدات والحجوزات لديك."}</p>
+            <p className="mt-2 text-sm leading-6 text-stone-600 sm:text-base">{isEn ? "Choose one of four paid plans." : isFr ? "Choisissez parmi quatre forfaits payants." : "اختر إحدى الباقات المدفوعة الأربع."}</p>
           </div>
-          <div className="mt-8 grid items-stretch gap-4 md:grid-cols-3 md:gap-5">
+          <div className="mt-8 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((plan, idx) => (
-            <article key={plan.id} className={`relative flex min-h-[430px] flex-col rounded-2xl border px-5 py-6 transition-shadow hover:shadow-lg sm:px-6 ${plan.highlight ? "border-[#14432f] bg-[#f2f7f2] shadow-[0_12px_32px_-20px_rgba(20,67,47,.65)] md:-translate-y-1" : "border-[#e2e5df] bg-white shadow-sm"}`}>
+            <article key={plan.id} className={`relative flex min-h-[380px] flex-col rounded-2xl border px-5 py-6 transition-shadow hover:shadow-lg sm:px-6 ${plan.highlight ? "border-[#14432f] bg-[#f2f7f2] shadow-[0_12px_32px_-20px_rgba(20,67,47,.65)]" : "border-[#e2e5df] bg-white shadow-sm"}`}>
               {plan.highlight && <span className="absolute -top-3 start-5 rounded-full bg-[#e58a30] px-3 py-1 text-[11px] font-black text-white shadow-sm">{isEn ? "Most in Demand" : isFr ? "Le plus demandé" : "الأكثر طلباً"}</span>}
-              <h3 className="text-xl font-black text-[#183b2a]">{isEn ? (plan.id === "free" ? "Free" : plan.name) : isFr ? plan.nameFr : plan.name}</h3>
-              <p className="mt-1 text-sm text-stone-600">{isEn ? (plan.id === "free" ? "Perfect for beginners" : plan.id === "pro" ? "For active equipment owners" : "For companies and institutions") : isFr ? (plan.id === "free" ? "Parfait pour débuter" : plan.id === "pro" ? "Pour les propriétaires actifs" : "Pour les entreprises et institutions") : (plan.id === "free" ? "مثالي للمبتدئين" : plan.id === "pro" ? "لأصحاب المعدات النشطين" : "للشركات والمؤسسات")}</p>
+              <h3 className="text-xl font-black text-[#183b2a]">{isFr ? plan.nameFr : plan.name}</h3>
+              <p className="mt-1 text-sm text-stone-600">{plan.tagline}</p>
               <div className="mt-5 flex min-h-12 items-baseline gap-2 border-b border-[#e7ebe5] pb-5">
                 <span className="text-3xl font-black tracking-tight text-[#183b2a]">{plan.price}</span>
-                <span className="text-sm font-bold text-stone-600">{plan.id === "free" ? (isEn ? "MAD" : isFr ? "MAD" : "درهم") : (isEn ? "MAD / city" : isFr ? "MAD / ville" : "درهم / المدينة")}</span>
+                <span className="text-sm font-bold text-stone-600">{isEn ? "MAD" : isFr ? "MAD" : "درهم"}</span>
               </div>
               <ul className="mt-5 flex-1 space-y-3">
-                {(isEn ? planFeaturesEn[plan.id] : isFr ? plan.featuresFr : plan.features).map((f) => <li key={f} className="flex items-start gap-2.5 text-sm leading-6 text-stone-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#21834f]" /><span>{f}</span></li>)}
+                {(isFr ? plan.featuresFr : plan.features).map((f) => <li key={f} className="flex items-start gap-2.5 text-sm leading-6 text-stone-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#21834f]" /><span>{f}</span></li>)}
               </ul>
-              <Link href={plan.id === "free" ? "/auth/register" : "/pricing?plan=1"} className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
-                {isEn ? (plan.id === "free" ? "Start for free" : `Subscribe to ${plan.name}`) : isFr ? (plan.id === "free" ? "Commencer gratuitement" : `S’abonner à ${plan.nameFr}`) : (plan.id === "free" ? "ابدأ مجاناً" : `اشترك في ${plan.name}`)}
+              <Link href="/pricing" className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#14432f] text-white hover:bg-[#103826]" : "border border-[#cad5cb] bg-white text-[#14432f] hover:border-[#14432f] hover:bg-[#f4f8f4]"}`}>
+                {isFr ? `Choisir ${plan.nameFr}` : isEn ? `Choose ${plan.name}` : `اشترك في ${plan.name}`}
               </Link>
             </article>
           ))}

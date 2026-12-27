@@ -35,18 +35,20 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
   const q = get("q");
   const city = get("city");
   const category = get("category");
+  const subcategory = get("subcategory");
+  const maxPrice = Number.parseInt(get("maxPrice") || "0", 10) || 0;
   const sort = (get("sort") || "newest") as "newest" | "popular" | "price_asc" | "price_desc";
   const requestedPage = Math.max(1, Number.parseInt(get("page") || "1", 10) || 1);
 
   const [lang, user, totalCount] = await Promise.all([
     getServerLang(),
     getCurrentUser(),
-    getListingCount({ q, city, category }),
+    getListingCount({ q, city, category, subcategory, maxPrice }),
   ]);
   const totalPages = getPageCount(totalCount, PAGE_SIZE);
   const currentPage = totalPages ? Math.min(requestedPage, totalPages) : 1;
   const [listings, favSet] = await Promise.all([
-    getListings({ q, city, category, sort, limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }),
+    getListings({ q, city, category, subcategory, maxPrice, sort, limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE }),
     user ? getFavoriteIds(user.id) : Promise.resolve(new Set<string>()),
   ]);
   const cat = category ? CATEGORY_MAP[category] : null;
@@ -62,6 +64,23 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           <span>/</span>
           <span className="text-zinc-800">{cat ? categoryLabel(cat, lang) : t.catalogue.allTitle}</span>
         </nav>
+
+        {cat && (
+          <section className="relative mb-6 min-h-[220px] overflow-hidden rounded-[24px] bg-[#103826] text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cat.image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-l from-[#103826]/90 via-[#103826]/55 to-transparent" />
+            <div className="relative z-10 flex min-h-[220px] items-end p-6 sm:p-8">
+              <div>
+                <p className="text-xs font-black text-orange-300">متجر المعدات</p>
+                <h1 className="mt-2 text-3xl font-black sm:text-5xl">{categoryLabel(cat, lang)}</h1>
+                <Link href={user ? `/dashboard/equipment/new?category=${cat.slug}` : "/auth/register"} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#ef7b22] px-5 text-sm font-black text-white">
+                  أضف معدة في هذا التصنيف
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
