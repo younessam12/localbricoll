@@ -24,15 +24,15 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
   }[lang];
 
   const methods = [
-    ["Barid Bank", "30045803", "/payment-logos/barid-bank.png"],
-    ["CIH Bank", "3407331211027900", "/payment-logos/cih-bank.png"],
-    ["Société Générale", "022780000760004001619474", "/payment-logos/soge.png"],
-    ["Wafacash", "0708-086937", "/payment-logos/wafacash.png"],
-    ["Cash Plus", "0694948256", "/payment-logos/cash-plus.png"],
-    ["Simple", "007150000633430040252544", "/payment-logos/simple.png"],
+    ["barid-bank", "Barid Bank", "30045803", "/payment-logos/barid-bank.png"],
+    ["cih-bank", "CIH Bank", "3407331211027900", "/payment-logos/cih-bank.png"],
+    ["soge", "Soge", "022780000760004001619474", "/payment-logos/soge.png"],
+    ["wafacash", "Wafacash", "0708-086937", "/payment-logos/wafacash.png"],
+    ["cash-plus", "Cash Plus", "0694948256", "/payment-logos/cash-plus.png"],
+    ["simple", "Simple", "007150000633430040252544", "/payment-logos/simple.png"],
   ] as const;
   const plans = [1, 3, 6, 12] as const;
-  const selectedMethod = methods.find(([name]) => name.toLocaleLowerCase() === paymentMethod.toLocaleLowerCase());
+  const selectedMethod = methods.find(([id]) => id === paymentMethod);
 
   async function submit() {
     setBusy(true); setMessage("");
@@ -40,7 +40,9 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
       if (!paymentMethod) { setMessage(copy.selectMethod); return; }
       if (!receipt) { setMessage(copy.uploadReceipt); return; }
       const form = new FormData();
-      form.set("paymentMethod", paymentMethod);
+      const methodName = methods.find(([id]) => id === paymentMethod)?.[1];
+      if (!methodName) { setMessage(copy.selectMethod); return; }
+      form.set("paymentMethod", methodName);
       form.set("durationMonths", String(duration));
       form.set("receipt", receipt);
       const response = await fetch("/api/subscription-requests", { method: "POST", body: form });
@@ -97,32 +99,46 @@ export function SubscriptionPricing({ currentPlan, planPrices, isLoggedIn, initi
         <section className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex items-center gap-2"><Crown className="h-5 w-5 text-[#e47724]"/><h2 className="text-xl font-black">{copy.payment} · {duration} {duration === 1 ? copy.month : copy.months}</h2></div>
           <p className="mt-2 text-sm leading-6 text-stone-600">{copy.reference}</p>
-          <h3 className="mt-5 text-sm font-black text-zinc-800">{copy.method}</h3>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {methods.map(([name, number, logo]) => (
-              <button key={name} type="button" onClick={() => { setPaymentMethod(name); setCopied(false); }} className={`min-w-0 min-h-32 rounded-2xl border p-2.5 text-start transition sm:p-3 ${paymentMethod.toLocaleLowerCase() === name.toLocaleLowerCase() ? "border-2 border-[#14432f] bg-emerald-50 ring-2 ring-[#14432f]/10" : "border-stone-200 bg-white hover:border-stone-300"}`}>
-                <div className="grid h-14 w-full place-items-center overflow-hidden rounded-xl bg-white px-2">
-                  {!failedLogos[name] && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logo}
-                      alt=""
-                      className="h-12 w-full max-w-full object-contain"
-                      onError={() => setFailedLogos((current) => ({ ...current, [name]: true }))}
-                    />
-                  )}
-                </div>
-                <span className="mt-2 block truncate text-xs font-black text-zinc-900 sm:text-sm">{name}</span>
-                <span dir="ltr" className="mt-1 block truncate font-mono text-[10px] text-stone-500 sm:text-xs">{number}</span>
-              </button>
-            ))}
+          <div className="mt-5 w-full rounded-xl bg-slate-50 p-3 shadow-md sm:p-4">
+            <p className="mb-3 capitalize text-sm font-semibold text-zinc-800">{copy.method}</p>
+            <div className="flex flex-col gap-1">
+              {methods.map(([id, name, number, logo]) => (
+                <label
+                  key={id}
+                  className="relative flex w-full cursor-pointer items-center justify-between overflow-hidden rounded-lg border border-transparent p-2.5 transition-all duration-500 hover:bg-slate-200 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 has-[:checked]:font-bold has-[:checked]:text-indigo-900 sm:p-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-white px-2 shadow-sm">
+                      {!failedLogos[id] && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={logo}
+                          alt=""
+                          className="h-10 w-full max-w-full object-contain"
+                          onError={() => setFailedLogos((current) => ({ ...current, [id]: true }))}
+                        />
+                      )}
+                    </div>
+                    <span className="min-w-0 truncate text-sm sm:text-base">{name}</span>
+                  </div>
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={id}
+                    checked={paymentMethod === id}
+                    onChange={() => { setPaymentMethod(id); setCopied(false); }}
+                    className="h-5 w-5 shrink-0 border-slate-300 text-indigo-500 checked:text-indigo-500 checked:ring-0 focus:ring-0 focus:ring-current"
+                  />
+                </label>
+              ))}
+            </div>
           </div>
           {selectedMethod && (
             <div className="mt-5 rounded-2xl border-2 border-emerald-100 bg-emerald-50 p-5 sm:p-6">
-              <p className="text-sm font-bold text-[#14432f]">{selectedMethod[0]}</p>
+              <p className="text-sm font-bold text-[#14432f]">{selectedMethod[1]}</p>
               <p className="mt-2 text-sm text-stone-700">{copy.holder}: <strong>Mohamed Aboussouf</strong></p>
-              <p dir="ltr" className="mt-4 break-all text-xl font-black tracking-wide text-zinc-950 sm:text-3xl" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{selectedMethod[1]}</p>
-              <button type="button" onClick={async () => { await navigator.clipboard.writeText(selectedMethod[1]); setCopied(true); }} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-black text-white sm:w-auto">
+              <p dir="ltr" className="mt-4 break-all text-xl font-black tracking-wide text-zinc-950 sm:text-3xl" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{selectedMethod[2]}</p>
+              <button type="button" onClick={async () => { await navigator.clipboard.writeText(selectedMethod[2]); setCopied(true); }} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-black text-white sm:w-auto">
                 {copied ? <Check size={18}/> : <Copy size={18}/>} {copied ? copy.copied : copy.copyNumber}
               </button>
             </div>

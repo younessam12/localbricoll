@@ -12,6 +12,7 @@ const paymentMethods = new Set([
   "Barid Bank",
   "CIH Bank",
   "Société Générale",
+  "Soge",
   "Wafacash",
   "Cash Plus",
   "Simple",
