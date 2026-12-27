@@ -148,8 +148,8 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           return (
             <article key={plan.months} className={`relative flex min-h-[280px] flex-col rounded-xl border bg-white px-2 pb-3 pt-6 text-center shadow-sm transition sm:min-h-[330px] sm:rounded-2xl sm:px-4 ${highlighted ? "border-2 border-[#14432f] shadow-[0_14px_28px_-18px_rgba(20,67,47,.7)]" : "border-stone-200"} ${selected ? "ring-2 ring-[#ef7b22]/20" : ""}`}>
               {highlighted && (
-                <span className="absolute -top-3 start-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#ef7b22] px-3 py-1 text-[11px] font-black text-white">
-                  <Crown className="h-3.5 w-3.5" /> {copy.best}
+                <span className="absolute -top-2 start-1/2 z-10 inline-flex max-w-[calc(100%-1.25rem)] -translate-x-1/2 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#ef7b22] px-1.5 py-0.5 text-[8px] font-black text-white shadow-sm sm:-top-3 sm:max-w-none sm:gap-1 sm:px-3 sm:py-1 sm:text-[11px]">
+                  <Crown className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" /> {copy.best}
                 </span>
               )}
               {plan.saving && <span className="absolute end-3 top-3 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-black text-[#ef7b22]">{lang === "ar" ? `وفّر ${plan.saving}` : `-${plan.saving}`}</span>}
