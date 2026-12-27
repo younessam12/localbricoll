@@ -27,8 +27,8 @@ export function SearchBar({ variant = "hero" }: { variant?: "hero" | "compact" }
     ar: {
       construction: "معدات البناء والأشغال",
       agriculture: "المعدات الفلاحية",
-      photography: "معدات التصوير والدرون",
-      events: "معدات المناسبات والحفلات",
+      photography: "التصوير والدرون",
+      events: "الحفلات والمناسبات",
       household: "الأدوات والورش",
     },
     fr: {
@@ -78,11 +78,11 @@ export function SearchBar({ variant = "hero" }: { variant?: "hero" | "compact" }
   return (
     <form
       onSubmit={submit}
-      className="relative overflow-hidden rounded-2xl border border-[#edf1ee] bg-[#FFFFFF] p-4 shadow-[0_12px_35px_-24px_rgba(20,67,47,.28)] sm:p-5"
+      className="relative rounded-2xl border border-[#dce7df] bg-white p-4 sm:p-6"
     >
-      <p className="relative mb-3 text-base font-black text-[#14432f] sm:text-lg">{t.search.whatLabel}</p>
-      <div className="grid gap-1 sm:grid-cols-2 sm:overflow-hidden sm:rounded-xl sm:border sm:border-[#edf1ee] lg:grid-cols-[minmax(15rem,1.7fr)_minmax(10rem,.9fr)_minmax(10rem,.9fr)_minmax(9rem,.7fr)]">
-        <label className="flex h-12 items-center gap-2.5 border-b border-[#edf1ee] bg-[#FFFFFF] px-3 text-zinc-900 sm:border-b-0 lg:border-s lg:border-[#edf1ee]">
+      <p className="relative mb-4 text-xl font-black text-[#14432f] sm:text-2xl">{t.search.whatLabel}</p>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(15rem,1.7fr)_minmax(10rem,.9fr)_minmax(10rem,.9fr)_minmax(9rem,.7fr)] lg:gap-3">
+        <label className="flex h-12 items-center gap-2.5 rounded-xl border border-[#dce7df] bg-white px-3 text-zinc-900">
           <Search className="h-5 w-5 shrink-0 text-[#14432f]" />
           <input
             value={q}
@@ -92,7 +92,7 @@ export function SearchBar({ variant = "hero" }: { variant?: "hero" | "compact" }
           />
         </label>
 
-        <label className="flex h-12 items-center gap-2.5 border-b border-[#edf1ee] bg-[#FFFFFF] px-3 text-zinc-900 sm:border-b-0 lg:border-s lg:border-[#edf1ee]">
+        <label className="flex h-12 items-center gap-2.5 rounded-xl border border-[#dce7df] bg-white px-3 text-zinc-900">
           <MapPin className="h-5 w-5 shrink-0 text-[#14432f]" />
           <select
             value={city}
@@ -107,7 +107,7 @@ export function SearchBar({ variant = "hero" }: { variant?: "hero" | "compact" }
           </select>
         </label>
 
-        <label className="flex h-12 items-center gap-2.5 border-b border-[#edf1ee] bg-[#FFFFFF] px-3 text-zinc-900 sm:border-b-0 lg:border-s lg:border-[#edf1ee]">
+        <label className="flex h-12 items-center gap-2.5 rounded-xl border border-[#dce7df] bg-white px-3 text-zinc-900">
           <CalendarDays className="h-5 w-5 shrink-0 text-[#14432f]" />
           <input
             type="date"
@@ -120,21 +120,21 @@ export function SearchBar({ variant = "hero" }: { variant?: "hero" | "compact" }
 
         <button
           type="submit"
-          className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#18583c] px-5 text-sm font-black text-white transition hover:bg-[#12452e] active:scale-[.99] sm:mt-0"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#18583c] px-5 text-sm font-black text-white transition hover:bg-[#12452e] active:scale-[.99] sm:mt-0"
         >
           <Search className="h-4 w-4" />
           {t.search.submit}
         </button>
       </div>
 
-      <div className="relative mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#edf1ee] pt-3">
-        <span className="text-[11px] font-bold text-stone-400">{t.search.popularLabel}</span>
+      <div className="relative mt-5 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold text-[#52665a]">{t.search.popularLabel}</span>
         {CATEGORIES.slice(0, 5).map((c) => (
           <button
             type="button"
             key={c.slug}
             onClick={() => router.push(`/equipment?category=${c.slug}`)}
-            className="rounded-full border border-[#e5ebe7] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-bold text-zinc-700 transition hover:border-[#bcd0c3] hover:bg-[#f7faf8]"
+            className="rounded-full border border-[#b8d0bf] bg-white px-3 py-2 text-xs font-bold text-[#14432f] transition hover:border-[#bcd0c3] hover:bg-[#f7faf8]"
           >
             {chipLabels[lang][c.slug]}
           </button>

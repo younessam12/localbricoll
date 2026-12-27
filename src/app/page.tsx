@@ -148,30 +148,28 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="rounded-[24px] border border-stone-200 bg-white p-2 shadow-[0_18px_55px_-26px_rgba(15,60,37,.35)] sm:p-3">
-            <SearchBar />
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <SearchBar />
+          <div className="mt-5 flex flex-col gap-5">
             <div className="flex flex-wrap gap-2">
-              <Link href="/equipment" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#14432f] px-4 text-xs font-extrabold text-white transition hover:bg-[#103826] sm:text-sm">
+              <Link href="/equipment" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#14432f] bg-white px-5 text-sm font-bold text-[#14432f] transition hover:bg-emerald-50">
                 <Search className="h-4 w-4" /> {t.home.viewAll}
               </Link>
-              <Link href={user ? "/dashboard/equipment/new" : "/auth/register"} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-orange-300 bg-orange-50 px-4 text-xs font-bold text-[#744115] transition hover:bg-orange-100 sm:text-sm">
+              <Link href={user ? "/dashboard/equipment/new" : "/auth/register"} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white transition hover:bg-[#103826]">
                 <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
               </Link>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-bold text-stone-600 sm:text-xs">
-              <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-[#21834f]" />{t.home.trustId}</span>
-              <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4 text-[#21834f]" />{t.home.trustPay}</span>
-              <span className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4 text-[#21834f]" />{t.home.trustCities}</span>
+            <div className="grid gap-3 border-t border-[#e0eae3] pt-5 text-sm font-semibold text-[#365343] sm:grid-cols-3">
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustId}</span>
+              <span className="inline-flex items-center gap-1.5"><Lock className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustPay}</span>
+              <span className="inline-flex items-center gap-1.5"><Truck className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustCities}</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* ───────────── Clean Stats Strip with Animated Counters ───────────── */}
-      <section className="border-b border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-stone-200 px-4 py-7 sm:grid-cols-4 sm:divide-x sm:px-6 lg:px-8">
+      <section className="border-y border-[#e0eae3] bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-3 divide-[#e0eae3] px-4 py-7 sm:grid-cols-4 sm:divide-x sm:px-6 lg:px-8">
           {[
             { value: listCount, suffix: listCount > 0 ? "+" : "", label: t.home.statsEquipment },
             { value: 12, suffix: "", label: t.home.statsCities },
@@ -179,7 +177,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             { value: userCount, suffix: userCount > 0 ? "+" : "", label: t.home.statsMembers },
           ].map((s) => (
             <div key={s.label} className="px-3 py-2 text-center">
-              <p className="text-2xl font-black text-[#14432f] sm:text-3xl">
+              <p className="text-3xl font-black text-[#14432f] sm:text-4xl">
                 <AnimatedCounter value={s.value} suffix={s.suffix} />
               </p>
               <p className="mt-1 text-xs font-bold text-stone-500">{s.label}</p>
