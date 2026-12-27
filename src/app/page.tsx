@@ -185,35 +185,52 @@ export default async function HomePage() {
       </section>
 
       {/* ───────────── Equipment categories ───────────── */}
-      <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8">
+      <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Reveal>
-          <SectionTitle eyebrow={t.home.catEyebrow} title={t.home.catTitle} desc={t.home.catDesc} />
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex rounded-full border border-[#dce9e0] bg-[#f7faf8] px-4 py-1.5 text-xs font-black text-[#5c8b6d]">
+              {isFr ? "Catégories" : isEn ? "Categories" : "التصنيفات"}
+            </span>
+            <h2 className="mt-4 text-3xl font-black text-[#183b2a] sm:text-5xl">
+              {isFr ? "Choisissez votre type d’équipement" : isEn ? "Choose equipment type" : "اختر نوع المعدات"}
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-stone-500 sm:text-base">
+              {isFr
+                ? "Matériel de transport, d’atelier, de chantier, d’agriculture, d’événement et de production"
+                : isEn
+                  ? "Transport, workshop, construction, agriculture, event and production equipment"
+                  : "معدات الورش، الفلاحة، النقل، الحفلات والأدوات المهنية"}
+            </p>
+          </div>
         </Reveal>
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-3 gap-x-2 gap-y-6 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-6 lg:gap-x-6">
           {CATEGORIES.map((c, idx) => (
             <Reveal key={c.slug} delay={idx * 50}>
               <Link
                 href={`/equipment?category=${c.slug}`}
-                className="group block min-h-36 rounded-2xl border border-stone-200 bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-stone-300 hover:shadow-lg"
+                className="group flex flex-col items-center text-center"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf4ef] text-[#18583c] transition-colors group-hover:bg-[#dfece4]">
-                  {(() => {
-                    const CategoryIcon = categoryIcons[c.slug as keyof typeof categoryIcons] ?? Building2;
-                    return <CategoryIcon className="h-6 w-6" strokeWidth={1.8} />;
-                  })()}
+                <div className="rounded-full border-2 border-[#dfeae2] p-1.5 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-[#bcd1c2]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={c.image}
+                    alt={categoryLabel(c, lang)}
+                    className="h-20 w-20 rounded-full object-cover sm:h-28 sm:w-28 lg:h-32 lg:w-32"
+                  />
                 </div>
-                <div className="mt-4 min-w-0">
-                  <p className="text-sm font-extrabold text-zinc-900 transition group-hover:text-[#14432f]">
+                <div className="mt-3 min-w-0">
+                  <p className="min-h-10 text-xs font-extrabold leading-5 text-zinc-900 transition group-hover:text-[#14432f] sm:min-h-12 sm:text-sm lg:text-base">
                     {categoryLabel(c, lang)}
                   </p>
-                  <p className="mt-1 truncate text-xs leading-5 text-stone-500">
-                    {categoryDescriptions[c.slug]?.[lang]}
+                  <p className="mt-1 text-[10px] font-medium text-stone-500 sm:text-xs">
+                    {(countMap.get(c.slug) ?? 0) > 0
+                      ? `${countMap.get(c.slug)} ${t.home.catCountUnit}`
+                      : isFr
+                        ? "Bientôt"
+                        : isEn
+                          ? "Soon"
+                          : "قريباً"}
                   </p>
-                  {(countMap.get(c.slug) ?? 0) > 0 && (
-                    <p className="mt-2 text-xs font-bold text-[#18583c]">
-                      {countMap.get(c.slug)} {t.home.catCountUnit}
-                    </p>
-                  )}
                 </div>
               </Link>
             </Reveal>
