@@ -14,10 +14,12 @@ export function FollowButton({
   userId,
   initialFollowing,
   initialFollowerCount,
+  profileStyle = false,
 }: {
   userId: string;
   initialFollowing: boolean;
   initialFollowerCount?: number;
+  profileStyle?: boolean;
 }) {
   const { lang } = useLang();
   const text = uiText[lang];
@@ -72,11 +74,11 @@ export function FollowButton({
         disabled={busy}
         onClick={() => void toggle()}
         aria-pressed={following}
-        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-wait disabled:opacity-65 ${following ? "border border-emerald-200 bg-emerald-50 text-[#14432f]" : "bg-[#14432f] text-white hover:bg-[#103624]"}`}
+        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-wait disabled:opacity-65 ${following ? "border border-emerald-200 bg-emerald-50 text-[#14432f]" : profileStyle ? "bg-[#c6e640] text-[#14432f] hover:bg-[#b9d735]" : "bg-[#14432f] text-white hover:bg-[#103624]"}`}
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : following ? <Check className="h-4 w-4" /> : <UserRoundPlus className="h-4 w-4" />}
         {busy ? text.followBusy : following ? text.unfollow : text.follow}
-        {typeof followerCount === "number" && <span className="border-s border-current/20 ps-2 tabular-nums">{followerCount}</span>}
+        {!profileStyle && typeof followerCount === "number" && <span className="border-s border-current/20 ps-2 tabular-nums">{followerCount}</span>}
       </button>
       {error && <span role="alert" className="max-w-56 text-start text-xs leading-5 text-rose-700">{error}</span>}
     </div>
