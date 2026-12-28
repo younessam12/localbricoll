@@ -38,7 +38,7 @@ export function PublicProfile({ person, visitorId, following, followers, followi
       <img src="/profile-workshop-cover.webp" alt="" className="h-full w-full object-cover object-center"/>
     </div>
     <div className="mx-auto max-w-[1700px] px-4 sm:px-7 xl:px-12">
-      <section className="relative mb-5 flex flex-wrap items-end gap-x-5 gap-y-3">
+      <section className="relative mb-5 flex flex-wrap items-end gap-x-5 gap-y-3 lg:flex-nowrap">
         <div className="relative -mt-12 rounded-full border-[5px] border-white bg-white shadow-md sm:-mt-16">
           <Avatar name={person.name} src={person.avatar} size={112} className="sm:!h-36 sm:!w-36"/>
         </div>
@@ -46,7 +46,7 @@ export function PublicProfile({ person, visitorId, following, followers, followi
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-black text-[#14432f] sm:text-3xl">{person.name}</h1>
             {person.verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#e1f2e5] px-2.5 py-1 text-xs font-bold text-[#146c3c]"><ShieldCheck size={14}/>{t.verified}</span>}
-            {person.pro && <span className="rounded-full bg-[#c6e640] px-2.5 py-1 text-xs font-bold text-[#14432f]">{t.pro}</span>}
+            {person.pro && <span className="rounded-full bg-[#ff6800] px-2.5 py-1 text-xs font-bold text-white">{t.pro}</span>}
           </div>
           {days[0] && !days[0].full && listings.length > 0 && <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#e1f2e5] px-2.5 py-1 text-xs font-bold text-[#146c3c]"><span className="h-2 w-2 rounded-full bg-[#219653]"/>{t.available}</span>}
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-stone-600"><MapPin size={15} className="text-[#26834e]"/>{person.city && cityLabel(person.city, lang)}{person.city && " · "}{t.joined} {joined}</p>
@@ -61,53 +61,54 @@ export function PublicProfile({ person, visitorId, following, followers, followi
           {copied && <span role="status" className="text-xs">{t.copied}</span>}
         </div>
       </section>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,2.15fr)_minmax(280px,1fr)]">
-        <div className="min-w-0 space-y-5">
-          <section className="grid grid-cols-2 gap-y-3 rounded-2xl border border-[#d8e9dd] bg-[#e8f3eb] p-4 sm:grid-cols-4">
-            {average !== null && <div className="text-center"><p className="flex items-center justify-center gap-1 text-2xl font-black text-[#14432f]"><Star size={18} className="fill-[#8aa51a]"/>{average.toFixed(1)}</p><p className="text-xs text-stone-600">{t.rating}</p></div>}
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,2.15fr)_minmax(280px,1fr)] lg:items-start">
+        <div className="contents lg:block lg:space-y-5">
+          <section className="order-1 grid grid-cols-2 gap-y-4 rounded-2xl border border-[#d8e9dd] bg-[#e8f3eb] p-4 sm:grid-cols-4">
+            {average !== null && <div className="text-center"><p className="flex items-center justify-center gap-1 text-2xl font-black text-[#14432f]"><Star size={18} className="fill-orange-400 text-orange-400"/>{average.toFixed(1)}</p><p className="text-xs text-stone-600">{t.rating}</p></div>}
             <div className="text-center"><p className="flex items-center justify-center gap-1 text-2xl font-black text-[#14432f]"><ShieldCheck size={19}/>{completed}</p><p className="text-xs text-stone-600">{t.completed}</p></div>
             <Link href={`/users/${person.id}/network?type=followers`} className="text-center"><p className="text-2xl font-black text-[#14432f]"><FollowerCount userId={person.id} initialCount={followers}/></p><p className="text-xs text-stone-600">{t.followers}</p></Link>
             <Link href={`/users/${person.id}/network?type=following`} className="text-center"><p className="text-2xl font-black text-[#14432f]">{followingCount}</p><p className="text-xs text-stone-600">{t.following}</p></Link>
           </section>
-          {categories.length > 0 && <div className="flex flex-wrap gap-2">{categories.map(c => {
+          {categories.length > 0 && <div className="order-2 flex flex-wrap gap-2">{categories.map(c => {
             const cat = CATEGORIES.find(x => x.slug === c);
             return <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(category === c ? "" : c)}
               className={`rounded-full border px-4 py-2 text-sm font-bold ${category === c ? "border-[#14432f] bg-[#14432f] text-white" : "border-[#bcd7c5] bg-[#e8f3eb] text-[#14432f]"}`}>{cat ? categoryLabel(cat, lang) : c}</button>;
           })}</div>}
-          <section>
+          <section className="order-3">
             <h2 className="mb-3 text-xl font-black text-[#14432f]">{t.equipment}</h2>
             {filtered.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{filtered.map(l => <article key={l.id} className={card + " overflow-hidden p-3"}>
               <Link href={"/equipment/" + l.id} className="flex gap-3">
                 {l.image && <img src={l.image} alt={l.title} className="h-24 w-24 shrink-0 rounded-xl object-cover"/>}
                 <div className="min-w-0"><h3 className="font-bold">{l.title}</h3><p className="mt-1 flex items-center gap-1 text-xs text-stone-600"><MapPin size={13}/>{cityLabel(l.city, lang)}</p>
-                  {days[0] && !days[0].busyIds.includes(l.id) && <p className="mt-2 text-xs font-semibold text-[#26834e]">{t.today}</p>}
-                  <p className="mt-2 text-sm font-black text-[#14432f]">{l.price} MAD / {lang === "fr" ? "jour" : lang === "ar" ? "نهار" : "day"}</p>
+                  {days[0] && !days[0].busyIds.includes(l.id) && <p className="mt-2 inline-block rounded-full bg-[#e1f2e5] px-2 py-1 text-xs font-semibold text-[#26834e]">{t.today}</p>}
+                  <p className="mt-2 text-lg font-black text-[#14432f]">{l.price} <span className="text-xs font-medium">MAD / {lang === "fr" ? "jour" : lang === "ar" ? "نهار" : "day"}</span></p>
                 </div>
               </Link>
               <Link href={"/equipment/" + l.id} className="mt-3 flex min-h-9 items-center justify-center rounded-lg border border-[#14432f] text-sm font-bold text-[#14432f] hover:bg-[#e8f3eb]">{t.reserve}</Link>
             </article>)}</div> : <p className={card + " p-5 text-sm text-stone-500"}>{t.empty}</p>}
           </section>
+          {reviews.length > 0 && <section className="order-5"><h2 className="mb-3 text-xl font-black text-[#14432f]">{t.reviews}</h2><div className="space-y-3">
+            {reviews.map(r => <article key={r.id} className={card + " flex gap-3 p-4"}>
+              <Avatar name={r.name} src={r.avatar} size={42}/>
+              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong>{r.name}</strong><span className="inline-flex text-orange-400">{Array.from({ length: r.rating }, (_, i) => <Star key={i} size={14} fill="currentColor"/>)}</span></div>
+                <p className="mt-1 text-sm text-stone-700">{r.comment}</p><p className="mt-2 flex items-center gap-1 text-xs font-semibold text-[#26834e]"><ShieldCheck size={14}/>{t.checked}</p>
+              </div>
+            </article>)}
+          </div></section>}
         </div>
-        <aside className="space-y-4">
+        <aside className="order-4 space-y-4">
           {listings.length > 0 && <section className={card + " p-4"}>
             <h2 className="mb-3 flex items-center gap-2 font-black text-[#14432f]"><CalendarDays size={19}/>{t.calendar}</h2>
-            <div className="grid grid-cols-7 gap-1">{days.map(d => <div key={d.date} className={`rounded-lg px-0.5 py-2 text-center text-xs ${d.full ? "bg-stone-100 text-stone-500" : "bg-[#e1f2e5] text-[#14432f]"}`}>
+            <div className="grid grid-cols-7 gap-1">{days.map(d => <div key={d.date} className={`rounded-lg px-0.5 py-2 text-center text-xs ${d.full ? "bg-orange-50 text-stone-600" : "bg-[#e1f2e5] text-[#14432f]"}`}>
               <p>{new Date(d.date + "T12:00:00Z").toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" })}</p>
               <p className="my-1 text-lg font-black">{d.date.slice(-2)}</p><p>{d.full ? t.full : <Check size={14} className="mx-auto"/>}</p>
             </div>)}</div>
           </section>}
-          {person.bio && <section className={card + " p-5"}><h2 className="font-black text-[#14432f]">{t.about}</h2><p className="mt-2 text-sm leading-6 text-stone-700">{person.bio}</p></section>}
+          {person.bio && <section className={card + " p-5"}><h2 className="font-black text-[#14432f]">{t.about}</h2><p className="mt-2 text-sm leading-6 text-stone-700">{person.bio}</p>
+            {person.city && <p className="mt-3 flex items-center gap-2 text-sm text-[#14432f]"><MapPin size={16}/>{cityLabel(person.city, lang)}</p>}
+            <p className="mt-2 flex items-center gap-2 text-sm text-[#14432f]"><CalendarDays size={16}/>{t.joined} {joined}</p>
+          </section>}
         </aside>
-        <section className="min-w-0">
-          {reviews.length > 0 && <><h2 className="mb-3 text-xl font-black text-[#14432f]">{t.reviews}</h2><div className="space-y-3">
-            {reviews.map(r => <article key={r.id} className={card + " flex gap-3 p-4"}>
-              <Avatar name={r.name} src={r.avatar} size={42}/>
-              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong>{r.name}</strong><span className="inline-flex text-[#8aa51a]">{Array.from({ length: r.rating }, (_, i) => <Star key={i} size={14} fill="currentColor"/>)}</span></div>
-                <p className="mt-1 text-sm text-stone-700">{r.comment}</p><p className="mt-2 flex items-center gap-1 text-xs font-semibold text-[#26834e]"><ShieldCheck size={14}/>{t.checked}</p>
-              </div>
-            </article>)}
-          </div></>}
-        </section>
       </div>
       {person.verified && <p className="mt-6 flex items-center justify-center gap-2 text-sm font-bold text-[#14432f]"><ShieldCheck size={18}/>{t.profile}</p>}
     </div>
