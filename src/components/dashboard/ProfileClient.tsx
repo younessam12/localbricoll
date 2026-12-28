@@ -38,8 +38,8 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
   const identityStatus = user.identityStatus ?? user.verificationStatus ?? "unverified";
   const changed = useMemo(() => form.name !== user.name || form.phone !== (user.phone ?? "") || form.city !== (user.city ?? "") || form.bio !== (user.bio ?? "") || form.role !== user.role || form.avatarUrl !== (user.avatarUrl ?? ""), [form, user]);
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
-  const field = "h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-stone-400 focus:border-[#14432f] focus:ring-2 focus:ring-[#14432f]/15";
-  const label = "mb-1.5 block text-[13px] font-medium text-zinc-700";
+  const field = "h-12 w-full rounded-xl border border-[#ccddd0] bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-stone-400 focus:border-[#14432f] focus:ring-2 focus:ring-[#14432f]/15";
+  const label = "mb-2 block text-sm font-semibold text-[#315440]";
   const statusText = identityStatus === "verified" ? t.verified : identityStatus === "pending" ? t.pending : identityStatus === "rejected" ? t.rejected : t.unverified;
   const statusStyle = identityStatus === "verified" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : identityStatus === "pending" ? "border-amber-200 bg-amber-50 text-amber-800" : identityStatus === "rejected" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-stone-200 bg-stone-50 text-stone-600";
   const effectivePro = user.plan === "pro" &&
@@ -91,25 +91,32 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
   }
 
   return <div className="space-y-5 text-start">
-    <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5" aria-label={t.title}>
-      <div className="flex min-w-0 items-center gap-4">
-        <Avatar name={form.name || user.name} src={form.avatarUrl || null} size={72} />
+    <section className="overflow-hidden rounded-2xl border border-[#d7e5da] bg-white shadow-sm" aria-label={t.title}>
+      <div className="relative h-28 overflow-hidden sm:h-40">
+        <img src="/profile-workshop-cover.webp" alt="" className="h-full w-full object-cover object-center"/>
+      </div>
+      <div className="px-4 pb-4 sm:px-6 sm:pb-5">
+      <div className="flex min-w-0 items-end gap-4">
+        <div className="relative -mt-9 shrink-0 rounded-full border-4 border-white bg-white shadow-sm sm:-mt-12">
+          <Avatar name={form.name || user.name} src={form.avatarUrl || null} size={88} />
+        </div>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5"><h2 className="text-base font-semibold text-zinc-900">{user.name}</h2>{identityStatus === "verified" && <VerifiedBadge size={24}/>}</div>
+          <div className="flex flex-wrap items-center gap-1.5"><h2 className="text-xl font-bold text-[#14432f] sm:text-2xl">{user.name}</h2>{identityStatus === "verified" && <VerifiedBadge size={24}/>}</div>
           <p className="mt-1 truncate text-[13px] text-stone-500" dir="ltr">{user.email}</p>
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-3 divide-x divide-x-reverse divide-stone-200 border-t border-stone-200 pt-4">
-        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-base font-semibold text-zinc-900"><Package size={18}/>{listingsCount}</p><p className="mt-1 text-xs text-stone-500">{t.listings}</p></div>
-        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-base font-semibold text-zinc-900"><CalendarDays size={18}/>{bookingsCount}</p><p className="mt-1 text-xs text-stone-500">{t.bookings}</p></div>
-        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-base font-semibold text-zinc-900"><Star size={18}/>{user.ratingAvg.toFixed(1)}</p><p className="mt-1 text-xs text-stone-500">{t.rating}</p></div>
+      <div className="mt-5 grid grid-cols-3 divide-x divide-x-reverse divide-[#c9ddce] rounded-xl bg-[#e8f3eb] py-3">
+        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-lg font-bold text-[#14432f]"><Package size={18}/>{listingsCount}</p><p className="mt-1 text-xs text-stone-500">{t.listings}</p></div>
+        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-lg font-bold text-[#14432f]"><CalendarDays size={18}/>{bookingsCount}</p><p className="mt-1 text-xs text-stone-500">{t.bookings}</p></div>
+        <div className="px-2 text-center"><p className="flex items-center justify-center gap-1.5 text-lg font-bold text-[#14432f]"><Star size={18}/>{user.ratingAvg.toFixed(1)}</p><p className="mt-1 text-xs text-stone-500">{t.rating}</p></div>
       </div>
       <div className="mt-4 border-t border-stone-100 pt-3"><button onClick={() => void logout()} disabled={logoutBusy} className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-stone-600 hover:text-zinc-900 disabled:opacity-60"><LogOut size={18}/>{t.logout}</button></div>
+      </div>
     </section>
 
-    <section className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+    <section className="rounded-2xl border border-[#d7e5da] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-emerald-50 text-[#14432f]"><ShieldCheck size={22}/></span><div><h2 className="text-base font-semibold text-zinc-900">{t.identity}</h2><p className="mt-1 text-[13px] leading-5 text-stone-500">{t.identityDesc}</p></div></div>
+        <div className="flex min-w-0 items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-emerald-50 text-[#14432f]"><ShieldCheck size={22}/></span><div><h2 className="text-lg font-bold text-[#14432f]">{t.identity}</h2><p className="mt-1 text-[13px] leading-5 text-stone-500">{t.identityDesc}</p></div></div>
         <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium", statusStyle)}>{identityStatus === "verified" ? <Check size={14}/> : identityStatus === "pending" ? <Clock3 size={14}/> : null}{statusText}</span>
       </div>
       {identityStatus === "verified" ? <p className="mt-3 text-xs text-stone-500">{t.verifiedDate}{user.identityReviewedAt ? ` · ${new Date(user.identityReviewedAt).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US")}` : ""}</p> : <div className="mt-3">
@@ -118,8 +125,8 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
       </div>}
     </section>
 
-    <section className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
-      <h2 className="mb-4 text-base font-semibold text-zinc-900">{t.personal}</h2>
+    <section className="rounded-2xl border border-[#d7e5da] bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="mb-5 border-b border-[#e2ece4] pb-4 text-lg font-bold text-[#14432f]">{t.personal}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <label><span className={label}>{t.name}</span><input className={field} value={form.name} onChange={(event) => update("name", event.target.value)}/></label>
         <label><span className={label}>{t.email}</span><input className={field + " bg-stone-50 text-stone-500"} value={user.email} readOnly dir="ltr"/></label>
@@ -130,10 +137,10 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
         <label className="sm:col-span-2"><span className={label}>{t.bio}</span><textarea className={field + " h-auto min-h-24 resize-y py-3"} value={form.bio} onChange={(event) => update("bio", event.target.value)} placeholder={t.bioPlaceholder}/></label>
       </div>
       {(msg || saveError) && <p role={saveError ? "alert" : "status"} className={cn("mt-4 rounded-lg px-3 py-2 text-sm", saveError ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-800")}>{saveError || msg}</p>}
-      <button onClick={() => void save()} disabled={!changed || saving} className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-[#14432f] px-5 text-sm font-medium text-white transition hover:bg-[#103a28] disabled:cursor-not-allowed disabled:bg-stone-300">{saving ? t.save + "…" : t.save}</button>
+      <button onClick={() => void save()} disabled={!changed || saving} className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-[#14432f] px-6 text-sm font-bold text-white transition hover:bg-[#103a28] disabled:cursor-not-allowed disabled:bg-stone-300">{saving ? t.save + "…" : t.save}</button>
     </section>
 
-    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 sm:px-5">
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d7e5da] bg-[#f1f7f2] px-5 py-4 shadow-sm sm:px-6">
       <div>
         <span className="text-sm font-medium text-zinc-800">{s.subscriptionPlan}</span>
         {effectivePro && user.subscriptionStartAt && user.subscriptionEndAt ? (
@@ -162,29 +169,29 @@ export function ProfileClient({ user, listingsCount, bookingsCount }: { user: Pr
         <Link href="/pricing" className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-[#14432f] px-4 font-bold text-white">{lang === "ar" ? "إرسال طلب جديد" : lang === "fr" ? "Envoyer une nouvelle demande" : "Submit a new request"}</Link>
       </section>
     )}
-    <section className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">
+    <section className="rounded-2xl border border-[#d7e5da] bg-white px-5 shadow-sm sm:px-6">
       <a href="/api/auth/google?next=/dashboard/profile" className="flex min-h-14 items-center gap-3 text-sm font-medium text-[#14432f]">
         <KeyRound size={18}/>{lang === "ar" ? "ربط حساب Google" : lang === "fr" ? "Associer un compte Google" : "Link Google account"}
       </a>
     </section>
 
-    <section id="settings" className="rounded-xl border border-stone-200 bg-white px-4 sm:px-5">
-      <h2 className="pb-2 pt-4 text-base font-semibold text-zinc-900">{t.settings}</h2>
-      {settings.map(({ href, icon: Icon, title, language }) => language ? <div key={title} id="language" className="flex min-h-14 items-center justify-between gap-3 border-t border-stone-100"><span className="flex items-center gap-3 text-sm font-medium text-zinc-800"><Icon size={18} className="text-stone-500"/>{title}</span><LangToggle compact/></div> : <Link key={title} href={href} className="flex min-h-14 items-center justify-between gap-3 border-t border-stone-100 text-sm font-medium text-zinc-800 hover:text-[#14432f]"><span className="flex items-center gap-3"><Icon size={18} className="text-stone-500"/>{title}</span><ChevronRight size={18} className="text-stone-400 rtl:rotate-180"/></Link>)}
+    <section id="settings" className="rounded-2xl border border-[#d7e5da] bg-white px-5 shadow-sm sm:px-6">
+      <h2 className="pb-2 pt-4 text-lg font-bold text-[#14432f]">{t.settings}</h2>
+      {settings.map(({ href, icon: Icon, title, language }) => language ? <div key={title} id="language" className="flex min-h-14 items-center justify-between gap-3 border-t border-stone-100"><span className="flex items-center gap-3 text-sm font-medium text-zinc-800"><Icon size={18} className="text-stone-500"/>{title}</span><LangToggle compact/></div> : <Link key={title} href={href} className="flex min-h-14 items-center justify-between gap-3 border-t border-stone-100 text-sm font-semibold text-[#14432f] hover:bg-[#f1f7f2]"><span className="flex items-center gap-3"><Icon size={18} className="text-stone-500"/>{title}</span><ChevronRight size={18} className="text-stone-400 rtl:rotate-180"/></Link>)}
     </section>
 
-    <section id="privacy" className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-zinc-900">{t.privacy}</h2>
+    <section id="privacy" className="rounded-2xl border border-[#d7e5da] bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="text-lg font-bold text-[#14432f]">{t.privacy}</h2>
       <p className="mt-2 text-[13px] leading-5 text-stone-600">{t.privacyInfo}</p>
     </section>
 
-    <section id="blocked" className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-zinc-900">{t.blocked}</h2>
+    <section id="blocked" className="rounded-2xl border border-[#d7e5da] bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="text-lg font-bold text-[#14432f]">{t.blocked}</h2>
       {blockedLoadError ? <p role="alert" className="mt-3 text-[13px] text-stone-600">{t.blockedError}</p> : blockedUsers.length === 0 ? <p className="mt-3 text-[13px] text-stone-500">{t.blockedEmpty}</p> : <ul className="mt-3 divide-y divide-stone-100">{blockedUsers.map((person) => <li key={person.id} className="flex min-h-14 items-center gap-3 py-2"><Avatar name={person.name} src={person.avatarUrl} size={36}/><span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-800">{person.name}</span><button type="button" disabled={unblocking === person.id} onClick={() => void unblock(person.id)} className="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 disabled:opacity-50">{unblocking === person.id ? "…" : t.unblock}</button></li>)}</ul>}
     </section>
 
-    <section id="danger" className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-zinc-900">{t.danger}</h2>
+    <section id="danger" className="rounded-2xl border border-[#d7e5da] bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="text-lg font-bold text-[#14432f]">{t.danger}</h2>
       <button type="button" disabled title={t.deleteUnavailable} className="mt-3 text-sm font-medium text-rose-700 opacity-70">{t.deleteAccount}</button>
     </section>
   </div>;

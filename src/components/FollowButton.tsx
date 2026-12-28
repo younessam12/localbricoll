@@ -74,7 +74,7 @@ export function FollowButton({
         disabled={busy}
         onClick={() => void toggle()}
         aria-pressed={following}
-        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-wait disabled:opacity-65 ${following ? "border border-emerald-200 bg-emerald-50 text-[#14432f]" : profileStyle ? "bg-[#c6e640] text-[#14432f] hover:bg-[#b9d735]" : "bg-[#14432f] text-white hover:bg-[#103624]"}`}
+        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-wait disabled:opacity-65 ${profileStyle ? (following ? "bg-[#134a33] text-white" : "bg-[#c6e640] text-[#134a33]") : following ? "border border-[#134a33] bg-white text-[#134a33]" : "bg-[#134a33] text-white"}`}
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : following ? <Check className="h-4 w-4" /> : <UserRoundPlus className="h-4 w-4" />}
         {busy ? text.followBusy : following ? text.unfollow : text.follow}

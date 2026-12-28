@@ -12,7 +12,11 @@ import { and, eq, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewEquipmentPage() {
+export default async function NewEquipmentPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const params = await searchParams;
+  const initialCategory = params.category && ["construction","agriculture","photography","events","household","transport"].includes(params.category)
+    ? params.category
+    : "construction";
   const user = await getCurrentUser();
   if (!user) redirect("/auth/login?next=/dashboard/equipment/new");
 
@@ -73,7 +77,7 @@ export default async function NewEquipmentPage() {
             : "املأ تفاصيل المعدة وحدد أسعارك، أو دع الذكاء الاصطناعي يقترحها"
         }
       />
-      <EquipmentForm initial={null} />
+      <EquipmentForm initial={null} initialCategory={initialCategory} />
     </div>
   );
 }

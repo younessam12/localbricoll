@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, Check, Clock3, MapPin, MessageCircle, ShieldCheck, Share2, Star, UserRoundCheck, UsersRound } from "lucide-react";
+import { CalendarDays, Check, Clock3, MapPin, MessageCircle, Pencil, Settings, ShieldCheck, Share2, Star } from "lucide-react";
 import { Avatar } from "./Media";
 import { FollowButton, FollowerCount } from "./FollowButton";
 import { useLang } from "./LanguageProvider";
@@ -18,9 +18,9 @@ type Props = {
 };
 
 const copy = {
-  fr: { verified: "Identité vérifiée", pro: "Pro Owner", available: "Disponible maintenant", joined: "Membre depuis", follow: "Suivre", message: "Message", trust: "Confiance", rating: "Note", completed: "Locations terminées", followers: "Abonnés", following: "Abonnements", equipment: "Matériel à louer", reserve: "Réserver", today: "Disponible aujourd’hui", calendar: "Disponibilités cette semaine", free: "Dispo", full: "Complet", about: "À propos", reviews: "Avis récents", checked: "Location vérifiée", all: "Tout voir", empty: "Aucun matériel disponible pour le moment.", copied: "Lien copié", profile: "Profil vérifié par LocalBrico" },
-  ar: { verified: "هوية موثقة", pro: "مالك محترف", available: "متاح الآن", joined: "عضو منذ", follow: "متابعة", message: "رسالة", trust: "الثقة", rating: "التقييم", completed: "كراءات مكتملة", followers: "المتابعون", following: "يتابع", equipment: "المعدات للكراء", reserve: "احجز", today: "متاح اليوم", calendar: "التوفر هذا الأسبوع", free: "متاح", full: "مكتمل", about: "نبذة", reviews: "آخر التقييمات", checked: "كراء موثق", all: "شوف الكل", empty: "ما كايناش معدات متاحة دابا.", copied: "تنسخ الرابط", profile: "بروفايل موثق من LocalBrico" },
-  en: { verified: "Verified ID", pro: "Pro Owner", available: "Available now", joined: "Member since", follow: "Follow", message: "Message", trust: "Trust", rating: "Rating", completed: "Completed rentals", followers: "Followers", following: "Following", equipment: "Equipment for rent", reserve: "Reserve", today: "Available today", calendar: "Availability this week", free: "Available", full: "Full", about: "About", reviews: "Recent reviews", checked: "Verified rental", all: "View all", empty: "No equipment available yet.", copied: "Link copied", profile: "Profile verified by LocalBrico" },
+  fr: { verified: "Identité vérifiée", pro: "Pro Owner", available: "Disponible maintenant", joined: "Membre depuis", follow: "Suivre", message: "Message", edit: "Modifier le profil", shareProfile: "Partager mon profil", trust: "Confiance", rating: "Note", completed: "Locations terminées", followers: "Abonnés", following: "Abonnements", equipment: "Matériel à louer", reserve: "Réserver", today: "Disponible aujourd’hui", calendar: "Disponibilités cette semaine", free: "Dispo", full: "Complet", about: "À propos", reviews: "Avis récents", checked: "Location vérifiée", all: "Tout voir", empty: "Aucun matériel disponible pour le moment.", copied: "Lien copié", profile: "Profil vérifié par LocalBrico" },
+  ar: { verified: "هوية موثقة", pro: "مالك محترف", available: "متاح الآن", joined: "عضو منذ", follow: "متابعة", message: "رسالة", edit: "بدّل البروفايل", shareProfile: "شارك بروفايلي", trust: "الثقة", rating: "التقييم", completed: "كراءات مكتملة", followers: "المتابعون", following: "يتابع", equipment: "المعدات للكراء", reserve: "احجز", today: "متاح اليوم", calendar: "التوفر هذا الأسبوع", free: "متاح", full: "مكتمل", about: "نبذة", reviews: "آخر التقييمات", checked: "كراء موثق", all: "شوف الكل", empty: "ما كايناش معدات متاحة دابا.", copied: "تنسخ الرابط", profile: "بروفايل موثق من LocalBrico" },
+  en: { verified: "Verified ID", pro: "Pro Owner", available: "Available now", joined: "Member since", follow: "Follow", message: "Message", edit: "Edit profile", shareProfile: "Share my profile", trust: "Trust", rating: "Rating", completed: "Completed rentals", followers: "Followers", following: "Following", equipment: "Equipment for rent", reserve: "Reserve", today: "Available today", calendar: "Availability this week", free: "Available", full: "Full", about: "About", reviews: "Recent reviews", checked: "Verified rental", all: "View all", empty: "No equipment available yet.", copied: "Link copied", profile: "Profile verified by LocalBrico" },
 };
 
 export function PublicProfile({ person, visitorId, following, followers, followingCount, completed, average, listings, days, reviews }: Props) {
@@ -51,14 +51,29 @@ export function PublicProfile({ person, visitorId, following, followers, followi
           {days[0] && !days[0].full && listings.length > 0 && <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#e1f2e5] px-2.5 py-1 text-xs font-bold text-[#146c3c]"><span className="h-2 w-2 rounded-full bg-[#219653]"/>{t.available}</span>}
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-stone-600"><MapPin size={15} className="text-[#26834e]"/>{person.city && cityLabel(person.city, lang)}{person.city && " · "}{t.joined} {joined}</p>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:pb-1">
-          {visitorId !== person.id && <><FollowButton userId={person.id} initialFollowing={following} initialFollowerCount={followers} profileStyle/>
-            <Link href={`/dashboard/messages?with=${person.id}&from=${encodeURIComponent("/users/" + person.id)}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white"><MessageCircle size={18}/>{t.message}</Link></>}
-          <button type="button" aria-label="Share" onClick={async () => {
-            try { if (navigator.share) await navigator.share({ title: person.name, url: location.href });
-              else { await navigator.clipboard.writeText(location.href); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } } catch { }
-          }} className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] bg-white text-[#14432f]"><Share2 size={18}/></button>
-          {copied && <span role="status" className="text-xs">{t.copied}</span>}
+        <div className="w-full sm:w-auto sm:pb-1">
+          <div className="mb-2 flex justify-end gap-2">
+            <button type="button" aria-label="Share" onClick={async () => {
+              try { if (navigator.share) await navigator.share({ title: person.name, url: location.href });
+                else { await navigator.clipboard.writeText(location.href); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } } catch { }
+            }} className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] bg-white text-[#134a33]"><Share2 size={18}/></button>
+            {visitorId === person.id && <Link href="/dashboard/profile#settings" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] bg-white text-[#134a33]"><Settings size={20}/></Link>}
+          </div>
+          {visitorId === person.id ? (
+            <div className="grid grid-cols-2 gap-2">
+              <Link href="/dashboard/profile" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#c6e640] px-3 text-sm font-bold text-[#134a33]"><Pencil size={18}/>{t.edit}</Link>
+              <button type="button" onClick={async () => {
+                try { if (navigator.share) await navigator.share({ title: person.name, url: location.href });
+                  else { await navigator.clipboard.writeText(location.href); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } } catch { }
+              }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#134a33] px-3 text-sm font-bold text-white"><Share2 size={18}/>{t.shareProfile}</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="[&>div>button]:w-full [&>div>button]:px-3"><FollowButton userId={person.id} initialFollowing={following} initialFollowerCount={followers} profileStyle/></div>
+              <Link href={`/dashboard/messages?with=${person.id}&from=${encodeURIComponent("/users/" + person.id)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#134a33] px-3 text-sm font-bold text-white"><MessageCircle size={18}/>{t.message}</Link>
+            </div>
+          )}
+          {copied && <span role="status" className="mt-1 block text-end text-xs">{t.copied}</span>}
         </div>
       </section>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,2.15fr)_minmax(280px,1fr)] lg:items-start">

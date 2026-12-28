@@ -36,14 +36,14 @@ type AiSuggestion = {
   factors: Array<{ label: string; impact: number; detail: string }>;
 };
 
-export function EquipmentForm({ initial }: { initial: Initial }) {
+export function EquipmentForm({ initial, initialCategory }: { initial: Initial; initialCategory?: string }) {
   const { lang } = useLang();
   const router = useRouter();
   const editing = !!initial?.id;
   const [form, setForm] = useState({
     title: initial?.title ?? "",
     description: initial?.description ?? "",
-    category: initial?.category ?? "construction",
+    category: initial?.category ?? initialCategory ?? "construction",
     subcategory: initial?.subcategory ?? "",
     city: initial?.city ?? "الدار البيضاء",
     address: initial?.address ?? "",
