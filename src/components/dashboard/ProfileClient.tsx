@@ -42,19 +42,19 @@ export function ProfileClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl pb-8">
-      <section className="overflow-hidden rounded-b-2xl bg-white sm:rounded-2xl sm:border sm:border-[#dce7df]">
-        <div className="h-32 overflow-hidden sm:h-44">
+    <div dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto w-full max-w-4xl px-3 pb-6 pt-3 sm:px-6 sm:pt-6">
+      <section className="overflow-hidden rounded-2xl border border-[#dce7df] bg-white">
+        <div className="h-24 overflow-hidden sm:h-36">
           <img src="/profile-workshop-cover.webp" alt="" className="h-full w-full object-cover object-center" />
         </div>
-        <div className="px-4 pb-4">
-          <div className="-mt-12 flex items-end gap-3 sm:-mt-14">
+        <div className="px-3 pb-3 sm:px-5 sm:pb-4">
+          <div className="-mt-8 flex items-end gap-2.5 sm:-mt-12 sm:gap-4">
             <div className="shrink-0 rounded-full border-4 border-white bg-white">
-              <Avatar name={user.name} src={user.avatarUrl} size={104} className="sm:!h-28 sm:!w-28" />
+              <Avatar name={user.name} src={user.avatarUrl} size={72} className="sm:!h-24 sm:!w-24" />
             </div>
             <div className="min-w-0 flex-1 pb-1">
               <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-xl font-black text-[#134a33] sm:text-2xl">{user.name}</h1>
+                <h1 className="truncate text-lg font-black text-[#134a33] sm:text-2xl">{user.name}</h1>
                 {user.identityStatus === "verified" && <VerifiedBadge size={20} />}
               </div>
               {reviews.length > 0 && <p className="mt-1 flex items-center gap-1 text-sm font-bold text-[#134a33]">
@@ -62,9 +62,12 @@ export function ProfileClient({
                 {user.ratingAvg.toFixed(1)} <span className="font-medium text-stone-500">{copy.rating}</span>
               </p>}
             </div>
+            <Link href="/dashboard/settings" aria-label={copy.settings} className="mb-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#dce7df] text-[#134a33]">
+              <Settings size={18} />
+            </Link>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 divide-x divide-[#dce7df] rounded-xl border border-[#dce7df] py-3 text-center rtl:divide-x-reverse">
+          <div className="mt-3 grid grid-cols-3 divide-x divide-[#dce7df] rounded-xl border border-[#dce7df] py-2 text-center rtl:divide-x-reverse">
             <div><p className="text-lg font-black text-[#134a33]">{listings.length}</p><p className="mt-1 text-xs text-stone-500">{copy.listings}</p></div>
             <div><p className="text-lg font-black text-[#134a33]">{followers}</p><p className="mt-1 text-xs text-stone-500">{copy.followers}</p></div>
             <div><p className="text-lg font-black text-[#134a33]">{following}</p><p className="mt-1 text-xs text-stone-500">{copy.following}</p></div>
@@ -79,15 +82,10 @@ export function ProfileClient({
             </button>
           </div>
           {copied && <p role="status" className="mt-2 text-center text-xs font-bold text-[#134a33]">{lang === "fr" ? "Lien copié" : lang === "en" ? "Link copied" : "تم نسخ الرابط"}</p>}
-          <div className="mt-3 flex justify-end">
-            <Link href="/dashboard/settings" aria-label={copy.settings} className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] text-[#134a33]">
-              <Settings size={20} />
-            </Link>
-          </div>
         </div>
       </section>
 
-      <section className="mt-5">
+      <section className="mt-4">
         <div className="grid grid-cols-3 border-b border-[#dce7df]">
           {([
             ["listings", copy.listings],
@@ -99,9 +97,9 @@ export function ProfileClient({
         </div>
         {tab === "listings" && (
           listings.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{listings.map((listing) => (
-            <Link key={listing.id} href={`/equipment/${listing.id}`} className="flex gap-3 rounded-2xl border border-[#dce7df] bg-white p-3">
-              {listing.image && <img src={listing.image} alt="" className="h-24 w-24 rounded-xl object-cover" />}
-              <div className="min-w-0 flex-1"><h2 className="font-extrabold text-[#134a33]">{listing.title}</h2><p className="mt-1 text-xs text-stone-500">{listing.city}</p><p className="mt-3 text-lg font-black text-[#134a33]">{listing.price} MAD</p></div>
+            <Link key={listing.id} href={`/equipment/${listing.id}`} className="flex min-w-0 items-center gap-3 rounded-xl border border-[#dce7df] bg-white p-2.5">
+              {listing.image && <img src={listing.image} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-20 sm:w-20" />}
+              <div className="min-w-0 flex-1"><h2 className="truncate text-sm font-extrabold text-[#134a33]">{listing.title}</h2><p className="mt-1 truncate text-xs text-stone-500">{listing.city}</p><p className="mt-1 text-base font-black text-[#134a33]">{listing.price} MAD</p></div>
             </Link>
           ))}</div> : <div className="mt-5 text-center text-sm text-stone-500">{copy.empty}</div>
         )}

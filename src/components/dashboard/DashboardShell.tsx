@@ -220,7 +220,7 @@ export function DashboardShell({
   if (["/dashboard/profile", "/dashboard/profile/edit", "/dashboard/settings"].includes(pathname)) {
     return <div dir={t.dir} className="min-h-screen bg-[#fafaf9]">
       {pathname === "/dashboard/profile" && <header className="flex h-16 items-center border-b border-[#dce7df] bg-white px-4 sm:px-8"><Link href="/"><Logo /></Link></header>}
-      <main>{children}</main>
+      <div>{children}</div>
     </div>;
   }
 

@@ -36,7 +36,7 @@ export function EditProfileClient({ user }: { user: { name: string; phone: strin
   const field = "h-12 w-full rounded-xl border border-[#dce7df] px-3.5 text-sm outline-none focus:border-[#134a33]";
 
   return (
-    <div className="-m-4 min-h-[calc(100dvh-64px)] bg-white pb-10 sm:-m-7" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className="min-h-screen bg-white pb-6" dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="sticky top-0 z-20 border-b border-[#dce7df] bg-white px-4 py-3">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <button type="button" onClick={() => router.push("/dashboard/profile")} className="grid h-10 w-10 place-items-center text-[#134a33]" aria-label="Back"><ArrowLeft size={24}/></button>

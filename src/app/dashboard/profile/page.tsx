@@ -22,7 +22,7 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <div className="-m-4 sm:-m-7">
+    <div>
       <ProfileClient
         user={{
           id: user.id,
