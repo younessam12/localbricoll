@@ -1,0 +1,74 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Bell, Ban, CalendarDays, ChevronRight, Globe2, KeyRound, LockKeyhole, LogOut, Phone, ShieldCheck, UserRound, Eye } from "lucide-react";
+import { useLang } from "@/components/LanguageProvider";
+
+export function SettingsClient({ user }: { user: { name: string; phone: string | null; city: string | null; identityStatus: string } }) {
+  const router = useRouter();
+  const { lang, t } = useLang();
+  const fr = lang === "fr";
+  const en = lang === "en";
+  const text = fr
+    ? { title: "Paramètres", intro: "Gérez votre compte et vos préférences", account: "Mon compte", personal: "Informations personnelles", phoneCity: "Numéro et ville", verified: "Vérifié", activity: "Activité", viewed: "Qui a vu mon profil", bookings: "Mes réservations", following: "Mes abonnements", preferences: "Préférences", notifications: "Notifications", language: "Langue", privacy: "Confidentialité", security: "Sécurité", password: "Changer le mot de passe", blocked: "Comptes bloqués", logout: "Se déconnecter", delete: "Supprimer mon compte" }
+    : en
+      ? { title: "Settings", intro: "Manage your account and preferences", account: "My account", personal: "Personal information", phoneCity: "Phone and city", verified: "Verified", activity: "Activity", viewed: "Who viewed my profile", bookings: "My bookings", following: "My subscriptions", preferences: "Preferences", notifications: "Notifications", language: "Language", privacy: "Privacy", security: "Security", password: "Change password", blocked: "Blocked accounts", logout: "Log out", delete: "Delete my account" }
+      : { title: "الإعدادات", intro: "دير حسابك والتفضيلات ديالك", account: "حسابي", personal: "المعلومات الشخصية", phoneCity: "الرقم والمدينة", verified: "موثق", activity: "النشاط", viewed: "شنو شاف بروفايلي", bookings: "الحجوزات ديالي", following: "المتابعين", preferences: "التفضيلات", notifications: "الإشعارات", language: "اللغة", privacy: "الخصوصية", security: "الأمان", password: "بدل كلمة المرور", blocked: "الحسابات المحظورة", logout: "تسجيل الخروج", delete: "حذف الحساب" };
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  }
+
+  const Row = ({ href, icon: Icon, label, value }: { href: string; icon: typeof UserRound; label: string; value?: string }) => (
+    <Link href={href} className="flex min-h-[72px] items-center gap-4 border-t border-[#e6ece8] px-4 first:border-t-0">
+      <Icon size={21} className="shrink-0 text-[#134a33]" strokeWidth={1.8} />
+      <div className="min-w-0 flex-1"><p className="text-base font-semibold text-zinc-900">{label}</p>{value && <p className="mt-1 truncate text-sm text-stone-500">{value}</p>}</div>
+      {user.identityStatus === "verified" && label === text.personal ? <span className="mr-1 inline-flex items-center gap-1 rounded-full border border-[#bfe1cb] bg-[#edf8f1] px-2.5 py-1 text-xs font-bold text-[#134a33]">{text.verified}<ShieldCheck size={14}/></span> : null}
+      <ChevronRight size={20} className="shrink-0 text-stone-400 rtl:rotate-180" />
+    </Link>
+  );
+
+  return (
+    <div className="-m-4 min-h-[calc(100dvh-64px)] bg-white pb-10 sm:-m-7" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <header className="sticky top-0 z-20 border-b border-[#dce7df] bg-white px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <button type="button" onClick={() => router.push("/dashboard/profile")} aria-label="Back" className="grid h-10 w-10 place-items-center text-[#134a33]"><ArrowLeft size={24}/></button>
+          <span className="text-lg font-black text-[#134a33]">{text.title}</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-4 pb-6 pt-7 sm:px-6">
+        <h1 className="text-4xl font-black text-[#134a33]">{text.title}</h1>
+        <p className="mt-2 text-lg text-stone-500">{text.intro}</p>
+
+        <section className="mt-8"><h2 className="mb-3 text-lg font-bold text-stone-500">{text.account}</h2><div className="overflow-hidden rounded-2xl border border-[#dce7df]">
+          <Row href="/dashboard/profile/edit" icon={UserRound} label={text.personal} value={user.name} />
+          <Row href="/dashboard/profile/edit" icon={Phone} label={text.phoneCity} value={`${user.phone ? user.phone : "—"} · ${user.city ? user.city : "—"}`} />
+          <Row href="/verify-identity" icon={ShieldCheck} label={fr ? "Vérification d’identité" : en ? "Identity verification" : "توثيق الهوية"} value={text.verified} />
+        </div></section>
+
+        <section className="mt-8"><h2 className="mb-3 text-lg font-bold text-stone-500">{text.activity}</h2><div className="overflow-hidden rounded-2xl border border-[#dce7df]">
+          <Row href="/dashboard/profile" icon={Eye} label={text.viewed} />
+          <Row href="/dashboard/bookings" icon={CalendarDays} label={text.bookings} />
+          <Row href="/users" icon={UserRound} label={text.following} />
+        </div></section>
+
+        <section className="mt-8"><h2 className="mb-3 text-lg font-bold text-stone-500">{text.preferences}</h2><div className="overflow-hidden rounded-2xl border border-[#dce7df]">
+          <Row href="/notifications" icon={Bell} label={text.notifications} />
+          <Row href="/dashboard/settings#language" icon={Globe2} label={text.language} value={fr ? "Français" : en ? "English" : "العربية"} />
+          <Row href="/dashboard/settings#privacy" icon={LockKeyhole} label={text.privacy} />
+        </div></section>
+
+        <section className="mt-8"><h2 className="mb-3 text-lg font-bold text-stone-500">{text.security}</h2><div className="overflow-hidden rounded-2xl border border-[#dce7df]">
+          <Row href="/auth/forgot-password" icon={KeyRound} label={text.password} />
+          <Row href="/dashboard/profile/edit#blocked" icon={Ban} label={text.blocked} />
+        </div></section>
+
+        <button type="button" onClick={() => void logout()} className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border-2 border-[#134a33] text-base font-bold text-[#134a33]"><LogOut size={20}/>{text.logout}</button>
+        <button type="button" disabled className="mt-5 block w-full text-center text-base font-bold text-red-600 disabled:opacity-100">{text.delete}</button>
+      </main>
+    </div>
+  );
+}

@@ -57,11 +57,11 @@ export function PublicProfile({ person, visitorId, following, followers, followi
               try { if (navigator.share) await navigator.share({ title: person.name, url: location.href });
                 else { await navigator.clipboard.writeText(location.href); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } } catch { }
             }} className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] bg-white text-[#134a33]"><Share2 size={18}/></button>
-            {visitorId === person.id && <Link href="/dashboard/profile#settings" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] bg-white text-[#134a33]"><Settings size={20}/></Link>}
+            {visitorId === person.id && <Link href="/dashboard/settings" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl border border-[#dce7df] bg-white text-[#134a33]"><Settings size={20}/></Link>}
           </div>
           {visitorId === person.id ? (
             <div className="grid grid-cols-2 gap-2">
-              <Link href="/dashboard/profile" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#c6e640] px-3 text-sm font-bold text-[#134a33]"><Pencil size={18}/>{t.edit}</Link>
+              <Link href="/dashboard/profile/edit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#c6e640] px-3 text-sm font-bold text-white"><Pencil size={18}/>{t.edit}</Link>
               <button type="button" onClick={async () => {
                 try { if (navigator.share) await navigator.share({ title: person.name, url: location.href });
                   else { await navigator.clipboard.writeText(location.href); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } } catch { }
