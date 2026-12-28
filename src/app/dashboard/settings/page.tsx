@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const user = (await getCurrentUser())!;
-  return <SettingsClient user={{ name: user.name, phone: user.phone, city: user.city, identityStatus: user.identityStatus }} />;
+  return <SettingsClient user={{ id: user.id, name: user.name, phone: user.phone, city: user.city, identityStatus: user.identityStatus }} />;
 }

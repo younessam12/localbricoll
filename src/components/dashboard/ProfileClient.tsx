@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Heart, MessageSquare, Pencil, Settings, Share2, Star } from "lucide-react";
+import { Pencil, Settings, Share2, Star } from "lucide-react";
 import { Avatar } from "@/components/Media";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useLang } from "@/components/LanguageProvider";
@@ -14,11 +14,15 @@ export function ProfileClient({
   listings,
   followers,
   following,
+  reviews,
+  favorites,
 }: {
   user: { id: string; name: string; avatarUrl: string | null; ratingAvg: number; identityStatus: string };
   listings: Listing[];
   followers: number;
   following: number;
+  reviews: Array<{ id: string; name: string; rating: number; comment: string }>;
+  favorites: Listing[];
 }) {
   const { lang } = useLang();
   const [tab, setTab] = useState<"listings" | "reviews" | "favorites">("listings");
@@ -53,10 +57,10 @@ export function ProfileClient({
                 <h1 className="truncate text-xl font-black text-[#134a33] sm:text-2xl">{user.name}</h1>
                 {user.identityStatus === "verified" && <VerifiedBadge size={20} />}
               </div>
-              <p className="mt-1 flex items-center gap-1 text-sm font-bold text-[#134a33]">
+              {reviews.length > 0 && <p className="mt-1 flex items-center gap-1 text-sm font-bold text-[#134a33]">
                 <Star size={16} className="fill-[#ffb000] text-[#ffb000]" />
                 {user.ratingAvg.toFixed(1)} <span className="font-medium text-stone-500">{copy.rating}</span>
-              </p>
+              </p>}
             </div>
           </div>
 
@@ -67,7 +71,7 @@ export function ProfileClient({
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link href="/dashboard/profile/edit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#c6e640] px-3 text-sm font-extrabold text-white">
+            <Link href="/dashboard/profile/edit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#a6bd24] px-3 text-sm font-extrabold text-white">
               <Pencil size={18} />{copy.edit}
             </Link>
             <button type="button" onClick={() => void shareProfile()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#134a33] px-3 text-sm font-extrabold text-white">
@@ -101,8 +105,19 @@ export function ProfileClient({
             </Link>
           ))}</div> : <div className="mt-5 text-center text-sm text-stone-500">{copy.empty}</div>
         )}
-        {tab === "reviews" && <div className="mt-5 flex items-center justify-center gap-2 text-sm text-stone-500"><MessageSquare size={18}/>{copy.noReviews}</div>}
-        {tab === "favorites" && <Link href="/dashboard/favorites" className="mt-5 flex min-h-14 items-center justify-center gap-2 rounded-xl border border-[#dce7df] text-sm font-bold text-[#134a33]"><Heart size={18}/>{copy.noFavorites}</Link>}
+        {tab === "reviews" && (reviews.length ? <div className="mt-4 space-y-3">{reviews.map((review) => (
+          <article key={review.id} className="rounded-2xl border border-[#dce7df] bg-white p-4">
+            <div className="flex flex-wrap items-center gap-2"><strong className="text-[#134a33]">{review.name}</strong>
+              <span className="flex text-[#ffb000]">{Array.from({ length: Math.max(0, Math.min(5, review.rating)) }, (_, i) => <Star key={i} size={15} fill="currentColor"/>)}</span></div>
+            <p className="mt-2 text-sm text-stone-700">{review.comment}</p>
+          </article>
+        ))}</div> : <p className="mt-5 text-center text-sm text-stone-500">{copy.noReviews}</p>)}
+        {tab === "favorites" && (favorites.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{favorites.map((listing) => (
+          <Link key={listing.id} href={`/equipment/${listing.id}`} className="flex gap-3 rounded-2xl border border-[#dce7df] bg-white p-3">
+            {listing.image && <img src={listing.image} alt="" className="h-24 w-24 rounded-xl object-cover"/>}
+            <div className="min-w-0"><h2 className="font-extrabold text-[#134a33]">{listing.title}</h2><p className="mt-1 text-xs text-stone-500">{listing.city}</p><p className="mt-3 font-bold text-[#134a33]">{listing.price} MAD</p></div>
+          </Link>
+        ))}</div> : <p className="mt-5 text-center text-sm text-stone-500">{copy.noFavorites}</p>)}
       </section>
     </div>
   );
