@@ -5,6 +5,53 @@
   gap: 28px 36px;
   padding: 82px 0 12px;
 }
+.accountCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+.accountCard {
+  --bank: #14432f;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--bank);
+  color: white;
+  text-align: start;
+  box-shadow: 0 5px 14px #163b2620;
+  transition: transform .3s ease, box-shadow .3s ease;
+  animation: slideIntoPocket .8s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.accountCard[data-method="cih-bank"] { --bank: #0055a4; }
+.accountCard[data-method="soge"] { --bank: #bd1832; }
+.accountCard[data-method="wafacash"] { --bank: #a8490b; }
+.accountCard[data-method="cash-plus"] { --bank: #67439a; }
+.accountCard[data-method="simple"] { --bank: #006c72; }
+.accountCard:hover, .accountCard:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px #163b2630;
+}
+.accountCard[aria-pressed="true"] { border-color: #c6e640; }
+.accountHeading { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.bankLogo { width: 38px; height: 30px; padding: 3px; border-radius: 6px; background: white; object-fit: contain; }
+.accountHolder small, .accountHolder b { display: block; }
+.accountHolder small { font-size: 11px; opacity: .85; }
+.accountHolder b { margin-top: 2px; font-size: 14px; }
+.accountNumber {
+  display: block;
+  padding-top: 9px;
+  border-top: 1px dashed #ffffff80;
+  font: 600 13px ui-monospace, monospace;
+  overflow-wrap: anywhere;
+  text-align: start;
+  unicode-bidi: isolate;
+}
 .wallet {
   position: relative;
   width: min(280px, 100%);
@@ -77,5 +124,5 @@
   .wallets { row-gap: 86px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card, .wallet { animation: none; transition: none; }
+  .card, .wallet, .accountCard { animation: none; transition: none; }
 }

@@ -21,6 +21,8 @@ import {
   Wrench,
 } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
+import { SubscriptionPricing } from "@/components/SubscriptionPricing";
+import { getSiteConfig } from "@/lib/site-config";
 import { SearchBar } from "@/components/SearchBar";
 import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
 import { CategoryChips } from "@/components/CategoryChips";
@@ -75,6 +77,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = copy[lang];
   const isFr = lang === "fr";
   const isEn = lang === "en";
+  const now = new Date();
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
   const countMap = new Map(catCounts.map((c) => [c.category, c.n]));
   const dbTestimonials = latestReviews.filter((r) => r.rating >= 4).slice(0, 3);
@@ -97,50 +100,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     household: { en: "Tools for work and repairs", fr: "Outillage pro et bricolage", ar: "أدوات الورش والإصلاح" },
     transport: { en: "Vans, trucks and trailers", fr: "Utilitaires et camions", ar: "شاحنات ومركبات النقل" },
   };
-  const packageCards = [
-    {
-      id: "free",
-      name: isEn ? "Free" : isFr ? "Gratuit" : "مجاني",
-      desc: isEn ? "Ideal for beginners" : isFr ? "Idéal pour débuter" : "مثالي للمبتدئين",
-      price: "0",
-      unit: isEn ? "MAD" : isFr ? "MAD" : "درهم",
-      features: isEn
-        ? ["One active ad", "10% commission on every rental", "Basic booking calendar", "Email support"]
-        : isFr
-          ? ["Une annonce active", "10 % de commission par location", "Calendrier de réservation de base", "Support par email"]
-          : ["إعلان واحد نشط", "عمولة 10% على كل عملية كراء", "تقويم أساسي للحجوزات", "دعم عبر البريد الإلكتروني"],
-      link: "/auth/register",
-      highlight: false,
-    },
-    {
-      id: "pro",
-      name: "Pro",
-      desc: isEn ? "For active equipment owners" : isFr ? "Pour les propriétaires actifs" : "لأصحاب المعدات النشطين",
-      price: "99",
-      unit: isEn ? "MAD / City" : isFr ? "MAD / ville" : "درهم / المدينة",
-      features: isEn
-        ? ["Unlimited ads", "7% reduced commission", "Reliable Pro badge", "One featured ad each month", "Advanced reports and analytics"]
-        : isFr
-          ? ["Annonces illimitées", "Commission réduite à 7%", "Badge Pro vérifié", "Une annonce mise en avant par mois", "Rapports et analyses avancés"]
-          : ["إعلانات غير محدودة", "عمولة مخفّضة 7%", "شارة Pro موثوقة", "إعلان مميز واحد كل شهر", "تقارير وتحليلات متقدمة"],
-      link: "/pricing?plan=1",
-      highlight: true,
-    },
-    {
-      id: "business",
-      name: isEn ? "Business" : isFr ? "Entreprise" : "Business",
-      desc: isEn ? "For companies and institutions" : isFr ? "Pour les entreprises et institutions" : "للشركات والمؤسسات",
-      price: "299",
-      unit: isEn ? "MAD / City" : isFr ? "MAD / ville" : "درهم / المدينة",
-      features: isEn
-        ? ["All Pro benefits", "5% reduced commission", "5 featured ads each month", "Team control panel", "Dedicated account manager", "24/7 priority support"]
-        : isFr
-          ? ["Tous les avantages Pro", "Commission réduite à 5%", "5 annonces mises en avant par mois", "Panneau de contrôle équipe", "Gestionnaire de compte dédié", "Support prioritaire 24/7"]
-          : ["كل مزايا Pro", "عمولة مخفّضة 5%", "5 إعلانات مميزة كل شهر", "لوحة تحكم للفريق", "مدير حساب مخصص", "دعم أولوي 24/7"],
-      link: "/pricing?plan=1",
-      highlight: false,
-    },
-  ];
+
 
   return (
     <SiteShell>
@@ -348,32 +308,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* ───────────── Pricing ───────────── */}
       <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-black uppercase tracking-[.18em] text-[#d96827]">{isEn ? "Clear packages" : isFr ? "Offres claires" : "باقات واضحة"}</span>
-            <h2 className="mt-2 text-2xl font-black leading-tight text-[#183b2a] sm:text-4xl">{isEn ? "Packages suitable for individuals and businesses" : isFr ? "Des offres adaptées aux particuliers et aux entreprises" : "باقات مناسبة للأفراد والشركات"}</h2>
-            <p className="mt-2 text-sm leading-6 text-[#6f7d77] sm:text-base">{isEn ? "Start for free and choose the package based on the amount of equipment and bookings you have." : isFr ? "Commencez gratuitement et choisissez l’offre selon le nombre d’équipements et de réservations." : "ابدأ مجاناً واختر الباقة حسب عدد المعدات والحجوزات لديك."}</p>
-          </div>
-          <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {packageCards.map((plan) => (
-            <article key={plan.id} className={`relative flex min-h-[360px] flex-col rounded-xl border px-5 py-5 transition-shadow duration-200 sm:px-6 ${plan.highlight ? "border-[#91aaa0] bg-[#eef4ef] shadow-[0_14px_28px_-24px_rgba(20,67,47,.55)] lg:-translate-y-2" : "border-[#dfe5e2] bg-white/75 shadow-[0_10px_24px_-26px_rgba(20,67,47,.45)]"}`}>
-              {plan.highlight && <span className="absolute -top-3 start-5 rounded-md bg-[#d66f2d] px-3 py-1 text-[10px] font-black text-white shadow-sm">{isEn ? "Most in Demand" : isFr ? "Le plus demandé" : "الأكثر طلباً"}</span>}
-              <h3 className="text-lg font-black text-[#183b2a]">{plan.name}</h3>
-              <p className="mt-1 text-xs font-medium text-[#7d8984] sm:text-sm">{plan.desc}</p>
-              <div className="mt-5 flex min-h-14 items-baseline justify-end gap-2 border-b border-[#dde6e1] pb-4">
-                {plan.unit && <span className="text-xs font-bold text-[#718078]">{plan.unit}</span>}
-                <span className="text-4xl font-black tracking-tight text-[#183b2a]">{plan.price}</span>
-              </div>
-              <ul className="mt-5 flex-1 space-y-2.5">
-                {plan.features.map((feature) => <li key={feature} className="flex items-center gap-2 text-xs font-medium leading-5 text-[#65736d] sm:text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#21834f]" /><span>{feature}</span></li>)}
-              </ul>
-              <Link href={plan.link} className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2.5 text-center text-sm font-extrabold transition-colors ${plan.highlight ? "bg-[#214f3b] text-white hover:bg-[#173e2e]" : "border border-[#b9c6bf] bg-transparent text-[#214f3b] hover:border-[#214f3b] hover:bg-white"}`}>
-                {isEn ? (plan.id === "free" ? "Start for free" : `Subscribe to ${plan.name}`) : isFr ? (plan.id === "free" ? "Commencer gratuitement" : `S’abonner à ${plan.name}`) : (plan.id === "free" ? "ابدأ مجاناً" : `اشترك في ${plan.name}`)}
-              </Link>
-            </article>
-          ))}
-          </div>
-        </div>
+        <SubscriptionPricing embedded
+          currentPlan={user?.plan === "pro" && user.subscriptionStatus === "active" && !!user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime() ? "pro" : "free"}
+          planPrices={(await getSiteConfig()).planPrices} isLoggedIn={Boolean(user)} initialPlan={null} />
       </section>
 
       {/* ───────────── Testimonials (Moroccan Users) ───────────── */}

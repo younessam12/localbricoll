@@ -8,7 +8,7 @@ import { Check, Copy, Crown, LoaderCircle, Sparkles } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import type { PlanPrices } from "@/lib/site-config-shared";
 
-export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLoggedIn, initialPlan }: { currentPlan: "free" | "pro"; planPrices: PlanPrices; isLoggedIn: boolean; initialPlan: 1 | 3 | 6 | 12 | null }) {
+export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLoggedIn, initialPlan, embedded = false }: { currentPlan: "free" | "pro"; planPrices: PlanPrices; isLoggedIn: boolean; initialPlan: 1 | 3 | 6 | 12 | null; embedded?: boolean }) {
   const { lang } = useLang();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -134,7 +134,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-7 sm:py-9" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className={embedded ? "mx-auto max-w-5xl" : "mx-auto max-w-5xl px-4 py-7 sm:py-9"} dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="mx-auto max-w-2xl text-center">
         <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-1.5 text-xs font-black text-[#e47724]">
           <Sparkles className="h-4 w-4" /> {copy.eyebrow}
@@ -192,7 +192,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           <h2 className="text-xl font-black text-[#14432f] sm:text-2xl">{copy.paymentTitle}</h2>
           <p className="mt-2 text-xs text-stone-500 sm:text-sm">{copy.paymentIntro}</p>
         </header>
-        <PaymentWallet methods={methods} selected={paymentMethod}
+        <PaymentWallet methods={methods} selected={paymentMethod} expanded
           onSelect={(id) => { setPaymentMethod(id); setCopied(false); setShowForm(true); }} />
       </section>
 
@@ -217,7 +217,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           </button>
         </section>
       )}
-      <div className="mt-7 text-center"><Link href="/" className="text-sm font-bold text-[#14432f] underline underline-offset-4">{copy.home}</Link></div>
+      {!embedded && <div className="mt-7 text-center"><Link href="/" className="text-sm font-bold text-[#14432f] underline underline-offset-4">{copy.home}</Link></div>}
     </div>
   );
 }
