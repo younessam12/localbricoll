@@ -75,18 +75,127 @@ html:lang(ar) :is(p, li, label, button) {
   font-family: var(--body-font);
 }
 
-.spotlight-search {
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+.spotlight-panel {
+  position: relative;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+  border: 1px solid #286547;
+  border-radius: 1.75rem;
+  background: #14432f;
+  color: white;
+  box-shadow: 0 10px 28px #14432f20;
 }
 
-.spotlight-search:focus-within {
-  border-color: #8caf99;
-  box-shadow: 0 0 0 3px #e0ede4, 0 12px 36px #14432f14;
+.spotlight-heading, .spotlight-fields, .spotlight-field,
+.spotlight-popular, .spotlight-actions, .spotlight-submit, .spotlight-publish {
+  display: flex;
+  align-items: center;
 }
 
-.spotlight-search label:focus-within {
-  border-color: #40845a;
-  box-shadow: 0 0 0 2px #dcebe1;
+.spotlight-heading { gap: .8rem; margin-bottom: 1.2rem; }
+.spotlight-heading h2 { color: white; font-size: clamp(1.4rem, 2.4vw, 2.25rem); }
+.spotlight-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid #ffffff32;
+  border-radius: 1rem;
+  background: #ffffff13;
+  color: #d5ed88;
+}
+.spotlight-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(9rem, .85fr) minmax(9rem, .8fr) auto;
+  gap: .65rem;
+}
+.spotlight-query, .spotlight-date { position: relative; min-width: 0; }
+.spotlight-field {
+  gap: .65rem;
+  height: 3.5rem;
+  min-width: 0;
+  padding: 0 .9rem;
+  border: 1px solid #dce7df;
+  border-radius: .95rem;
+  background: white;
+  color: #14432f;
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+.spotlight-field > svg { flex-shrink: 0; }
+.spotlight-field:focus-within {
+  border-color: #a8d568;
+  box-shadow: 0 0 0 3px #cce98270;
+}
+.spotlight-field input, .spotlight-field select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #183b2a;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.spotlight-field input::placeholder { color: #67796e; font-weight: 500; }
+.spotlight-date span {
+  position: absolute;
+  inset-inline-start: 3rem;
+  pointer-events: none;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.spotlight-date:has(span) input { color: transparent; }
+.spotlight-date:focus-within span { display: none; }
+.spotlight-date:focus-within input { color: #183b2a; }
+.spotlight-submit, .spotlight-publish, .spotlight-catalogue {
+  justify-content: center;
+  gap: .5rem;
+  border-radius: .95rem;
+  font-size: .9rem;
+  font-weight: 800;
+  transition: background 180ms ease, transform 180ms ease;
+}
+.spotlight-submit {
+  min-height: 3.5rem;
+  padding: 0 1.35rem;
+  background: #d1e85c;
+  color: #173b29;
+  cursor: pointer;
+}
+.spotlight-submit:hover, .spotlight-publish:hover { background: #e1f183; }
+.spotlight-popular { flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.spotlight-popular > span { margin-inline-end: .25rem; font-size: .8rem; font-weight: 700; color: #d3e5d9; }
+.spotlight-tag {
+  padding: .4rem .75rem;
+  border: 1px solid #ffffff35;
+  border-radius: 999px;
+  background: #ffffff0d;
+  color: #f2f8f3;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.spotlight-tag:hover { background: #ffffff20; }
+.spotlight-actions {
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #ffffff25;
+}
+.spotlight-catalogue, .spotlight-publish { min-height: 2.65rem; padding: 0 1.1rem; }
+.spotlight-catalogue { display: inline-flex; border: 1px solid #ffffff65; color: white; }
+.spotlight-catalogue:hover { background: #ffffff15; }
+.spotlight-publish { background: #d1e85c; color: #173b29; }
+.spotlight-panel a:focus-visible, .spotlight-submit:focus-visible { outline: 2px solid #d1e85c; outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .spotlight-fields { grid-template-columns: 1fr 1fr; }
+  .spotlight-query { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .spotlight-panel { border-radius: 1.25rem; }
+  .spotlight-fields { grid-template-columns: 1fr; }
+  .spotlight-query { grid-column: auto; }
+  .spotlight-actions > a { flex: 1; text-align: center; }
 }
 
 .spotlight-results {
@@ -94,7 +203,7 @@ html:lang(ar) :is(p, li, label, button) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spotlight-search, .spotlight-results {
+  .spotlight-panel *, .spotlight-results {
     transition: none;
     animation: none;
   }
