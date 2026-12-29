@@ -172,39 +172,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </p>
           </div>
         </TiltedGridHero>
-        <div className="mt-8 grid grid-cols-3 gap-x-2 gap-y-6 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-6 lg:gap-x-6">
-          {CATEGORIES.map((c, idx) => (
-            <Reveal key={c.slug} delay={idx * 50}>
-              <Link
-                href={`/equipment?category=${c.slug}`}
-                className="group flex flex-col items-center text-center"
-              >
-                <div className="rounded-full border-2 border-[#dfeae2] p-1.5 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-[#bcd1c2]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={c.image}
-                    alt={categoryLabel(c, lang)}
-                    className="h-20 w-20 rounded-full object-cover sm:h-28 sm:w-28 lg:h-32 lg:w-32"
-                  />
-                </div>
-                <div className="mt-3 min-w-0">
-                  <p className="min-h-10 text-xs font-extrabold leading-5 text-zinc-900 transition group-hover:text-[#14432f] sm:min-h-12 sm:text-sm lg:text-base">
-                    {categoryLabel(c, lang)}
-                  </p>
-                  <p className="mt-1 text-[10px] font-medium text-stone-500 sm:text-xs">
-                    {(countMap.get(c.slug) ?? 0) > 0
-                      ? `${countMap.get(c.slug)} ${t.home.catCountUnit}`
-                      : isFr
-                        ? "Bientôt"
-                        : isEn
-                          ? "Soon"
-                          : "قريباً"}
-                  </p>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       {/* ───────────── Featured Equipment ───────────── */}
