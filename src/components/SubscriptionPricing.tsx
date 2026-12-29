@@ -192,7 +192,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           <h2 className="text-xl font-black text-[#14432f] sm:text-2xl">{copy.paymentTitle}</h2>
           <p className="mt-2 text-xs text-stone-500 sm:text-sm">{copy.paymentIntro}</p>
         </header>
-        <PaymentWallet methods={methods} selected={paymentMethod} expanded
+        <PaymentWallet methods={methods} selected={paymentMethod}
           onSelect={(id) => { setPaymentMethod(id); setCopied(false); setShowForm(true); }} />
       </section>
 

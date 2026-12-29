@@ -127,6 +127,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
+      <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
+        <SubscriptionPricing embedded
+          currentPlan={user?.plan === "pro" && user.subscriptionStatus === "active" && !!user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime() ? "pro" : "free"}
+          planPrices={(await getSiteConfig()).planPrices} isLoggedIn={Boolean(user)} initialPlan={null} />
+      </section>
+
       {/* ───────────── Clean Stats Strip with Animated Counters ───────────── */}
       <section className="border-y border-[#e0eae3] bg-white">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-3 divide-[#e0eae3] px-4 py-7 sm:grid-cols-4 sm:divide-x sm:px-6 lg:px-8">
@@ -307,11 +313,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>
 
       {/* ───────────── Pricing ───────────── */}
-      <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
-        <SubscriptionPricing embedded
-          currentPlan={user?.plan === "pro" && user.subscriptionStatus === "active" && !!user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime() ? "pro" : "free"}
-          planPrices={(await getSiteConfig()).planPrices} isLoggedIn={Boolean(user)} initialPlan={null} />
-      </section>
+
 
       {/* ───────────── Testimonials (Moroccan Users) ───────────── */}
       {dbTestimonials.length > 0 && <section className="border-t border-stone-200 bg-white py-16">

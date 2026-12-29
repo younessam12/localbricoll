@@ -7,11 +7,10 @@ import styles from "./PaymentWallet.module.css";
 
 type Method = readonly [string, string, string, string];
 
-export function PaymentWallet({ methods, selected, onSelect, expanded = false }: {
+export function PaymentWallet({ methods, selected, onSelect }: {
   methods: readonly Method[];
   selected: string;
   onSelect: (id: string) => void;
-  expanded?: boolean;
 }) {
   const { lang } = useLang();
   const [open, setOpen] = useState<number | null>(null);
@@ -22,20 +21,6 @@ export function PaymentWallet({ methods, selected, onSelect, expanded = false }:
       : { title: "الدفع بالتحويل البنكي", holder: "صاحب الحساب", reveal: "عرض الحسابات", close: "إغلاق" };
   const groups = Array.from({ length: Math.ceil(methods.length / 3) }, (_, i) => methods.slice(i * 3, i * 3 + 3));
 
-  if (expanded) return <div className={styles.accountCards} dir={lang === "ar" ? "rtl" : "ltr"}>
-    {methods.map(([id, name, number, logo]) => <button key={id} type="button"
-      className={styles.accountCard} data-method={id} aria-pressed={selected === id}
-      onClick={() => onSelect(id)}>
-      <span className={styles.accountHeading}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} alt="" className={styles.bankLogo}/>
-        <strong>{name}</strong>
-      </span>
-      <span className={styles.accountHolder}><small>{t.holder}</small><b>Mohamed Aboussouf</b></span>
-      <span className={styles.accountNumber} dir="ltr">{number}</span>
-    </button>)}
-  </div>;
-
   return <div className={styles.wallets} dir="ltr">
     {groups.map((group, groupIndex) => <div key={groupIndex} className={styles.wallet} data-open={open === groupIndex}>
       <div className={styles.back} />
@@ -43,6 +28,7 @@ export function PaymentWallet({ methods, selected, onSelect, expanded = false }:
         key={id}
         type="button"
         className={`${styles.card} ${styles["card" + index]}`}
+        data-method={id}
         aria-pressed={selected === id}
         onClick={() => { setOpen(groupIndex); onSelect(id); }}
       >
