@@ -1,5 +1,7 @@
 "use client";
 
+import { PaymentWallet } from "./PaymentWallet";
+
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Copy, Crown, LoaderCircle, Sparkles } from "lucide-react";
@@ -190,20 +192,8 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           <h2 className="text-xl font-black text-[#14432f] sm:text-2xl">{copy.paymentTitle}</h2>
           <p className="mt-2 text-xs text-stone-500 sm:text-sm">{copy.paymentIntro}</p>
         </header>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {methods.map(([id, name, number, logo]) => (
-            <button
-              type="button"
-              key={id}
-              onClick={() => { setPaymentMethod(id); setCopied(false); setShowForm(true); }}
-              aria-pressed={paymentMethod === id}
-              className={`grid h-16 place-items-center rounded-xl border bg-white px-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${paymentMethod === id ? "border-[#14432f] ring-2 ring-[#14432f]/10" : "border-stone-200"}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo} alt={name} className="max-h-10 max-w-full object-contain" />
-            </button>
-          ))}
-        </div>
+        <PaymentWallet methods={methods} selected={paymentMethod}
+          onSelect={(id) => { setPaymentMethod(id); setCopied(false); setShowForm(true); }} />
       </section>
 
       {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-800">{message}</p>}

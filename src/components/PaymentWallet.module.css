@@ -1,0 +1,81 @@
+.wallets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 36px;
+  padding: 82px 0 12px;
+}
+.wallet {
+  position: relative;
+  width: min(280px, 100%);
+  height: 230px;
+  perspective: 1000px;
+  transition: transform .4s ease;
+}
+.back {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 200px;
+  border-radius: 22px 22px 60px 60px;
+  background: #14432f;
+  box-shadow: inset 0 25px 35px #0006;
+  z-index: 1;
+}
+.card {
+  position: absolute;
+  left: 10px;
+  width: calc(100% - 20px);
+  height: 140px;
+  border-radius: 16px;
+  padding: 14px;
+  color: white;
+  text-align: left;
+  box-shadow: inset 0 1px 1px #ffffff4d, 0 -4px 15px #0002;
+  transition: transform .6s cubic-bezier(.34,1.56,.64,1), z-index 0s;
+  animation: slideIntoPocket .8s cubic-bezier(.2,.8,.2,1) backwards;
+}
+@keyframes slideIntoPocket {
+  from { transform: translateY(-100px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.card0 { background: #226244; bottom: 90px; z-index: 2; animation-delay: .1s; }
+.card1 { background: #34734d; bottom: 65px; z-index: 3; animation-delay: .2s; }
+.card2 { background: #14432f; bottom: 40px; z-index: 4; animation-delay: .3s; }
+.top { display: flex; align-items: center; justify-content: space-between; font-size: 14px; letter-spacing: .5px; }
+.chip { width: 32px; height: 24px; border-radius: 4px; border: 1px solid #ffffff33; background: #ffffff26; }
+.details { display: none; margin-top: 8px; font-size: 12px; }
+.details small, .details b { display: block; }
+.details small { opacity: .75; font-size: 10px; }
+.number { display: block; margin-top: 5px; font: 12px ui-monospace, monospace; overflow-wrap: anywhere; }
+.mask { display: block; margin-top: 14px; letter-spacing: 2px; }
+.pocket { position: absolute; bottom: 0; width: 100%; height: 160px; z-index: 5; filter: drop-shadow(0 15px 20px #14281455); }
+.pocket svg { width: 100%; height: 100%; }
+.reveal {
+  position: absolute;
+  inset: 38px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: white;
+  text-align: center;
+}
+.reveal span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #d5e7d7; }
+.wallet:hover, .wallet[data-open="true"] { transform: translateY(-5px); }
+.wallet:hover .card0, .wallet[data-open="true"] .card0 { transform: translateY(-75px) rotate(-3deg); z-index: 6; }
+.wallet:hover .card1, .wallet[data-open="true"] .card1 { transform: translateY(-45px) rotate(2deg); z-index: 7; }
+.wallet:hover .card2, .wallet[data-open="true"] .card2 { transform: translateY(-10px); z-index: 8; }
+.wallet:hover .details, .wallet[data-open="true"] .details, .card:focus-visible .details { display: block; }
+.wallet:hover .mask, .wallet[data-open="true"] .mask, .card:focus-visible .mask { display: none; }
+.wallet .card:hover, .wallet .card:focus-visible { z-index: 10; transform: translateY(-60px) scale(1.05); }
+.wallet[data-open="true"] .card[aria-pressed="true"] { z-index: 10; transform: translateY(-60px) scale(1.05); }
+.card[aria-pressed="true"] { outline: 2px solid #c6e640; outline-offset: -3px; }
+@media (hover: none) {
+  .wallet:not([data-open="true"]) .card { pointer-events: none; }
+  .wallets { row-gap: 86px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .wallet { animation: none; transition: none; }
+}
