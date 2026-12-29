@@ -4,7 +4,7 @@ import { PaymentWallet } from "./PaymentWallet";
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Copy, Crown, LoaderCircle, Sparkles } from "lucide-react";
+import { Check, Crown, LoaderCircle, Sparkles } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import type { PlanPrices } from "@/lib/site-config-shared";
 
@@ -16,7 +16,6 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
   const [duration, setDuration] = useState<1 | 3 | 6 | 12>(initialPlan ?? 1);
   const [paymentMethod, setPaymentMethod] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const copy = {
     ar: {
@@ -107,7 +106,6 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
     { months: 6 as const, price: 449, monthly: 75, title: lang === "ar" ? "6 أشهر" : lang === "fr" ? "6 mois" : "6 months", saving: "19%" },
     { months: 12 as const, price: 799, monthly: 67, title: lang === "ar" ? "سنة كاملة" : lang === "fr" ? "12 mois" : "1 year", saving: "28%" },
   ] as const;
-  const selectedMethod = methods.find(([id]) => id === paymentMethod);
   const features = lang === "ar"
     ? ["نشر معدات بلا حدود", "ظهور في المقدمة", "شارة موثوقة", "دعم الأولوية"]
     : lang === "fr"
@@ -161,7 +159,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
                 </span>
                 {plan.title}
               </div>
-              <p className="mt-3 text-2xl font-black text-[#14432f] sm:text-4xl">{plan.monthly} <span className="text-xs sm:text-base">درهم</span></p>
+              <p className="mt-3 text-2xl font-black text-[#14432f] sm:text-4xl"><span dir="ltr">{plan.monthly} MAD</span></p>
               <p className="mt-1 text-xs font-bold text-stone-400">{lang === "ar" ? "/ الشهر" : lang === "fr" ? "/ mois" : "/ month"}</p>
               <p className="mt-2 text-xs font-bold text-stone-500">{plan.price} MAD</p>
               <ul className="mt-3 flex-1 space-y-1.5 text-[10px] text-stone-700 sm:mt-4 sm:space-y-2 sm:text-sm">
@@ -193,24 +191,14 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           <p className="mt-2 text-xs text-stone-500 sm:text-sm">{copy.paymentIntro}</p>
         </header>
         <PaymentWallet methods={methods} selected={paymentMethod}
-          onSelect={(id) => { setPaymentMethod(id); setCopied(false); setShowForm(true); }} />
+          onSelect={setPaymentMethod} />
       </section>
 
       {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-800">{message}</p>}
       {showForm && (
         <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex items-center gap-2"><Crown className="h-5 w-5 text-[#e47724]"/><h2 className="text-xl font-black">{copy.payment} · {plans.find((plan) => plan.months === duration)?.title}</h2></div>
+          <div className="flex items-center gap-2"><Crown className="h-5 w-5 text-[#e47724]"/><h2 className="text-xl font-black">{copy.receipt} · {plans.find((plan) => plan.months === duration)?.title}</h2></div>
           <p className="mt-2 text-sm leading-6 text-stone-600">{copy.reference}</p>
-          {selectedMethod && (
-            <div className="mt-5 rounded-2xl border-2 border-emerald-100 bg-emerald-50 p-5 sm:p-6">
-              <p className="text-sm font-bold text-[#14432f]">{selectedMethod[1]}</p>
-              <p className="mt-2 text-sm text-stone-700">{copy.holder}: <strong>Mohamed Aboussouf</strong></p>
-              <p dir="ltr" className="mt-4 break-all text-xl font-black tracking-wide text-zinc-950 sm:text-3xl" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{selectedMethod[2]}</p>
-              <button type="button" onClick={async () => { await navigator.clipboard.writeText(selectedMethod[2]); setCopied(true); }} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-black text-white sm:w-auto">
-                {copied ? <Check size={18}/> : <Copy size={18}/>} {copied ? copy.copied : copy.copyNumber}
-              </button>
-            </div>
-          )}
           <label className="mt-5 block text-sm font-black text-zinc-800">{copy.receipt}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setReceipt(event.target.files?.[0] ?? null)} className="mt-2 block w-full rounded-xl border border-stone-300 p-2 text-sm"/></label>
           <button type="button" onClick={() => void submit()} disabled={busy} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-black text-white disabled:opacity-60">
             {busy ? <LoaderCircle className="h-4 w-4 animate-spin"/> : <Crown className="h-4 w-4"/>}{copy.submit}

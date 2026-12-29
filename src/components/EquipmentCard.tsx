@@ -54,7 +54,7 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
           <span className="flex min-w-0 items-center gap-0.5 text-[9px] text-stone-600 sm:text-xs"><MapPin className="h-3 w-3 shrink-0 text-stone-400"/><span className="truncate">{cityLabel(item.city, lang)}</span></span>
-          <span className="text-[10px] font-black text-[#198754] sm:text-sm">{item.priceDay.toLocaleString(lang === "fr" ? "fr-MA" : lang === "ar" ? "ar-MA" : "en-US")} {lang === "ar" ? "درهم / نهار" : lang === "fr" ? "MAD / jour" : "MAD / day"}</span>
+          <span className="text-[10px] font-black text-[#198754] sm:text-sm">{item.priceDay.toLocaleString(lang === "fr" ? "fr-MA" : lang === "ar" ? "ar-MA" : "en-US")} {lang === "ar" ? "MAD / نهار" : lang === "fr" ? "MAD / jour" : "MAD / day"}</span>
         </div>
         <div className="flex min-w-0 items-center gap-1">
           <Avatar name={item.owner.name} src={item.owner.avatarUrl} size={28}/>

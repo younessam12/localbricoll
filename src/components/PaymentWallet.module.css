@@ -48,13 +48,16 @@
 .card[data-method="wafacash"] { background: #a8490b; }
 .card[data-method="cash-plus"] { background: #67439a; }
 .card[data-method="simple"] { background: #006c72; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 14px; line-height: 20px; }
+.top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 4px; font-size: 14px; line-height: 20px; }
 .chip { width: 22px; height: 15px; flex-shrink: 0; border-radius: 4px; background: #ffffff33; border: 1px solid #ffffff26; }
 .details { display: none; margin-top: 13px; font-size: 12px; }
 .details small, .details b { display: block; }
 .details small { opacity: .8; font-size: 10px; }
 .number { display: block; margin-top: 8px; font: 600 12px ui-monospace, monospace; overflow-wrap: anywhere; }
-.mask { display: none; }
+.numberRow { display: flex; align-items: center; gap: 5px; min-width: 0; margin-top: 6px; }
+.numberRow .number { margin-top: 0; min-width: 0; user-select: text; }
+.copy { display: grid; place-items: center; flex-shrink: 0; width: 25px; height: 25px; border-radius: 6px; background: #ffffff30; }
+.details [role="status"], .details [role="alert"] { font-size: 10px; }
 .pocket { position: absolute; bottom: 0; width: 100%; height: 160px; z-index: 5; filter: drop-shadow(0 15px 20px #14281455); }
 .pocket svg { width: 100%; height: 100%; }
 .reveal {
@@ -80,14 +83,14 @@
   .wallet .card:hover { z-index: 10; transform: translateY(-70px) rotate(0); }
   .card:hover .details { display: block; }
 }
-.wallet .card:focus-visible,
-.wallet[data-open="true"] .card[aria-pressed="true"] {
+.wallet .card:focus-within,
+.wallet[data-open="true"] .card[data-selected="true"] {
   z-index: 11;
   transform: translateY(-70px) rotate(0);
 }
-.card:focus-visible .details,
-.wallet[data-open="true"] .card[aria-pressed="true"] .details { display: block; }
-.card:focus-visible, .reveal:focus-visible { outline: 2px solid #c6e640; outline-offset: 2px; }
+.card:focus-within .details,
+.wallet[data-open="true"] .card[data-selected="true"] .details { display: block; }
+.top:focus-visible, .copy:focus-visible, .reveal:focus-visible { outline: 2px solid #c6e640; outline-offset: 2px; }
 @media (max-width: 520px) {
   .wallets { gap: 12px; padding-top: 76px; }
   .card { left: 5px; width: calc(100% - 10px); padding: 5px 7px 10px; }

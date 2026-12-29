@@ -127,11 +127,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
-        <SubscriptionPricing embedded
-          currentPlan={user?.plan === "pro" && user.subscriptionStatus === "active" && !!user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime() ? "pro" : "free"}
-          planPrices={(await getSiteConfig()).planPrices} isLoggedIn={Boolean(user)} initialPlan={null} />
-      </section>
+
 
       {/* ───────────── Clean Stats Strip with Animated Counters ───────────── */}
       <section className="border-y border-[#e0eae3] bg-white">
@@ -255,6 +251,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Link>
           </div>
         </div>
+      </section>
+
+      <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
+        <SubscriptionPricing embedded
+          currentPlan={user?.plan === "pro" && user.subscriptionStatus === "active" && !!user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime() ? "pro" : "free"}
+          planPrices={(await getSiteConfig()).planPrices} isLoggedIn={Boolean(user)} initialPlan={null} />
       </section>
 
       {/* ───────────── How it Works (3 Simple Steps) ───────────── */}

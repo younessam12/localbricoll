@@ -106,7 +106,7 @@ export function BookingWidget({
       ) : (
         <>
           <div className="flex items-baseline justify-between">
-            <p className="text-2xl font-black text-brand-700">{formatMad(item.priceDay, lang)}<span className="text-xs font-bold text-slate-400">{lang === "ar" ? " / نهار" : lang === "fr" ? " / jour" : " / day"}</span></p>
+            <p className="text-2xl font-black text-brand-700">{formatMad(item.priceDay, "en")}<span className="text-xs font-bold text-slate-400">{lang === "ar" ? " / نهار" : lang === "fr" ? " / jour" : " / day"}</span></p>
             <button onClick={() => setMsgOpen(true)} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-700">
               <MessageCircle className="h-4 w-4" /> راسل المالك
             </button>

@@ -131,7 +131,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
               ].map((t) => (
                 <div key={t.label} className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm">
                   <p className="text-xs font-bold text-slate-400">{t.label}</p>
-                  <p className="mt-1 text-base font-black text-brand-700 sm:text-lg">{formatMad(t.value, lang)}{t.label === "يومي" ? ` / ${lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"}` : ""}</p>
+                  <p className="mt-1 text-base font-black text-brand-700 sm:text-lg">{formatMad(t.value, "en")}{t.label === "يومي" ? ` / ${lang === "ar" ? "نهار" : lang === "fr" ? "jour" : "day"}` : ""}</p>
                   <p className="mt-0.5 text-[10px] font-bold text-emerald-600">{t.hint}</p>
                 </div>
               ))}

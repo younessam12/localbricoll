@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye } from "lucide-react";
+import { Check, Copy, Eye } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import styles from "./PaymentWallet.module.css";
 
@@ -14,31 +14,49 @@ export function PaymentWallet({ methods, selected, onSelect }: {
 }) {
   const { lang } = useLang();
   const [open, setOpen] = useState<number | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const t = lang === "fr"
-    ? { title: "Paiement par virement", holder: "Titulaire", reveal: "Afficher les comptes", close: "Fermer" }
+    ? { title: "Paiement par virement", holder: "Titulaire", reveal: "Afficher les comptes", close: "Fermer", copy: "Copier le numéro", copied: "Copié", error: "Copie impossible. Sélectionnez le numéro." }
     : lang === "en"
-      ? { title: "Bank transfer payment", holder: "Account holder", reveal: "Show accounts", close: "Close" }
-      : { title: "الدفع بالتحويل البنكي", holder: "صاحب الحساب", reveal: "عرض الحسابات", close: "إغلاق" };
+      ? { title: "Bank transfer payment", holder: "Account holder", reveal: "Show accounts", close: "Close", copy: "Copy number", copied: "Copied", error: "Copy failed. Select the number manually." }
+      : { title: "الدفع بالتحويل البنكي", holder: "صاحب الحساب", reveal: "عرض الحسابات", close: "إغلاق", copy: "نسخ الرقم", copied: "تم النسخ", error: "تعذّر النسخ. نسخ الرقم يدوياً." };
   const groups = Array.from({ length: Math.ceil(methods.length / 3) }, (_, i) => methods.slice(i * 3, i * 3 + 3));
+  async function copyNumber(number: string) {
+    try {
+      await navigator.clipboard.writeText(number);
+      setCopyError(null);
+      setCopied(number);
+      window.setTimeout(() => setCopied(current => current === number ? null : current), 2000);
+    } catch { setCopyError(number); }
+  }
 
   return <div className={styles.wallets} dir="ltr">
     {groups.map((group, groupIndex) => <div key={groupIndex} className={styles.wallet} data-open={open === groupIndex}>
       <div className={styles.back} />
-      {group.map(([id, name, number], index) => <button
+      {group.map(([id, name, number], index) => <div
         key={id}
-        type="button"
         className={`${styles.card} ${styles["card" + index]}`}
         data-method={id}
-        aria-pressed={selected === id}
-        onClick={() => { setOpen(groupIndex); onSelect(id); }}
+        data-selected={selected === id && open === groupIndex}
       >
-        <span className={styles.top}><strong>{name}</strong><span className={styles.chip} aria-hidden="true" /></span>
+        <button type="button" className={styles.top} aria-pressed={selected === id}
+          onClick={() => { setOpen(groupIndex); onSelect(id); }}>
+          <strong>{name}</strong><span className={styles.chip} aria-hidden="true" />
+        </button>
         <span className={styles.details}>
           <span><small>{t.holder}</small><b>Mohamed Aboussouf</b></span>
-          <span className={styles.number} dir="ltr">{number}</span>
+          <span className={styles.numberRow}>
+            <span className={styles.number} dir="ltr">{number}</span>
+            <button type="button" className={styles.copy} aria-label={copied === number ? t.copied : t.copy}
+              title={copied === number ? t.copied : t.copy} onClick={() => void copyNumber(number)}>
+              {copied === number ? <Check size={14}/> : <Copy size={14}/>}
+            </button>
+          </span>
+          {copied === number && <small role="status">{t.copied}</small>}
+          {copyError === number && <small role="alert">{t.error}</small>}
         </span>
-        <span className={styles.mask} aria-hidden="true">•••• {number.slice(-4)}</span>
-      </button>)}
+      </div>)}
       <div className={styles.pocket}>
         <svg viewBox="0 0 280 160" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 20 Q0 5 12 10 Q25 10 40 25 H240 Q255 25 268 10 Q280 5 280 20 V120 Q280 160 240 160 H40 Q0 160 0 120Z" fill="#14432f"/>
