@@ -25,6 +25,7 @@ import { SubscriptionPricing } from "@/components/SubscriptionPricing";
 import { getSiteConfig } from "@/lib/site-config";
 import { SearchBar } from "@/components/SearchBar";
 import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
+import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
 import { Suspense } from "react";
@@ -150,15 +151,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* ───────────── Equipment categories ───────────── */}
       <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <Reveal>
-          <div className="mx-auto max-w-2xl text-center">
+        <TiltedGridHero
+          images={CATEGORIES.map(c => ({ src: c.image, alt: categoryLabel(c, lang) }))}
+          className="h-[260px] w-full rounded-2xl border border-[#dfeae2] bg-[#f7faf8] sm:h-[340px]"
+          tileHeight={42} axis={73} curve={65} speed={5}
+        >
+          <div className="relative z-10 mx-auto max-w-2xl px-4 pt-5 text-center sm:pt-8">
             <span className="inline-flex rounded-full border border-[#dce9e0] bg-[#f7faf8] px-4 py-1.5 text-xs font-black text-[#5c8b6d]">
               {isFr ? "Catégories" : isEn ? "Categories" : "التصنيفات"}
             </span>
-            <h2 className="mt-4 text-3xl font-black text-[#183b2a] sm:text-5xl">
+            <h2 className="mt-2 text-2xl font-black text-[#183b2a] sm:text-4xl">
               {isFr ? "Choisissez votre type d’équipement" : isEn ? "Choose equipment type" : "اختر نوع المعدات"}
             </h2>
-            <p className="mt-3 text-sm leading-6 text-stone-500 sm:text-base">
+            <p className="mt-1 text-xs leading-5 text-stone-600 sm:text-base">
               {isFr
                 ? "Matériel de transport, d’atelier, de chantier, d’agriculture, d’événement et de production"
                 : isEn
@@ -166,7 +171,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   : "معدات الورش، الفلاحة، النقل، الحفلات والأدوات المهنية"}
             </p>
           </div>
-        </Reveal>
+        </TiltedGridHero>
         <div className="mt-8 grid grid-cols-3 gap-x-2 gap-y-6 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-6 lg:gap-x-6">
           {CATEGORIES.map((c, idx) => (
             <Reveal key={c.slug} delay={idx * 50}>
