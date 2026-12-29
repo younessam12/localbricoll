@@ -75,6 +75,31 @@ html:lang(ar) :is(p, li, label, button) {
   font-family: var(--body-font);
 }
 
+.spotlight-search {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.spotlight-search:focus-within {
+  border-color: #8caf99;
+  box-shadow: 0 0 0 3px #e0ede4, 0 12px 36px #14432f14;
+}
+
+.spotlight-search label:focus-within {
+  border-color: #40845a;
+  box-shadow: 0 0 0 2px #dcebe1;
+}
+
+.spotlight-results {
+  animation: fade-up 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-search, .spotlight-results {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 9px;

@@ -109,16 +109,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <SearchBar />
+          <SearchBar publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} />
           <div className="mt-5 flex flex-col gap-5">
-            <div className="flex flex-wrap gap-2">
-              <Link href="/equipment" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#14432f] bg-white px-5 text-sm font-bold text-[#14432f] transition hover:bg-emerald-50">
-                <Search className="h-4 w-4" /> {t.home.viewAll}
-              </Link>
-              <Link href={user ? "/dashboard/equipment/new" : "/auth/register"} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#14432f] px-5 text-sm font-bold text-white transition hover:bg-[#103826]">
-                <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
-              </Link>
-            </div>
             <div className="grid gap-3 border-t border-[#e0eae3] pt-5 text-sm font-semibold text-[#365343] sm:grid-cols-3">
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustId}</span>
               <span className="inline-flex items-center gap-1.5"><Lock className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustPay}</span>
