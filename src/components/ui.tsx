@@ -13,9 +13,9 @@ export const inputCls =
 export const labelCls = "mb-1.5 block text-xs font-extrabold text-zinc-700";
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-orange-700 hover:shadow-md hover:shadow-orange-600/20 active:scale-[.98] disabled:pointer-events-none disabled:opacity-60";
+  "action-primary inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[.98] disabled:pointer-events-none disabled:opacity-60";
 export const btnSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm font-bold text-zinc-800 transition-all duration-200 hover:-translate-y-0.5 hover:bg-stone-50 hover:shadow-xs active:scale-[.98] disabled:pointer-events-none disabled:opacity-60";
+  "action-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm font-bold text-zinc-800 transition-all duration-200 hover:-translate-y-0.5 active:scale-[.98] disabled:pointer-events-none disabled:opacity-60";
 export const btnGhost =
   "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-stone-600 transition-all duration-200 hover:bg-stone-100 active:scale-[.98] disabled:pointer-events-none disabled:opacity-60";
 export const btnDanger =

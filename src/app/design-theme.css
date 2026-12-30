@@ -1,0 +1,92 @@
+:root {
+  --text-ink: #1a1a1a;
+  --page-white: #fff;
+  --action-orange: #f39840;
+  --action-orange-hover: #ed8628;
+  --action-green: #86c58b;
+  --action-green-hover: #72b978;
+}
+
+html, body {
+  background-color: var(--page-white);
+  color: var(--text-ink);
+}
+
+/* Page surfaces stay white, including the navigation and footer. */
+body :where(main, section, header, footer, nav, aside, [class~="min-h-screen"]) {
+  background-color: var(--page-white) !important;
+  background-image: none !important;
+}
+
+body input:not([type="date"]) {
+  color: var(--text-ink) !important;
+}
+body :is(input, textarea)::placeholder {
+  color: var(--text-ink) !important;
+  opacity: .7;
+}
+
+/* Keep text consistent across public pages and account screens. */
+body :where(h1, h2, h3, h4, h5, h6, p, div, span, small, strong, b, a,
+  button, label, li, td, th, dt, dd, legend, select, textarea) {
+  color: var(--text-ink) !important;
+}
+
+/* Replace dark filled surfaces with white. Preserve positioned overlays. */
+body :where(div, article):not([class~="absolute"]):not([class~="fixed"]):is(
+  [class~="bg-[#14432f]"], [class~="bg-[#18583c]"], [class~="bg-[#134a33]"],
+  [class~="bg-[#113827]"], [class~="bg-[#103826]"], [class~="bg-[#123c29]"],
+  [class~="bg-zinc-950"], [class~="bg-zinc-900"], [class~="bg-zinc-800"],
+  [class~="bg-slate-900"], [class~="bg-black"], [class~="bg-[#09090b]"], [class~="bg-[#0c0c0f]"]
+) {
+  background-color: var(--page-white) !important;
+}
+
+/* Filled action links and buttons use a single orange surface. */
+body :is(a, button):is(
+  .action-primary, .spotlight-submit, .spotlight-publish,
+  [class~="bg-[#14432f]"], [class~="bg-[#18583c]"], [class~="bg-[#134a33]"],
+  [class~="bg-[#19965b]"], [class~="bg-orange-600"], [class~="bg-[#ef7b22]"],
+  [class~="bg-[#c6e640]"]
+) {
+  background-color: var(--action-orange) !important;
+  background-image: none !important;
+  border-color: var(--action-orange) !important;
+  color: var(--text-ink) !important;
+}
+body :is(a, button):is(.action-primary, .spotlight-submit, .spotlight-publish):hover {
+  background-color: var(--action-orange-hover) !important;
+}
+
+/* Secondary actions have their own green surface. */
+body :is(a, button).action-secondary {
+  background-color: var(--action-green) !important;
+  background-image: none !important;
+  border-color: var(--action-green) !important;
+  color: var(--text-ink) !important;
+}
+body :is(a, button).action-secondary:hover {
+  background-color: var(--action-green-hover) !important;
+}
+body :is(a, button):is(.action-primary, .action-secondary, .spotlight-submit, .spotlight-publish) svg {
+  color: var(--text-ink) !important;
+}
+
+.spotlight-panel {
+  background: var(--page-white) !important;
+  border-color: #dedede !important;
+  box-shadow: none !important;
+}
+.spotlight-heading-icon, .spotlight-tag {
+  background: var(--page-white) !important;
+  border-color: #dedede !important;
+}
+.spotlight-heading-icon { color: var(--text-ink) !important; }
+.spotlight-actions { border-color: #dedede !important; }
+.spotlight-catalogue {
+  background: var(--action-orange) !important;
+  border-color: var(--action-orange) !important;
+}
+.spotlight-panel a:focus-visible, .spotlight-submit:focus-visible {
+  outline-color: var(--text-ink);
+}

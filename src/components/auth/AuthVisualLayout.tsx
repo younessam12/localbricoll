@@ -23,13 +23,12 @@ export function AuthVisualLayout({
   const isArabic = lang === "ar";
   return (
     <div dir="ltr" className="min-h-screen bg-[#f7f5ec] lg:grid lg:grid-cols-[1.05fr_1fr]">
-      <aside dir={isArabic ? "rtl" : "ltr"} className="relative hidden min-h-screen overflow-hidden bg-[#14432f] px-10 py-10 text-white lg:flex lg:flex-col xl:px-16 xl:py-12">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_8%,rgba(244,180,68,.20),transparent_34%),radial-gradient(ellipse_at_18%_18%,rgba(91,145,112,.35),transparent_52%),linear-gradient(150deg,#1a523a_0%,#123f2c_55%,#0c3021_100%)]" />
+      <aside dir={isArabic ? "rtl" : "ltr"} className="relative hidden min-h-screen overflow-hidden bg-white px-10 py-10 lg:flex lg:flex-col xl:px-16 xl:py-12">
         <div className="pointer-events-none absolute -end-24 top-1/3 h-72 w-72 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -end-10 top-1/3 h-72 w-72 rounded-full border border-white/[.07]" />
 
         <div className="relative z-10">
-          <Link href="/" aria-label="LocalBrico home" className="inline-flex"><Logo dark /></Link>
+          <Link href="/" aria-label="LocalBrico home" className="inline-flex"><Logo /></Link>
         </div>
 
         <div className="relative z-10 my-auto max-w-xl py-14">
@@ -56,10 +55,9 @@ export function AuthVisualLayout({
       </aside>
 
       <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#f7f5ec] text-start lg:bg-[linear-gradient(180deg,#ffffff_0%,#fbfaf5_100%)]">
-        <header className="relative overflow-hidden rounded-b-[30px] bg-[#14432f] px-5 pb-16 text-white lg:hidden">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_0%,rgba(244,180,68,.22),transparent_38%),linear-gradient(150deg,#1a523a,#0e3526)]" />
+        <header className="relative overflow-hidden bg-white px-5 pb-16 lg:hidden">
           <div className="relative flex h-16 items-center justify-center">
-            <Link href="/" aria-label="LocalBrico home"><Logo dark /></Link>
+            <Link href="/" aria-label="LocalBrico home"><Logo /></Link>
           </div>
           <div className="relative mx-auto mt-4 max-w-xl text-center">
             <h1 className="text-2xl font-black leading-tight">{heroTitle}</h1>

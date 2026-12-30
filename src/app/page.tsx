@@ -205,7 +205,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className="mt-8 text-center">
             <Link
               href="/equipment"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#18583c] px-6 py-2.5 text-sm font-black text-[#18583c] transition hover:bg-[#edf4ef]"
+              className="action-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#18583c] px-6 py-2.5 text-sm font-black transition"
             >
               {t.home.viewAll}
             </Link>
@@ -313,7 +313,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* ───────────── Owner CTA ───────────── */}
       <section className="mx-auto max-w-7xl bg-white px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-stone-200 bg-zinc-900 px-6 py-10 text-white shadow-lg sm:px-12 lg:flex-row lg:items-center">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-stone-200 bg-white px-6 py-10 sm:px-12 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-black sm:text-3xl">{t.home.ctaTitle}</h2>
               <p className="mt-3 text-sm leading-7 text-stone-300">{t.home.ctaDesc}</p>
@@ -321,13 +321,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
                 href={user ? "/dashboard/equipment/new" : "/auth/register"}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#18583c] px-7 py-3.5 text-sm font-black text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#14432f] hover:shadow-lg active:scale-[0.98]"
+                className="action-primary inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-black transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
               </Link>
               <Link
                 href="/equipment"
-                className="inline-flex items-center justify-center rounded-xl border border-white/20 px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/10"
+                className="action-primary inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5"
               >
                 {t.home.ctaBrowse}
               </Link>

@@ -62,7 +62,7 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
           {item.owner.identityStatus === "verified" && <VerifiedBadge size={12}/>}
           {item.reviewCount > 0 && <span className="ms-auto inline-flex shrink-0 items-center gap-0.5 text-[10px] font-bold text-zinc-800"><Star className="h-3 w-3 fill-amber-400 text-amber-400"/>{item.ratingAvg.toFixed(1)}</span>}
         </div>
-        <Link href={`/equipment/${item.id}`} className="mt-auto flex min-h-7 items-center justify-center rounded-md bg-[#19965b] px-1 text-[10px] font-bold text-white hover:bg-[#14432f] sm:min-h-9 sm:text-sm">
+        <Link href={`/equipment/${item.id}`} className="action-primary mt-auto flex min-h-7 items-center justify-center rounded-md bg-[#19965b] px-1 text-[10px] font-bold text-white sm:min-h-9 sm:text-sm">
           {lang === "ar" ? "احجز دابا" : lang === "fr" ? "Réserver" : "Book now"}
         </Link>
       </div>

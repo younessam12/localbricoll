@@ -59,7 +59,7 @@ export function PaymentWallet({ methods, selected, onSelect }: {
       </div>)}
       <div className={styles.pocket}>
         <svg viewBox="0 0 280 160" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 20 Q0 5 12 10 Q25 10 40 25 H240 Q255 25 268 10 Q280 5 280 20 V120 Q280 160 240 160 H40 Q0 160 0 120Z" fill="#14432f"/>
+          <path d="M0 20 Q0 5 12 10 Q25 10 40 25 H240 Q255 25 268 10 Q280 5 280 20 V120 Q280 160 240 160 H40 Q0 160 0 120Z" fill="#ffffff"/>
           <path d="M8 22 Q8 12 16 16 Q28 29 40 29 H240 Q252 29 264 16 Q272 12 272 22 V120 Q272 152 240 152 H40 Q8 152 8 120Z" fill="none" stroke="#83b58c" strokeWidth="1.5" strokeDasharray="6 4"/>
         </svg>
         <button type="button" className={styles.reveal} aria-expanded={open === groupIndex}

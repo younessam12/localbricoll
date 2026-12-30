@@ -99,7 +99,7 @@ export function PublicProfile({ person, visitorId, following, followers, followi
                   <p className="mt-2 text-lg font-black text-[#14432f]">{l.price} <span className="text-xs font-medium">MAD / {lang === "fr" ? "jour" : lang === "ar" ? "نهار" : "day"}</span></p>
                 </div>
               </Link>
-              <Link href={"/equipment/" + l.id} className="mt-3 flex min-h-9 items-center justify-center rounded-lg border border-[#14432f] text-sm font-bold text-[#14432f] hover:bg-[#e8f3eb]">{t.reserve}</Link>
+              <Link href={"/equipment/" + l.id} className="action-primary mt-3 flex min-h-9 items-center justify-center rounded-lg text-sm font-bold">{t.reserve}</Link>
             </article>)}</div> : <p className={card + " p-5 text-sm text-stone-500"}>{t.empty}</p>}
           </section>
           {reviews.length > 0 && <section className="order-5"><h2 className="mb-3 text-xl font-black text-[#14432f]">{t.reviews}</h2><div className="space-y-3">

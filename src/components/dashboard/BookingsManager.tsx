@@ -251,7 +251,7 @@ function BookingRow({
           <div className="flex flex-wrap gap-1.5 sm:justify-end">
             {scope === "owner" && b.status === "pending" && (
               <>
-                <Button onClick={() => act("confirm")} loading={pending} className="!px-3 !py-1.5 !text-xs">
+                <Button variant="secondary" onClick={() => act("confirm")} loading={pending} className="!px-3 !py-1.5 !text-xs">
                   <CheckCircle2 className="h-3.5 w-3.5" /> تأكيد
                 </Button>
                 <Button variant="secondary" onClick={() => act("decline")} disabled={pending} className="!px-3 !py-1.5 !text-xs text-rose-600">

@@ -18,8 +18,8 @@
   width: 100%;
   height: 200px;
   border-radius: 22px 22px 60px 60px;
-  background: #14432f;
-  box-shadow: inset 0 25px 35px #0006;
+  background: #fff;
+  border: 1px solid #dedede;
   z-index: 1;
 }
 .card {
@@ -29,7 +29,7 @@
   height: 140px;
   border-radius: 16px;
   padding: 5px 12px 12px;
-  color: white;
+  color: #1a1a1a;
   text-align: start;
   box-shadow: inset 0 1px 1px #ffffff4d, 0 -4px 15px #0002;
   transition: transform .6s cubic-bezier(.34,1.56,.64,1);
@@ -42,12 +42,12 @@
 .card0 { bottom: 90px; z-index: 2; animation-delay: .1s; }
 .card1 { bottom: 65px; z-index: 3; animation-delay: .2s; }
 .card2 { bottom: 40px; z-index: 4; animation-delay: .3s; }
-.card[data-method="barid-bank"] { background: #226244; }
-.card[data-method="cih-bank"] { background: #0055a4; }
-.card[data-method="soge"] { background: #bd1832; }
-.card[data-method="wafacash"] { background: #a8490b; }
-.card[data-method="cash-plus"] { background: #67439a; }
-.card[data-method="simple"] { background: #006c72; }
+.card[data-method="barid-bank"] { background: #dceedd; }
+.card[data-method="cih-bank"] { background: #dce9f8; }
+.card[data-method="soge"] { background: #f8dce1; }
+.card[data-method="wafacash"] { background: #fae5d2; }
+.card[data-method="cash-plus"] { background: #eae0f6; }
+.card[data-method="simple"] { background: #d8eeed; }
 .top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 4px; font-size: 14px; line-height: 20px; }
 .chip { width: 22px; height: 15px; flex-shrink: 0; border-radius: 4px; background: #ffffff33; border: 1px solid #ffffff26; }
 .details { display: none; margin-top: 13px; font-size: 12px; }
@@ -58,7 +58,7 @@
 .numberRow .number { margin-top: 0; min-width: 0; user-select: text; }
 .copy { display: grid; place-items: center; flex-shrink: 0; width: 25px; height: 25px; border-radius: 6px; background: #ffffff30; }
 .details [role="status"], .details [role="alert"] { font-size: 10px; }
-.pocket { position: absolute; bottom: 0; width: 100%; height: 160px; z-index: 5; filter: drop-shadow(0 15px 20px #14281455); }
+.pocket { position: absolute; bottom: 0; width: 100%; height: 160px; z-index: 5; }
 .pocket svg { width: 100%; height: 100%; }
 .reveal {
   position: absolute;
@@ -68,10 +68,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: white;
+  color: #1a1a1a;
   text-align: center;
 }
-.reveal span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #d5e7d7; }
+.reveal span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #1a1a1a; }
 .wallet[data-open="true"] .card0 { transform: translateY(-25px) rotate(-3deg); }
 .wallet[data-open="true"] .card1 { transform: translateY(-15px) rotate(2deg); }
 .wallet[data-open="true"] .card2 { transform: translateY(-5px); }

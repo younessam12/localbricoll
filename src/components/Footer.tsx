@@ -14,11 +14,11 @@ export function Footer() {
   const siteConfig = useSiteConfig();
 
   return (
-    <footer className="mt-16 border-t border-black bg-black text-white">
+    <footer className="mt-16 border-t border-stone-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Logo dark />
+            <Logo />
             <p className="mt-4 max-w-xs text-sm leading-7 text-stone-300">{t.footer.desc}</p>
           </div>
 
