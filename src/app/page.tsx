@@ -21,8 +21,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
-import { SubscriptionPricing } from "@/components/SubscriptionPricing";
-import { getSiteConfig } from "@/lib/site-config";
 import { SearchBar } from "@/components/SearchBar";
 import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
 import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
@@ -78,7 +76,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = copy[lang];
   const isFr = lang === "fr";
   const isEn = lang === "en";
-  const now = new Date();
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
   const countMap = new Map(catCounts.map((c) => [c.category, c.n]));
   const dbTestimonials = latestReviews.filter((r) => r.rating >= 4).slice(0, 3);
@@ -214,12 +211,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Link>
           </div>
         </div>
-      </section>
-
-      <section id="pricing" className="scroll-mt-36 bg-[#eef2f1] px-4 py-12 sm:px-6 lg:px-8">
-        <SubscriptionPricing embedded
-          currentPlan={user?.plan === "pro" && user.subscriptionStatus === "active" && !!user.subscriptionEndAt && user.subscriptionEndAt.getTime() > now.getTime() ? "pro" : "free"}
-          planPrices={(await getSiteConfig()).planPrices} isLoggedIn={Boolean(user)} initialPlan={null} />
       </section>
 
       {/* ───────────── How it Works (3 Simple Steps) ───────────── */}

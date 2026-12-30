@@ -159,8 +159,7 @@ export function TiltedGridHero({
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
+    const update = (width: number, height: number) => {
       const next = measure(width, height, tileHeight, aspectRatio, gap, bend);
       setLayout((prev) =>
         prev?.columns === next.columns &&
@@ -169,6 +168,15 @@ export function TiltedGridHero({
           ? prev
           : next,
       );
+    };
+    if (typeof ResizeObserver === "undefined") {
+      const resize = () => update(el.clientWidth, el.clientHeight);
+      resize();
+      window.addEventListener("resize", resize);
+      return () => window.removeEventListener("resize", resize);
+    }
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry) update(entry.contentRect.width, entry.contentRect.height);
     });
     ro.observe(el);
     return () => ro.disconnect();

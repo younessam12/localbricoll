@@ -17,7 +17,7 @@ export function PublicProfileNavbar({ user, unread, notificationUnread }: {
     ar: ["الرئيسية", "اكتشف", "الفئات", "كيفاش كيخدم", "زيد إعلانك", "قلب على معدة"],
     en: ["Home", "Explore", "Categories", "How it works", "Post a listing", "Search equipment"],
   }[lang];
-  const links = [["/", words[0]], ["/equipment", words[1]], ["/#categories", words[2]], ["/#how", words[3]]];
+  const links = [["/", words[0]], ["/equipment", words[1]], ["/#categories", words[2]], ["/#how", words[3]], ["/pricing", lang === "fr" ? "Abonnements" : lang === "ar" ? "الاشتراكات" : "Subscriptions"]];
   return <header className="sticky top-0 z-40 border-b border-[#dce7df] bg-white" dir="ltr">
     <div className="mx-auto flex min-h-[68px] max-w-[1800px] items-center gap-4 px-4 lg:px-8">
       <Link href="/"><Logo/></Link>

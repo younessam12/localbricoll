@@ -29,14 +29,15 @@ import { useSiteConfig } from "./SiteConfigProvider";
 import type { SiteConfigData } from "@/lib/site-config-shared";
 
 function AnnouncementBar({ config, lang }: { config: SiteConfigData; lang: "fr" | "ar" | "en" }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
+    const initial = window.setTimeout(() => setNow(Date.now()), 0);
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
+    return () => { window.clearTimeout(initial); window.clearInterval(timer); };
   }, []);
   const text = config.announcementTranslations[lang] || config.announcementText;
   const end = config.announcementEndsAt ? new Date(config.announcementEndsAt).getTime() : 0;
-  const remaining = end ? Math.max(0, Math.floor((end - now) / 1000)) : 0;
+  const remaining = end && now !== null ? Math.max(0, Math.floor((end - now) / 1000)) : 0;
   if (!config.announcementEnabled || !text || (end > 0 && remaining <= 0)) return null;
   const countdown = `${String(Math.floor(remaining / 3600)).padStart(2, "0")}:${String(Math.floor((remaining % 3600) / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`;
   return (
@@ -82,6 +83,7 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
     { href: "/#new-arrivals", label: lang === "fr" ? "Nouveautés" : lang === "ar" ? "وصل حديثاً" : "New arrivals" },
     { href: "/#categories", label: t.nav.categories },
     { href: "/#featured", label: lang === "fr" ? "Meilleures locations" : lang === "ar" ? "أفضل المعدات للكراء" : "Top rentals" },
+    { href: "/pricing", label: t.nav.pricing },
     { href: user ? "/dashboard/equipment/new" : "/auth/register", label: t.nav.addEquipment },
   ];
 

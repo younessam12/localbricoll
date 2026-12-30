@@ -52,7 +52,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#pricing" className="hover:text-[#14432f]">
+                <Link href="/pricing" className="hover:text-[#14432f]">
                   {t.nav.pricing}
                 </Link>
               </li>
