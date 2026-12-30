@@ -23,7 +23,7 @@ import {
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
 import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
-import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
+import { CategoryMarqueeHero } from "@/components/CategoryMarqueeHero";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
 import { Suspense } from "react";
@@ -35,7 +35,7 @@ import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
 import { getListings, getFavoriteIds, getListingCount } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
-import { categoryLabel, copy, cityLabel } from "@/lib/i18n";
+import { copy, cityLabel } from "@/lib/i18n";
 import { timeAgo } from "@/lib/utils";
 import { db } from "@/db";
 import { reviews, equipment, users, bookings } from "@/db/schema";
@@ -74,7 +74,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ]);
 
   const t = copy[lang];
-  const isFr = lang === "fr";
   const isEn = lang === "en";
   const favSet = user ? await getFavoriteIds(user.id) : new Set<string>();
   const countMap = new Map(catCounts.map((c) => [c.category, c.n]));
@@ -139,27 +138,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>
 
       {/* ───────────── Equipment categories ───────────── */}
-      <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-black text-[#5c8b6d]">
-              {isFr ? "Catégories" : isEn ? "Categories" : "التصنيفات"}
-            </span>
-            <h2 className="mt-3 text-2xl font-black text-[#183b2a] sm:text-4xl">
-              {isFr ? "Choisissez votre type d’équipement" : isEn ? "Choose equipment type" : "اختر نوع المعدات"}
-            </h2>
-            <p className="mt-3 text-sm text-stone-600 sm:text-base">
-              {isFr
-                ? "Matériel de transport, d’atelier, de chantier, d’agriculture, d’événement et de production"
-                : isEn
-                  ? "Transport, workshop, construction, agriculture, event and production equipment"
-                  : "معدات الورش، الفلاحة، النقل، الحفلات والأدوات المهنية"}
-            </p>
-        </div>
-        <TiltedGridHero
-          images={CATEGORIES.map(c => ({ src: c.image, alt: categoryLabel(c, lang) }))}
-          className="mt-6 h-[260px] w-full bg-white sm:mt-8 sm:h-[340px]"
-          tileHeight={42} axis={50} curve={65} speed={5}
-        />
+      <section id="categories" className="scroll-mt-20 bg-white">
+        <CategoryMarqueeHero images={CATEGORIES.map(c => c.image)} />
       </section>
 
       {/* ───────────── Featured Equipment ───────────── */}

@@ -399,6 +399,86 @@ body :is(a, button).spotlight-catalogue:hover {
   background: #f8f3ed !important;
 }
 
+.marquee-hero {
+  overflow: hidden;
+  background: #fff;
+  color: #1a1a1a;
+  padding-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+.marquee-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  text-align: center;
+}
+.marquee-hero-tagline {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+.marquee-hero-copy h2 {
+  margin-top: .5rem;
+  color: #1a1a1a;
+  font-size: clamp(1.65rem, 4vw, 3.25rem);
+  line-height: 1.2;
+}
+.marquee-hero-description {
+  margin: .65rem auto 0;
+  max-width: 38rem;
+  color: #1a1a1a;
+  font-size: clamp(.9rem, 1.5vw, 1.05rem);
+}
+.marquee-hero-cta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+  padding: .55rem 1.5rem;
+  border-radius: 999px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.marquee-hero-window {
+  overflow: hidden;
+  margin-top: 1.25rem;
+  padding-block: .75rem 1rem;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+}
+.marquee-hero-track, .marquee-hero-group {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+.marquee-hero-track { will-change: transform; }
+.marquee-hero-group {
+  gap: 1rem;
+  padding-right: 1rem;
+}
+.marquee-hero-tile {
+  flex: none;
+  width: 9rem;
+  height: 12rem;
+  aspect-ratio: 3 / 4;
+}
+.marquee-hero-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 1rem;
+  box-shadow: 0 5px 14px #0002;
+}
+@media (min-width: 768px) {
+  .marquee-hero-window { margin-top: 1.75rem; }
+  .marquee-hero-tile { width: 12rem; height: 16rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-hero-track { will-change: auto; }
+}
+
 @media (max-width: 900px) {
   .spotlight-fields { grid-template-columns: 1fr 1fr; }
   .spotlight-query { grid-column: 1 / -1; }
