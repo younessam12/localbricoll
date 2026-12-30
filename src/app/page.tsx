@@ -1,3 +1,4 @@
+import "./homepage-rebuild.css";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -101,6 +102,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <SiteShell>
+      <div className="home-rebuild">
       <CategoryBannerCarousel />
 
       <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
@@ -139,7 +141,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* ───────────── Equipment categories ───────────── */}
       <section id="categories" className="scroll-mt-20 bg-white">
-        <CategoryMarqueeHero images={CATEGORIES.map(c => c.image)} />
+        <CategoryMarqueeHero images={CATEGORIES.map((c, index) => "/category-images/category-" + (index + 1) + ".jpg")} />
       </section>
 
       {/* ───────────── Featured Equipment ───────────── */}
@@ -317,6 +319,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </Reveal>
       </section>
+      </div>
     </SiteShell>
   );
 }
@@ -343,3 +346,5 @@ function SectionTitle({
     </div>
   );
 }
+
+
