@@ -323,6 +323,101 @@ input[type="date"] {
   text-align: inherit;
 }
 
+/* Compact search layout */
+.spotlight-panel {
+  width: 100%;
+  padding: .4rem 0 0;
+  border-radius: 0;
+}
+.spotlight-heading {
+  margin-bottom: .75rem;
+}
+.spotlight-heading h2 {
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  letter-spacing: var(--heading-spacing);
+}
+.spotlight-fields {
+  grid-template-columns: minmax(0, 2.3fr) minmax(9rem, .85fr) minmax(9rem, .8fr) auto;
+  gap: .55rem;
+}
+.spotlight-field {
+  height: 3rem;
+  padding-inline: .8rem;
+  border-color: #d9d5d0;
+  border-radius: .75rem;
+  color: #55483e;
+}
+.spotlight-submit {
+  min-height: 3rem;
+  padding-inline: 1.2rem;
+  border-radius: .75rem;
+}
+.spotlight-popular {
+  gap: .55rem;
+  margin-top: .85rem;
+}
+.spotlight-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+.spotlight-tag {
+  padding: .25rem .65rem;
+  border: 1px solid var(--warm-border);
+  white-space: nowrap;
+}
+.spotlight-actions {
+  margin-top: .8rem;
+  padding-top: 0;
+  border: 0;
+  gap: .55rem;
+}
+.spotlight-catalogue, .spotlight-publish {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.35rem;
+  padding-inline: .9rem;
+  border: 1px solid #d9d5d0;
+  border-radius: .65rem;
+  background: white;
+  color: var(--text-ink);
+}
+body :is(a, button).spotlight-catalogue {
+  background: white !important;
+  border-color: #d9d5d0 !important;
+  color: var(--text-ink) !important;
+}
+body :is(a, button).spotlight-publish {
+  background: white !important;
+  border-color: var(--action-orange) !important;
+  color: var(--action-orange) !important;
+}
+body :is(a, button).spotlight-publish:hover,
+body :is(a, button).spotlight-catalogue:hover {
+  background: #f8f3ed !important;
+}
+
+@media (max-width: 900px) {
+  .spotlight-fields { grid-template-columns: 1fr 1fr; }
+  .spotlight-query { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .spotlight-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .spotlight-query, .spotlight-submit { grid-column: 1 / -1; }
+  .spotlight-popular { align-items: flex-start; flex-direction: column; }
+  .spotlight-tags {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-block: .15rem .35rem;
+    scrollbar-width: none;
+  }
+  .spotlight-tags::-webkit-scrollbar { display: none; }
+  .spotlight-actions > a { flex: 1; text-align: center; }
+}
+
 @media print {
   .no-print {
     display: none !important;

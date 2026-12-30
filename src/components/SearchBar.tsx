@@ -51,8 +51,7 @@ export function SearchBar({ variant = "hero", publishHref = "/auth/register" }: 
   return (
     <form onSubmit={submit} className="spotlight-panel">
       <div className="spotlight-heading">
-        <span className="spotlight-heading-icon" aria-hidden="true"><Search size={22}/></span>
-        <h2>{t.search.whatLabel}</h2>
+        <h2>{lang === "en" ? "What equipment are you looking for?" : t.search.whatLabel}</h2>
       </div>
       <div className="spotlight-fields">
         <div className="spotlight-query" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setSuggestionsOpen(false); }}
@@ -90,9 +89,11 @@ export function SearchBar({ variant = "hero", publishHref = "/auth/register" }: 
       </div>
       <div className="spotlight-popular">
         <span>{words.popular}</span>
+        <div className="spotlight-tags">
         {CATEGORIES.slice(0, 5).map(c => (
           <Link key={c.slug} href={`/equipment?category=${c.slug}`} className="spotlight-tag">{chipLabels[lang][c.slug]}</Link>
         ))}
+        </div>
       </div>
       <div className="spotlight-actions">
         <Link href="/equipment" className="spotlight-catalogue">{words.catalogue}</Link>

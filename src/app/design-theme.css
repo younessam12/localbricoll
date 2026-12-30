@@ -20,7 +20,7 @@ body :where(main, [class~="min-h-screen"]) {
 }
 
 body :is(a, button):is(
-  .action-primary, .spotlight-submit, .spotlight-publish, .spotlight-catalogue,
+  .action-primary, .spotlight-submit,
   [class~="bg-[#14432f]"], [class~="bg-[#18583c]"], [class~="bg-[#134a33]"],
   [class~="bg-[#19965b]"], [class~="bg-orange-600"], [class~="bg-[#ef7b22]"],
   [class~="bg-[#c6e640]"]
@@ -30,7 +30,7 @@ body :is(a, button):is(
   border-color: var(--action-orange) !important;
   color: #fff !important;
 }
-body :is(a, button):is(.action-primary, .spotlight-submit, .spotlight-publish, .spotlight-catalogue):hover {
+body :is(a, button):is(.action-primary, .spotlight-submit):hover {
   background-color: var(--action-orange-hover) !important;
   border-color: var(--action-orange-hover) !important;
 }
@@ -53,24 +53,18 @@ body :is(a, button):is(
 }
 
 .spotlight-panel {
-  background: #fffaf5 !important;
-  border-color: var(--warm-border) !important;
+  background: transparent !important;
+  border: 0 !important;
   color: var(--text-ink) !important;
-  box-shadow: 0 8px 24px #69402012 !important;
+  box-shadow: none !important;
 }
 .spotlight-heading h2, .spotlight-popular > span { color: var(--text-ink) !important; }
-.spotlight-heading-icon {
-  background: #f4dfcd !important;
-  border-color: #e7c5aa !important;
-  color: #8c3d0d !important;
-}
 .spotlight-tag {
-  background: #fff !important;
+  background: #f7f4f0 !important;
   border-color: var(--warm-border) !important;
   color: #41352e !important;
 }
 .spotlight-tag:hover { background: #f5e6d8 !important; }
-.spotlight-actions { border-color: var(--warm-border) !important; }
 .spotlight-field:focus-within {
   border-color: var(--action-orange);
   box-shadow: 0 0 0 3px #bd4f0b25;
