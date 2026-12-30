@@ -14,7 +14,7 @@ export function Footer() {
   const siteConfig = useSiteConfig();
 
   return (
-    <footer className="mt-16 border-t border-stone-200 bg-white">
+    <footer className="site-footer mt-16 border-t border-stone-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -101,7 +101,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/20 pt-6 text-xs text-stone-400 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-stone-300 pt-6 text-xs text-stone-600 sm:flex-row">
           <p>{t.footer.copyright}</p>
           <div className="flex gap-4">
             <Link href="/equipment" className="hover:text-zinc-900">

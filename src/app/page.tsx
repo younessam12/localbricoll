@@ -214,27 +214,27 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>
 
       {/* ───────────── How it Works (3 Simple Steps) ───────────── */}
-      <section id="how" className="mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8">
+      <section id="how" className="home-how mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
           <SectionTitle eyebrow={t.home.howEyebrow} title={t.home.howTitle} desc={t.home.howDesc} />
         </Reveal>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {t.home.steps.map((s, idx) => (
             <Reveal key={s.num} delay={idx * 80}>
-              <div className="h-full rounded-2xl border border-stone-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-lg">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf4ef] text-[#18583c]">
+              <article className="h-full rounded-2xl border border-stone-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-lg">
+                <span className="home-step-icon inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf4ef] text-[#18583c]">
                   {idx === 0 ? <Search className="h-5 w-5" /> : idx === 1 ? <BadgeCheck className="h-5 w-5" /> : <CreditCard className="h-5 w-5" />}
                 </span>
                 <h3 className="mt-4 text-lg font-black text-zinc-900">{isEn ? `${s.num}. ${s.title}` : s.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-stone-600">{s.desc}</p>
-              </div>
+              </article>
             </Reveal>
           ))}
         </div>
       </section>
 
       {/* ───────────── Trust & Verification ───────────── */}
-      <section className="border-y border-stone-200 bg-[#f7faf8] py-16 sm:py-20">
+      <section className="home-trust border-y border-stone-200 bg-[#f7faf8] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#d9e8dd] bg-white px-3 py-1.5 text-xs font-extrabold text-[#18583c]">
@@ -272,7 +272,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
 
       {/* ───────────── Testimonials (Moroccan Users) ───────────── */}
-      {dbTestimonials.length > 0 && <section className="border-t border-stone-200 bg-white py-16">
+      {dbTestimonials.length > 0 && <section className="home-reviews border-t border-stone-200 bg-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionTitle eyebrow={t.home.reviewsEyebrow} title={t.home.reviewsTitle} />
@@ -313,7 +313,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* ───────────── Owner CTA ───────────── */}
       <section className="mx-auto max-w-7xl bg-white px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-stone-200 bg-white px-6 py-10 sm:px-12 lg:flex-row lg:items-center">
+          <div className="home-owner-cta flex flex-col items-start justify-between gap-6 rounded-2xl border border-stone-200 bg-white px-6 py-10 sm:px-12 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-black sm:text-3xl">{t.home.ctaTitle}</h2>
               <p className="mt-3 text-sm leading-7 text-stone-300">{t.home.ctaDesc}</p>
@@ -327,7 +327,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </Link>
               <Link
                 href="/equipment"
-                className="action-primary inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5"
+                className="action-secondary inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5"
               >
                 {t.home.ctaBrowse}
               </Link>
