@@ -166,7 +166,7 @@ export function DashboardShell({
                       onClick={() => setOpen(false)}
                       className={cn(
                         "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition",
-                        active ? "bg-[#14432f] text-white" : "text-zinc-600 hover:bg-stone-100"
+                        active ? "dashboard-nav-active" : "text-zinc-600 hover:bg-stone-100"
                       )}
                     >
                       <it.icon className="h-4.5 w-4.5" width={18} height={18} />
@@ -191,12 +191,12 @@ export function DashboardShell({
         })}
       </nav>
 
-      <div className="m-3 rounded-2xl bg-[#113827] p-4 text-white">
+      <div className="m-3 rounded-2xl border border-stone-200 bg-white p-4 text-[#1a1a1a]">
         <div className="flex items-center gap-2 text-sm font-black">
           <Crown className="h-4 w-4 text-amber-400" />
           {isFr ? "Offre" : "خطة"} {effectivePro ? "Pro" : (isFr ? "Gratuite" : "المجانية")}
         </div>
-        <p className="mt-1.5 text-[11px] leading-5 text-stone-300">
+        <p className="mt-1.5 text-xs leading-5 text-stone-600">
           {!effectivePro
             ? isFr
               ? "Passez à Pro pour des annonces illimitées et commission réduite."
@@ -218,14 +218,14 @@ export function DashboardShell({
   );
 
   if (["/dashboard/profile", "/dashboard/profile/edit", "/dashboard/settings"].includes(pathname)) {
-    return <div dir={t.dir} className="min-h-screen bg-[#fafaf9]">
+    return <div dir={t.dir} className="min-h-screen bg-white">
       {pathname === "/dashboard/profile" && <header className="flex h-16 items-center border-b border-[#dce7df] bg-white px-4 sm:px-8"><Link href="/"><Logo /></Link></header>}
       <div>{children}</div>
     </div>;
   }
 
   return (
-    <div dir={t.dir} className="min-h-screen bg-[#fafaf9]">
+    <div dir={t.dir} className="dashboard-shell min-h-screen bg-white">
       {/* Desktop sidebar */}
       <aside
         className={cn(

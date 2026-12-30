@@ -79,7 +79,7 @@ export function Navbar({ user, unread, notificationUnread = 0 }: { user: NavUser
   }, [open]);
 
   const links = [
-    { href: "/#promo-banner", label: lang === "fr" ? "Offres de la semaine" : lang === "ar" ? "عروض الأسبوع" : "Weekly deals" },
+    { href: "/#category-banners", label: lang === "fr" ? "Offres de la semaine" : lang === "ar" ? "عروض الأسبوع" : "Weekly deals" },
     { href: "/#new-arrivals", label: lang === "fr" ? "Nouveautés" : lang === "ar" ? "وصل حديثاً" : "New arrivals" },
     { href: "/#categories", label: t.nav.categories },
     { href: "/#featured", label: lang === "fr" ? "Meilleures locations" : lang === "ar" ? "أفضل المعدات للكراء" : "Top rentals" },

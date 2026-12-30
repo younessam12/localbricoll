@@ -39,7 +39,7 @@ export type CardListing = {
 export function EquipmentCard({ item, favorite = false }: { item: CardListing; favorite?: boolean }) {
   const { lang } = useLang();
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+    <article className="equipment-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white">
       <div className="relative">
         <Link href={`/equipment/${item.id}`} aria-label={item.title} className="block aspect-[1.7] overflow-hidden bg-stone-100">
           <SmartImage src={item.images[0]} alt={item.title} gradient="from-stone-200 to-stone-300" className="h-full w-full" imgClassName="transition duration-500 group-hover:scale-[1.03]" />
@@ -48,13 +48,13 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
           <FavoriteButton equipmentId={item.id} initial={favorite} />
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-1 px-1.5 pb-1.5 pt-1.5 sm:gap-2 sm:px-3 sm:pb-2 sm:pt-2">
+      <div className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-2 sm:gap-3 sm:px-4 sm:pb-4 sm:pt-3">
         <Link href={`/equipment/${item.id}`} className="min-w-0">
-          <h3 className="truncate text-[11px] font-extrabold text-zinc-900 sm:text-base">{item.title}</h3>
+          <h3 className="line-clamp-2 text-xs font-extrabold leading-snug text-[#1a1a1a] sm:text-base">{item.title}</h3>
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
           <span className="flex min-w-0 items-center gap-0.5 text-[9px] text-stone-600 sm:text-xs"><MapPin className="h-3 w-3 shrink-0 text-stone-400"/><span className="truncate">{cityLabel(item.city, lang)}</span></span>
-          <span className="text-[10px] font-black text-[#198754] sm:text-sm">{item.priceDay.toLocaleString(lang === "fr" ? "fr-MA" : lang === "ar" ? "ar-MA" : "en-US")} {lang === "ar" ? "MAD / نهار" : lang === "fr" ? "MAD / jour" : "MAD / day"}</span>
+          <span className="text-xs font-black text-[#1a1a1a] sm:text-lg">{item.priceDay.toLocaleString(lang === "fr" ? "fr-MA" : lang === "ar" ? "ar-MA" : "en-US")} <span className="text-[10px] font-semibold sm:text-xs">{lang === "ar" ? "MAD / نهار" : lang === "fr" ? "MAD / jour" : "MAD / day"}</span></span>
         </div>
         <div className="flex min-w-0 items-center gap-1">
           <Avatar name={item.owner.name} src={item.owner.avatarUrl} size={28}/>
@@ -62,7 +62,7 @@ export function EquipmentCard({ item, favorite = false }: { item: CardListing; f
           {item.owner.identityStatus === "verified" && <VerifiedBadge size={12}/>}
           {item.reviewCount > 0 && <span className="ms-auto inline-flex shrink-0 items-center gap-0.5 text-[10px] font-bold text-zinc-800"><Star className="h-3 w-3 fill-amber-400 text-amber-400"/>{item.ratingAvg.toFixed(1)}</span>}
         </div>
-        <Link href={`/equipment/${item.id}`} className="action-primary mt-auto flex min-h-7 items-center justify-center rounded-md bg-[#19965b] px-1 text-[10px] font-bold text-white sm:min-h-9 sm:text-sm">
+        <Link href={`/equipment/${item.id}`} className="action-primary mt-auto flex min-h-9 items-center justify-center rounded-xl px-1 text-xs font-bold text-white sm:min-h-11 sm:text-sm">
           {lang === "ar" ? "احجز دابا" : lang === "fr" ? "Réserver" : "Book now"}
         </Link>
       </div>

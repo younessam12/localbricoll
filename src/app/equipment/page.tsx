@@ -66,8 +66,8 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           <span className="text-zinc-800">{cat ? categoryLabel(cat, lang) : t.catalogue.allTitle}</span>
         </nav>
 
-        <header className="mb-6 rounded-xl bg-[#edf4ef] px-5 py-5 text-center">
-          <h1 className="text-2xl font-black text-[#14432f] sm:text-3xl">{lang === "ar" ? "كتالوج المعدات" : lang === "fr" ? "Catalogue du matériel" : "Equipment catalog"}</h1>
+        <header className="mb-7 border-b border-stone-200 pb-5">
+          <h1 className="text-2xl font-black text-[#1a1a1a] sm:text-4xl">{lang === "ar" ? "كتالوج المعدات" : lang === "fr" ? "Catalogue du matériel" : "Equipment catalog"}</h1>
         </header>
         <div dir="ltr" className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
           <Suspense><CatalogSidebar /></Suspense>
@@ -95,7 +95,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           </div>
         ) : (
           <>
-            <div id="equipment-grid" className="mt-5 grid scroll-mt-24 grid-cols-3 items-stretch gap-2 sm:gap-3 lg:gap-4">
+            <div id="equipment-grid" className="mt-5 grid scroll-mt-24 grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4">
               {listings.map((item) => (
                 <EquipmentCard key={item.id} item={item} favorite={favSet.has(item.id)} />
               ))}

@@ -151,9 +151,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Suspense><CategoryChips home /></Suspense>
           </div>
 
+          <div id="equipment-grid" className="scroll-mt-36">
           {listings.length === 0 ? (
             <Reveal delay={80}>
-              <div className="mt-8 flex flex-col gap-7 rounded-2xl border border-stone-200 bg-[#f7faf8] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="mt-8 flex flex-col gap-7 rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-xl">
                   <p className="text-lg font-extrabold text-zinc-900">{t.home.emptyOwnerTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-stone-600">{t.home.emptyOwnerDesc}</p>
@@ -175,12 +176,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Reveal>
           ) : (
             <>
-              <div id="equipment-grid" className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-4">
+              <div className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-4">
                 {listings.map(item => <EquipmentCard key={item.id} item={item} favorite={favSet.has(item.id)} />)}
               </div>
               <Suspense><EquipmentPagination currentPage={page} totalPages={pages} home /></Suspense>
             </>
           )}
+          </div>
 
           <div className="mt-8 text-center">
             <Link

@@ -77,7 +77,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
 
   return (
     <SiteShell>
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="equipment-detail mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-400">
           <Link href="/" className="hover:text-brand-600">الرئيسية</Link>
           <span>/</span>
@@ -123,7 +123,7 @@ export default async function EquipmentDetailPage({ params }: Ctx) {
             </div>
 
             {/* Price tiers */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="detail-prices grid grid-cols-3 gap-2 sm:gap-3">
               {[
                 { label: "يومي", value: item.priceDay, hint: "لمدة قصيرة" },
                 { label: "أسبوعي", value: item.priceWeek, hint: `${Math.round((1 - item.priceWeek / (item.priceDay * 7)) * 100)}% توفير` },

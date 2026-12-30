@@ -85,7 +85,7 @@ function LoginForm() {
   return (
     <AuthVisualLayout lang={lang} heroTitle={t.login.heroTitle1} heroSubtitle={heroSubtitle} benefits={benefits}>
       <div className="text-center">
-        <span className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-[#f4b444]" />
+        <span className="mx-auto mb-4 block h-1 w-12 rounded-full bg-orange-600" />
         <h1 className="text-[28px] font-black leading-tight tracking-tight text-[#14432f] sm:text-[32px]">
           {lang === "fr" ? "Se connecter" : lang === "ar" ? "تسجيل الدخول" : "Log in"}
         </h1>
@@ -130,12 +130,12 @@ function LoginForm() {
           <Link href="/auth/forgot-password" className="font-bold text-[#c97a25] hover:underline">{lang === "fr" ? "Mot de passe oublié ?" : lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}</Link>
         </div>
 
-        <button disabled={loading} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#1a523a,#103826)] px-5 text-base font-black text-white shadow-[0_16px_28px_-16px_rgba(20,67,47,.75)] transition active:scale-[.99] disabled:opacity-60">
+        <button disabled={loading} className="action-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-bold transition disabled:opacity-60">
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (lang === "fr" ? "Se connecter" : lang === "ar" ? "تسجيل الدخول" : "Log in")}
         </button>
       </form>
 
-      <p className="mt-6 rounded-2xl bg-[#f7f5ec] px-4 py-3.5 text-center text-sm text-stone-600">
+      <p className="mt-6 border-t border-stone-200 px-4 pt-4 text-center text-sm text-stone-600">
         {lang === "fr" ? "Pas encore de compte ?" : lang === "ar" ? "ليس لديك حساب بعد؟" : "Don’t have an account yet?"}{" "}
         <Link href="/auth/register" className="font-black text-[#14432f] hover:text-[#d4862a] hover:underline">{lang === "fr" ? "Créer un compte" : lang === "ar" ? "أنشئ حساباً" : "Create an account"}</Link>
       </p>

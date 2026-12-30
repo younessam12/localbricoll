@@ -104,3 +104,54 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .wallet { animation: none; transition: none; }
 }
+
+/* Payment accounts open in place with room for the complete number. */
+.wallets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0 0;
+}
+.wallet, .wallet:hover {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+  transform: none;
+}
+.card, .wallet .card:hover, .wallet .card:focus-within,
+.wallet[data-open="true"] .card, .wallet:hover .card {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 38px;
+  padding: 9px 10px;
+  transform: none;
+  animation: none;
+  border: 1px solid #e5e3e0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.card[data-selected="true"] { border-color: #c4510a !important; }
+.card[data-method] { background: #fff; }
+.top { text-align: start; }
+.chip { display: none; }
+.pocket { position: static; order: -1; height: auto; }
+.pocket svg { display: none; }
+.reveal {
+  position: static;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 0;
+  text-align: start;
+}
+.reveal strong { font-size: 12px; }
+.reveal span { font-size: 11px; }
+.details { margin-top: 6px; }
+.numberRow { flex-wrap: wrap; }
+.number { overflow-wrap: anywhere; }
+
+.wallet .card, .wallet .card:hover, .wallet .card:focus-within,
+.wallet[data-open="true"] .card, .wallet[data-open="true"] .card[data-selected="true"] {
+  transform: none !important;
+}

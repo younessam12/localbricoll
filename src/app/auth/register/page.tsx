@@ -81,22 +81,22 @@ export default function RegisterPage() {
 
             <div>
               <label className={labelCls}>{t.register.roleLabel}</label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid gap-2 sm:grid-cols-3">
                 {roles.map((r) => (
                   <button
                     type="button"
                     key={r.id}
                     onClick={() => set("role", r.id)}
                     className={cn(
-                      "rounded-xl border-2 p-3 text-center transition sm:p-4",
+                      "flex items-center gap-3 rounded-xl border p-3 text-start transition sm:flex-col sm:text-center sm:p-4",
                       form.role === r.id
-                        ? "border-[#18583c] bg-[#edf6f0] ring-1 ring-[#18583c]/15"
+                        ? "border-orange-600 bg-orange-50 ring-1 ring-orange-600/15"
                         : "border-stone-200 hover:border-stone-300"
                     )}
                   >
-                    <r.icon className="mx-auto h-6 w-6 text-[#18583c]" strokeWidth={1.7} />
-                    <span className="mt-1 block text-xs font-black text-zinc-900">{r.name}</span>
-                    <span className="mt-0.5 block text-[10px] leading-tight text-stone-500">{r.desc}</span>
+                    <r.icon className="h-6 w-6 shrink-0 text-orange-700" strokeWidth={1.7} />
+                    <span><span className="block text-sm font-bold text-zinc-900">{r.name}</span>
+                    <span className="mt-0.5 block text-xs text-stone-600">{r.desc}</span></span>
                   </button>
                 ))}
               </div>

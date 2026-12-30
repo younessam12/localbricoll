@@ -4,11 +4,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES, CITIES } from "@/lib/constants";
 import { categoryLabel, cityLabel } from "@/lib/i18n";
 import { useLang } from "@/components/LanguageProvider";
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 
 export function CatalogSidebar() {
   const { lang, t } = useLang();
   const params = useSearchParams();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const words = {
     ar: { search: "ابحث عن المعدات", price: "الثمن اليومي", min: "من", max: "إلى", filter: "تصفية", categories: "الفئات", all: "الكل" },
     fr: { search: "Rechercher du matériel", price: "Prix par jour", min: "Min", max: "Max", filter: "Filtrer", categories: "Catégories", all: "Tout" },
@@ -21,7 +24,13 @@ export function CatalogSidebar() {
     router.push(`/equipment${next.size ? "?" + next.toString() : ""}`);
   }
   return (
-    <aside dir={lang === "ar" ? "rtl" : "ltr"} className="space-y-7 rounded-xl border border-stone-200 bg-stone-50 p-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+    <aside dir={lang === "ar" ? "rtl" : "ltr"} className="catalog-filters rounded-2xl border border-stone-200 bg-white p-4">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex min-h-10 w-full items-center justify-between gap-2 text-sm font-bold lg:hidden">
+        <span className="inline-flex items-center gap-2"><SlidersHorizontal size={17}/>{words.filter}</span>
+        <span aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
+      <div className={`${open ? "block" : "hidden"} space-y-6 lg:block`}>
       <form onSubmit={event => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -58,6 +67,7 @@ export function CatalogSidebar() {
           {CITIES.map(city => <option key={city} value={city}>{cityLabel(city, lang)}</option>)}
         </select>
       </section>
+      </div>
     </aside>
   );
 }

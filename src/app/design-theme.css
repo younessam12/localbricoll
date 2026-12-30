@@ -1,97 +1,157 @@
 :root {
   --text-ink: #1a1a1a;
   --page-white: #fff;
-  --action-orange: #bd4f0b;
-  --action-orange-hover: #a44005;
-  --action-green: #267346;
-  --action-green-hover: #1b5b35;
-  --warm-surface: #f8f3ed;
-  --warm-border: #e7dace;
+  --action-orange: #c4510a;
+  --action-orange-hover: #a94005;
+  --action-green: #226843;
+  --action-green-hover: #185335;
+  --warm-surface: #fff;
+  --warm-border: #e7e5e2;
+  --ui-border: #e5e3e0;
+  --ui-radius: .875rem;
+  --ui-shadow: 0 3px 12px rgb(26 26 26 / .055);
 }
 
-html, body {
-  background-color: var(--page-white);
-  color: var(--text-ink);
-}
-
-/* Keep page backgrounds white while retaining the colors of cards and sections. */
-body :where(main, [class~="min-h-screen"]) {
-  background-color: var(--page-white);
-}
-
-body :is(a, button):is(
-  .action-primary, .spotlight-submit,
-  [class~="bg-[#14432f]"], [class~="bg-[#18583c]"], [class~="bg-[#134a33]"],
-  [class~="bg-[#19965b]"], [class~="bg-orange-600"], [class~="bg-[#ef7b22]"],
-  [class~="bg-[#c6e640]"]
-) {
-  background-color: var(--action-orange) !important;
+html, body { background: #fff; color: var(--text-ink); }
+body :where(main) { background-color: #fff; }
+body :where(main) :is(section, header, aside):not([class*="fixed"]):not([class*="absolute"]) {
+  background-color: #fff !important;
   background-image: none !important;
+  color: var(--text-ink);
+  box-shadow: none !important;
+}
+body :is(h1,h2,h3,h4,h5,h6) { color: var(--text-ink); }
+body :is(a, button).action-primary, body :is(a, button).spotlight-submit,
+body :is(a, button).spotlight-publish {
+  background: var(--action-orange) !important;
   border-color: var(--action-orange) !important;
   color: #fff !important;
+  background-image: none !important;
 }
-body :is(a, button):is(.action-primary, .spotlight-submit):hover {
-  background-color: var(--action-orange-hover) !important;
+body :is(a, button).action-primary:hover, body :is(a, button).spotlight-submit:hover,
+body :is(a, button).spotlight-publish:hover {
+  background: var(--action-orange-hover) !important;
   border-color: var(--action-orange-hover) !important;
 }
 body :is(a, button).action-secondary {
-  background-color: var(--action-green) !important;
-  background-image: none !important;
+  background: var(--action-green) !important;
   border-color: var(--action-green) !important;
   color: #fff !important;
+  background-image: none !important;
 }
-body :is(a, button).action-secondary:hover {
-  background-color: var(--action-green-hover) !important;
-  border-color: var(--action-green-hover) !important;
+body :is(a, button).action-secondary:hover { background: var(--action-green-hover) !important; }
+body :is(a, button):is(.action-primary,.action-secondary,.spotlight-submit,.spotlight-publish) :where(span,svg) { color: inherit !important; }
+body :is(a,button,input,select,textarea):focus-visible { outline: 2px solid var(--action-orange); outline-offset: 3px; }
+body :is(article,figure) { border-color: var(--ui-border); }
+body :is(article,figure):where([class*="border"]) { border-radius: 1rem; box-shadow: var(--ui-shadow); }
+body :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+  background-color: #fff;
+  border-color: var(--ui-border);
+  color: var(--text-ink);
 }
-body :is(a, button):is(
-  .action-primary, .action-secondary, .spotlight-submit, .spotlight-publish, .spotlight-catalogue,
-  [class~="bg-[#14432f]"], [class~="bg-[#18583c]"], [class~="bg-[#134a33]"],
-  [class~="bg-[#19965b]"], [class~="bg-orange-600"], [class~="bg-[#ef7b22]"], [class~="bg-[#c6e640]"]
-) :where(span, svg) {
-  color: inherit !important;
+body .spotlight-panel { background: #fff !important; color: var(--text-ink); border: 0; box-shadow: none; }
+body .spotlight-heading h2, body .spotlight-popular > span { color: var(--text-ink); }
+body .spotlight-field { color: #4b4b4b; border-color: var(--ui-border); background: #fff; }
+body .spotlight-field input, body .spotlight-field select { color: var(--text-ink); }
+body .spotlight-date:has(span) input { color: transparent; }
+body .spotlight-date:focus-within input { color: var(--text-ink); }
+body .spotlight-field:focus-within { border-color: var(--action-orange); box-shadow: 0 0 0 3px rgb(196 81 10 / .12); }
+body .spotlight-tag, body .spotlight-catalogue {
+  background: #fff; color: var(--text-ink); border-color: var(--ui-border);
+}
+body .spotlight-tag:hover, body .spotlight-catalogue:hover { background: #faf7f4; }
+body .home-owner-cta, body .home-trust { background: #fff !important; color: var(--text-ink); border-color: var(--ui-border); }
+body .home-owner-cta { box-shadow: none; }
+body .home-owner-cta :is(h2,p) { color: var(--text-ink) !important; }
+body .home-trust article > span, body .home-how .home-step-icon { background: #fff3e9; color: var(--action-orange); }
+body .site-footer { background: #fff !important; color: var(--text-ink); border-color: var(--ui-border); }
+body .site-footer :where(h4,p,li,a,span) { color: var(--text-ink); }
+body .site-footer a:hover { color: var(--action-orange); }
+
+/* Shared surfaces and controls */
+body .equipment-card {
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadow);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+body .equipment-card:hover { border-color: #cfcac4; box-shadow: 0 8px 24px rgb(26 26 26 / .1); }
+body :is(a,button):is([class~="bg-[#14432f]"],[class~="bg-[#18583c]"],[class~="bg-[#19965b]"],[class~="bg-orange-600"]):not(.action-secondary) {
+  background-color: var(--action-orange) !important;
+  border-color: var(--action-orange) !important;
+  color: #fff !important;
+}
+body :is(a,button):is([class~="bg-[#14432f]"],[class~="bg-[#18583c]"],[class~="bg-[#19965b]"],[class~="bg-orange-600"]):not(.action-secondary):hover {
+  background-color: var(--action-orange-hover) !important;
+}
+body :is(main) :is(header,section,aside):where([class*="rounded"]):not([class*="fixed"]):not([class*="absolute"]) {
+  border-color: var(--ui-border);
+}
+body :where(.home-how,.home-trust,.home-owner-cta) { background-color: #fff !important; }
+body :where(.home-how,.home-trust,.home-owner-cta) :is(h2,h3,p) { color: var(--text-ink) !important; }
+body .reveal-arrival { animation: reveal-arrival 350ms ease-out both; }
+@keyframes reveal-arrival {
+  from { transform: translateY(5px); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .reveal-arrival { animation: none; }
 }
 
-.spotlight-panel {
-  background: transparent !important;
-  border: 0 !important;
-  color: var(--text-ink) !important;
-  box-shadow: none !important;
+body .dashboard-nav-active {
+  background: #fff3e9;
+  color: #9c3905;
+  box-shadow: inset 3px 0 var(--action-orange);
 }
-.spotlight-heading h2, .spotlight-popular > span { color: var(--text-ink) !important; }
-.spotlight-tag {
-  background: #f7f4f0 !important;
-  border-color: var(--warm-border) !important;
-  color: #41352e !important;
-}
-.spotlight-tag:hover { background: #f5e6d8 !important; }
-.spotlight-field:focus-within {
-  border-color: var(--action-orange);
-  box-shadow: 0 0 0 3px #bd4f0b25;
+body [dir="rtl"] .dashboard-nav-active { box-shadow: inset -3px 0 var(--action-orange); }
+body .dashboard-shell { background: #fff; }
+body .dashboard-shell :is(.dashboard-nav-active, nav a) { min-height: 2.65rem; }
+body .catalog-filters { background: #fff; border-color: var(--ui-border); }
+body .catalog-filters section { padding: 0; }
+body .detail-prices > div { background: #fff; border-color: var(--ui-border); }
+body .detail-prices p:nth-child(2) { color: var(--text-ink); font-size: clamp(.8rem, 2vw, 1.25rem); }
+@media (max-width: 540px) {
+  body .detail-prices > div { padding: .75rem .25rem; }
 }
 
-.home-trust {
-  background: var(--warm-surface) !important;
-  border-color: var(--warm-border) !important;
+.bank-logo-track, .bank-logo-group { display: flex; align-items: center; width: max-content; }
+.bank-logo-track { animation: bank-logo-scroll 22s linear infinite; }
+.bank-logo-group { gap: 1rem; padding-right: 1rem; }
+.bank-logo-item {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 3.25rem;
+  border: 1px solid var(--ui-border);
+  border-radius: .75rem;
+  background: #fff;
 }
-.home-trust article, .home-how article, .home-reviews figure {
-  border-color: var(--warm-border);
-  box-shadow: 0 5px 18px #5c38200d;
+.bank-logo-item img { width: 85%; height: 70%; object-fit: contain; }
+.bank-logo-window:hover .bank-logo-track { animation-play-state: paused; }
+@keyframes bank-logo-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .bank-logo-track { animation: none; }
+  .bank-logo-window { overflow-x: auto; }
 }
-.home-trust article > span, .home-how .home-step-icon {
-  background: #f5e1d0;
-  color: #86400f;
+
+/* Leave room for the two-row sticky navigation when following section links. */
+#category-banners, #search, #categories, #featured, #new-arrivals, #equipment-grid, #how {
+  scroll-margin-top: 8rem;
 }
-.home-owner-cta {
-  background: #173d2c !important;
-  border-color: #173d2c !important;
-  box-shadow: 0 12px 30px #173d2c25;
-  color: #fff;
+@media (min-width: 1280px) {
+  #category-banners, #search, #categories, #featured, #new-arrivals, #equipment-grid, #how {
+    scroll-margin-top: 8rem;
+  }
 }
-.home-owner-cta h2, .home-owner-cta p { color: #fff !important; }
-.site-footer {
-  background: #f5f0e9 !important;
-  border-color: var(--warm-border) !important;
+
+body .plan-card { padding-top: 1rem; }
+body .plan-card :is(.plan-highlight,.plan-saving) {
+  position: static;
+  transform: none;
+  translate: none;
+  align-self: center;
+  max-width: 100%;
+  margin-bottom: .5rem;
+  font-size: .7rem;
 }
-.site-footer :where(h4, p, li, a, span) { color: #34302c; }
-.site-footer a:hover { color: #9b4008; }
+body .plan-card .plan-highlight { background: var(--action-orange); }
+body .plan-card:has(.plan-highlight) { border-color: var(--action-orange); }

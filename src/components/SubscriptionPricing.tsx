@@ -1,6 +1,7 @@
 "use client";
 
 import { PaymentWallet } from "./PaymentWallet";
+import { BankLogoMarquee } from "./BankLogoMarquee";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -132,7 +133,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
   }
 
   return (
-    <div className={embedded ? "mx-auto max-w-5xl" : "mx-auto max-w-5xl px-4 py-7 sm:py-9"} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className={embedded ? "mx-auto max-w-7xl" : "mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9"} dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="mx-auto max-w-2xl text-center">
         <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-1.5 text-xs font-black text-[#e47724]">
           <Sparkles className="h-4 w-4" /> {copy.eyebrow}
@@ -141,18 +142,20 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
         <p className="mt-2 text-sm leading-6 text-stone-500 sm:text-base">{copy.intro}</p>
       </header>
 
-      <div className="mt-6 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+      <div className="subscription-layout mt-8 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
+        <div className="min-w-0">
+      <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4">
         {plans.map((plan) => {
           const highlighted = plan.months === 6;
           const selected = duration === plan.months;
           return (
-            <article key={plan.months} className={`relative flex min-h-[280px] flex-col rounded-xl border bg-white px-2 pb-3 pt-6 text-center shadow-sm transition sm:min-h-[330px] sm:rounded-2xl sm:px-4 ${highlighted ? "border-2 border-[#14432f] shadow-[0_14px_28px_-18px_rgba(20,67,47,.7)]" : "border-stone-200"} ${selected ? "ring-2 ring-[#ef7b22]/20" : ""}`}>
+            <article key={plan.months} className={`plan-card relative flex min-h-[280px] flex-col rounded-xl border bg-white px-2 pb-3 pt-6 text-center shadow-sm transition sm:min-h-[330px] sm:rounded-2xl sm:px-4 ${highlighted ? "border-2 border-[#14432f] shadow-[0_14px_28px_-18px_rgba(20,67,47,.7)]" : "border-stone-200"} ${selected ? "ring-2 ring-[#ef7b22]/20" : ""}`}>
               {highlighted && (
-                <span className="absolute -top-2 start-1/2 z-10 inline-flex max-w-[calc(100%-1.25rem)] -translate-x-1/2 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#ef7b22] px-1.5 py-0.5 text-[8px] font-black text-white shadow-sm sm:-top-3 sm:max-w-none sm:gap-1 sm:px-3 sm:py-1 sm:text-[11px]">
+                <span className="plan-highlight absolute -top-2 start-1/2 z-10 inline-flex max-w-[calc(100%-1.25rem)] -translate-x-1/2 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#ef7b22] px-1.5 py-0.5 text-[8px] font-black text-white shadow-sm sm:-top-3 sm:max-w-none sm:gap-1 sm:px-3 sm:py-1 sm:text-[11px]">
                   <Crown className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" /> {copy.best}
                 </span>
               )}
-              {plan.saving && <span className="absolute end-3 top-3 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-black text-[#ef7b22]">{lang === "ar" ? `وفّر ${plan.saving}` : `-${plan.saving}`}</span>}
+              {plan.saving && <span className="plan-saving absolute end-3 top-3 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-black text-[#ef7b22]">{lang === "ar" ? `وفّر ${plan.saving}` : `-${plan.saving}`}</span>}
               <div className="flex min-h-7 items-center justify-center gap-1 text-[11px] font-black text-zinc-800 sm:gap-2 sm:text-sm">
                 <span className="rounded-lg border border-stone-200 p-1 text-[#14432f] sm:p-1.5">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
@@ -185,8 +188,10 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
         })}
       </div>
 
-      <section className="mt-10">
-        <header className="text-center">
+        </div>
+        <div className="subscription-payment min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+      <section className="payment-methods-section">
+        <header className="text-start">
           <h2 className="text-xl font-black text-[#14432f] sm:text-2xl">{copy.paymentTitle}</h2>
           <p className="mt-2 text-xs text-stone-500 sm:text-sm">{copy.paymentIntro}</p>
         </header>
@@ -205,6 +210,9 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
           </button>
         </section>
       )}
+          <BankLogoMarquee />
+        </div>
+      </div>
       {!embedded && <div className="mt-7 text-center"><Link href="/" className="text-sm font-bold text-[#14432f] underline underline-offset-4">{copy.home}</Link></div>}
     </div>
   );

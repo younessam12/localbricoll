@@ -3,88 +3,53 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { Logo } from "@/components/Logo";
 
 type Benefit = { icon: LucideIcon; title: string; detail: string };
 
-export function AuthVisualLayout({
-  lang,
-  heroTitle,
-  heroSubtitle,
-  benefits,
-  children,
-}: {
+export function AuthVisualLayout({ lang, heroTitle, heroSubtitle, benefits, children }: {
   lang: "fr" | "ar" | "en";
   heroTitle: string;
   heroSubtitle: string;
   benefits: Benefit[];
   children: ReactNode;
 }) {
-  const isArabic = lang === "ar";
+  const direction = lang === "ar" ? "rtl" : "ltr";
   return (
-    <div dir="ltr" className="min-h-screen bg-[#f7f5ec] lg:grid lg:grid-cols-[1.05fr_1fr]">
-      <aside dir={isArabic ? "rtl" : "ltr"} className="relative hidden min-h-screen overflow-hidden bg-white px-10 py-10 lg:flex lg:flex-col xl:px-16 xl:py-12">
-        <div className="pointer-events-none absolute -end-24 top-1/3 h-72 w-72 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -end-10 top-1/3 h-72 w-72 rounded-full border border-white/[.07]" />
-
-        <div className="relative z-10">
-          <Link href="/" aria-label="LocalBrico home" className="inline-flex"><Logo /></Link>
-        </div>
-
-        <div className="relative z-10 my-auto max-w-xl py-14">
-          <span className="mb-5 block h-1.5 w-14 rounded-full bg-[#f4b444]" />
-          <h1 className="text-4xl font-black leading-[1.12] tracking-tight xl:text-[52px]">{heroTitle}</h1>
-          <p className="mt-5 max-w-lg text-base leading-7 text-emerald-50/90 xl:text-lg xl:leading-8">{heroSubtitle}</p>
-
-          <div className="mt-9 space-y-3">
+    <div className="auth-layout min-h-screen bg-white lg:grid lg:grid-cols-2" dir="ltr">
+      <aside dir={direction} className="auth-aside hidden border-e border-stone-200 px-10 py-10 lg:flex lg:flex-col xl:px-16">
+        <Link href="/" aria-label="LocalBrico home" className="inline-flex self-start"><Logo /></Link>
+        <div className="my-auto max-w-xl py-12">
+          <span className="mb-5 block h-1 w-14 rounded-full bg-orange-600" />
+          <h1 className="text-4xl font-black xl:text-5xl">{heroTitle}</h1>
+          <p className="mt-4 max-w-lg text-base text-stone-600">{heroSubtitle}</p>
+          <div className="mt-8 space-y-5">
             {benefits.map(({ icon: Icon, title, detail }) => (
-              <div key={title} className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[.08] px-4 py-4 text-start shadow-[0_14px_30px_-20px_rgba(0,0,0,.7)] backdrop-blur-sm transition hover:border-white/25 hover:bg-white/[.12]">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f4b444]/15 text-[#f4b444] ring-1 ring-[#f4b444]/25">
-                  <Icon className="h-6 w-6" strokeWidth={1.8} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-extrabold leading-5">{title}</span>
-                  <span className="mt-1 block text-[13px] leading-5 text-emerald-50/75">{detail}</span>
-                </span>
+              <div key={title} className="flex items-center gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-700"><Icon size={21} strokeWidth={1.8}/></span>
+                <span><span className="block font-bold">{title}</span><span className="block text-sm text-stone-600">{detail}</span></span>
               </div>
             ))}
           </div>
+          <Image src="/auth-excavator.svg" alt="" aria-hidden="true" width={600} height={144} className="mt-8 h-36 w-full object-contain"/>
         </div>
-
-        <img src="/auth-excavator.svg" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 start-0 w-[82%] max-w-[620px] opacity-95" />
       </aside>
-
-      <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#f7f5ec] text-start lg:bg-[linear-gradient(180deg,#ffffff_0%,#fbfaf5_100%)]">
-        <header className="relative overflow-hidden bg-white px-5 pb-16 lg:hidden">
-          <div className="relative flex h-16 items-center justify-center">
-            <Link href="/" aria-label="LocalBrico home"><Logo /></Link>
-          </div>
-          <div className="relative mx-auto mt-4 max-w-xl text-center">
-            <h1 className="text-2xl font-black leading-tight">{heroTitle}</h1>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-emerald-50/85">{heroSubtitle}</p>
+      <main dir={direction} className="auth-form-area min-h-screen bg-white text-start">
+        <header className="border-b border-stone-200 px-5 py-4 lg:hidden">
+          <Link href="/" aria-label="LocalBrico home" className="inline-flex"><Logo /></Link>
+          <div className="mt-5">
+            <h1 className="text-2xl font-black">{heroTitle}</h1>
+            <p className="mt-1 text-sm text-stone-600">{heroSubtitle}</p>
           </div>
         </header>
-
-        <div className="hidden h-[72px] items-center justify-end px-8 text-sm text-stone-500 lg:flex xl:px-12">
-          <a href="mailto:support@localbrico.ma" className="font-semibold transition hover:text-[#14432f]">{lang === "fr" ? "Besoin d’aide ?" : lang === "ar" ? "تحتاج إلى مساعدة؟" : "Need help?"}</a>
+        <div className="mx-auto max-w-2xl px-5 py-7 sm:px-8 lg:flex lg:min-h-screen lg:items-center lg:px-10 xl:px-14">
+          <div className="w-full rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">{children}</div>
         </div>
-
-        <div className="mx-auto -mt-10 max-w-xl px-4 pb-7 sm:px-8 lg:mt-0 lg:flex lg:min-h-[calc(100vh-72px)] lg:items-center lg:px-10 lg:py-8 xl:px-14">
-          <div className="relative z-10 w-full rounded-[26px] border border-[#e7e5dc] bg-white p-5 shadow-[0_24px_55px_-28px_rgba(28,47,37,.35)] sm:rounded-[28px] sm:p-8 lg:p-9">
-            {children}
-          </div>
-        </div>
-
-        <section dir={isArabic ? "rtl" : "ltr"} className="mx-auto grid max-w-md grid-cols-3 gap-2 px-4 pb-1 text-center lg:hidden">
-          {benefits.map(({ icon: Icon, title }) => (
-            <div key={title} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#e3e0d2] bg-white/70 px-1 text-[#163c2d]">
-              <Icon className="h-6 w-6 text-[#c97a25]" strokeWidth={1.7} />
-              <span className="text-[10px] font-bold leading-tight">{title}</span>
-            </div>
-          ))}
+        <section dir={direction} className="mx-auto grid max-w-md gap-3 px-5 pb-5 lg:hidden">
+          {benefits.map(({ icon: Icon, title }) => <div key={title} className="flex items-center gap-2 text-sm font-bold"><Icon size={18} className="text-orange-700"/>{title}</div>)}
         </section>
-        <div className="mx-auto w-full max-w-sm px-8 pb-2 lg:hidden"><img src="/auth-excavator.svg" alt="" aria-hidden="true" className="h-[130px] w-full object-contain" /></div>
-        <footer className="mx-5 border-t border-[#deded5] py-3 text-center text-xs text-stone-500 lg:hidden">{lang === "fr" ? "Besoin d’aide ?" : lang === "ar" ? "تحتاج إلى مساعدة؟" : "Need help?"} <span className="mx-1">·</span> LocalBrico © 2026</footer>
+        <footer className="mx-5 border-t border-stone-200 py-3 text-center text-xs text-stone-500 lg:hidden">{lang === "fr" ? "Besoin d’aide ?" : lang === "ar" ? "تحتاج إلى مساعدة؟" : "Need help?"} <span className="mx-1">·</span> LocalBrico © 2026</footer>
       </main>
     </div>
   );
