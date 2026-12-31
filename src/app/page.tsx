@@ -23,8 +23,7 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
-import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
-import { MarketCategories } from "@/components/MarketHomepage";
+import { HomeCategoryMarquee } from "@/components/HomeCategoryMarquee";
 import { LocalOrbitHero } from "@/components/LocalOrbitHero";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
@@ -105,12 +104,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <SiteShell home>
       <div className="home-rebuild">
       <LocalOrbitHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} avatars={dbTestimonials.flatMap(r => r.renter?.avatarUrl ? [r.renter.avatarUrl] : [])} />
-      <MarketCategories />
-      {/* ───────────── Equipment categories ───────────── */}
-      <section className="market-existing-banners scroll-mt-20 bg-white">
-        <CategoryBannerCarousel />
-      </section>
-
+      <HomeCategoryMarquee />
       {/* ───────────── Featured Equipment ───────────── */}
       <section id="featured" className="scroll-mt-36 bg-white py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
