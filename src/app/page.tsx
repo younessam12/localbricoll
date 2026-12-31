@@ -1,9 +1,9 @@
 import "./homepage-rebuild.css";
+import "./home-trust-cta.css";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   Building2,
   Camera,
   CheckCircle2,
@@ -105,20 +105,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <HowToRent />
 
       {/* ───────────── Trust & Verification ───────────── */}
-      <section className="home-trust border-y border-stone-200 bg-[#f7faf8] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#d9e8dd] bg-white px-3 py-1.5 text-xs font-extrabold text-[#18583c]">
+      <section className="home-trust home-trust-pro border-y border-stone-200 bg-white py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-9 px-4 sm:px-6 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:gap-14 lg:px-8">
+          <Reveal className="home-trust-intro">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#d7e7dd] bg-[#f3f8f4] px-3.5 py-2 text-xs font-extrabold uppercase tracking-[.08em] text-[#14432f]">
               <ShieldCheck className="h-4 w-4" strokeWidth={2} />
               {t.home.trustSectionEyebrow}
             </p>
-            <h2 className="mt-4 text-2xl font-black text-zinc-900 sm:text-3xl">{t.home.trustSectionTitle}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-stone-600 sm:text-base">
+            <h2 className="mt-5 max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[2.8rem]">{t.home.trustSectionTitle}</h2>
+            <p className="mt-4 max-w-lg text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
               {t.home.trustSectionDesc}
             </p>
           </Reveal>
 
-          <div className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             {[
               { icon: IdCard, ...t.home.trustCards[0] },
               { icon: Lock, ...t.home.trustCards[1] },
@@ -126,12 +126,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               { icon: Wrench, ...t.home.trustCards[3] },
             ].map((card, idx) => (
               <Reveal key={card.title} delay={idx * 55}>
-                <article className="h-full rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf4ef] text-[#18583c]">
-                    <card.icon className="h-5 w-5" strokeWidth={1.9} />
+                <article className="home-trust-card h-full rounded-2xl border border-stone-200 bg-white p-5 transition duration-300 sm:p-6">
+                  <span className={`home-trust-icon flex h-12 w-12 items-center justify-center rounded-2xl ${idx % 2 === 0 ? "bg-[#eaf3ed] text-[#14432f]" : "bg-[#fff1e8] text-[#e66a12]"}`}>
+                    <card.icon className="h-[1.35rem] w-[1.35rem]" strokeWidth={1.9} />
                   </span>
-                  <h3 className="mt-4 text-base font-extrabold leading-6 text-zinc-900">{card.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">{card.desc}</p>
+                  <h3 className="mt-5 text-lg font-extrabold leading-6 text-[#1a1a1a]">{card.title}</h3>
+                  <p className="mt-2.5 text-sm leading-6 text-stone-600">{card.desc}</p>
                 </article>
               </Reveal>
             ))}
@@ -182,23 +182,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>}
 
       {/* ───────────── Owner CTA ───────────── */}
-      <section className="mx-auto max-w-7xl bg-white px-4 py-16 sm:px-6 lg:px-8">
+      <section className="home-owner-wrap mx-auto max-w-7xl bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Reveal>
-          <div className="home-owner-cta flex flex-col items-start justify-between gap-6 rounded-2xl border border-stone-200 bg-white px-6 py-10 sm:px-12 lg:flex-row lg:items-center">
+          <div className="home-owner-cta home-owner-cta-pro flex flex-col items-start justify-between gap-8 rounded-[1.75rem] border border-[#24543f] px-6 py-9 sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:px-14">
             <div className="max-w-2xl">
-              <h2 className="text-2xl font-black sm:text-3xl">{t.home.ctaTitle}</h2>
-              <p className="mt-3 text-sm leading-7 text-stone-300">{t.home.ctaDesc}</p>
+              <h2 className="text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">{t.home.ctaTitle}</h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base sm:leading-8">{t.home.ctaDesc}</p>
             </div>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
                 href={user ? "/dashboard/equipment/new" : "/auth/register"}
-                className="action-primary inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-black transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                className="action-primary inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-black text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
               </Link>
               <Link
                 href="/equipment"
-                className="action-secondary inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5"
+                className="action-secondary inline-flex items-center justify-center rounded-full border border-white/35 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/15"
               >
                 {t.home.ctaBrowse}
               </Link>
