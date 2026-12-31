@@ -25,7 +25,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
 import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
 import { MarketCategories } from "@/components/MarketHomepage";
-import { VideoHomeHero } from "@/components/VideoHomeHero";
+import { LocalOrbitHero } from "@/components/LocalOrbitHero";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
 import { Suspense } from "react";
@@ -104,7 +104,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <SiteShell home>
       <div className="home-rebuild">
-      <VideoHomeHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} stats={[listCount, 12, bookingCount, userCount]} />
+      <LocalOrbitHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} avatars={dbTestimonials.flatMap(r => r.renter?.avatarUrl ? [r.renter.avatarUrl] : [])} />
       <MarketCategories />
       {/* ───────────── Equipment categories ───────────── */}
       <section className="market-existing-banners scroll-mt-20 bg-white">

@@ -14,23 +14,18 @@ const colors = ["#e66a16","#27834f","#7855cf","#d94476","#dc8a09","#277a8c"];
 export function HomeNavigation({ signedIn }: { signedIn: boolean }) {
   const { lang, setLang } = useLang();
   const fr = lang === "fr", ar = lang === "ar";
-  return <header className="market-header">
-    <div className="market-language"><div className="market-header-inner">
-      <span>{ar ? "LocalBrico المغرب" : "LocalBrico Maroc"}</span>
-      <div><button onClick={() => setLang("fr")}>Français</button><span> / </span><button onClick={() => setLang("ar")}>العربية</button></div>
-    </div></div>
-    <div className="market-header-inner market-main-nav">
+  const labels = ar ? ["التصنيفات", "كيفاش كيخدم", "الأثمنة", "المساعدة"] : fr ? ["Catégories", "Comment ça marche", "Tarifs", "Aide"] : ["Categories", "How it works", "Pricing", "Help"];
+  return <header className="local-orbit-nav">
+    <div className="local-orbit-nav-inner">
       <Link href="/" aria-label="LocalBrico"><Logo/></Link>
-      <nav className="market-actions">
-        <button className="market-lang-switch" onClick={() => setLang(lang === "fr" ? "ar" : "fr")}><Globe size={18}/> {ar ? "العربية" : fr ? "FR" : "EN"} · MAD</button>
-        <Link href="/#how"><HelpCircle size={17}/> {ar ? "المساعدة" : fr ? "Aide" : "Help"}</Link>
-        <Link href={signedIn ? "/dashboard" : "/auth/register"}>{signedIn ? (ar ? "حسابي" : fr ? "Mon compte" : "My account") : (ar ? "سجل" : fr ? "S’inscrire" : "Sign up")}</Link>
-        {!signedIn && <Link className="market-login" href="/auth/login">{ar ? "دخول" : fr ? "Connexion" : "Log in"}</Link>}
+      <nav aria-label={ar ? "القائمة" : "Navigation"}>
+        {["/#categories", "/#how", "/pricing", "/#how"].map((href, i) => <Link href={href} key={i}>{labels[i]}</Link>)}
       </nav>
+      <div className="local-orbit-nav-actions">
+        <button onClick={() => setLang(lang === "fr" ? "ar" : lang === "ar" ? "en" : "fr")} aria-label="Language"><Globe size={17}/> {ar ? "ع" : fr ? "FR" : "EN"}</button>
+        <Link className="local-orbit-start" href={signedIn ? "/dashboard" : "/auth/register"}>{ar ? "بدا" : fr ? "Commencer" : "Get started"}</Link>
+      </div>
     </div>
-    <nav className="market-header-categories"><div className="market-header-inner">
-      {CATEGORIES.map(c => <Link key={c.slug} href={`/equipment?category=${c.slug}`}>{categoryLabel(c,lang)}</Link>)}
-    </div></nav>
   </header>;
 }
 
