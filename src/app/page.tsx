@@ -26,15 +26,12 @@ import { SearchBar } from "@/components/SearchBar";
 import { HomeCategoryMarquee } from "@/components/HomeCategoryMarquee";
 import { HowToRent } from "@/components/HowToRent";
 import { LocalOrbitHero } from "@/components/LocalOrbitHero";
-import { CategoryChips } from "@/components/CategoryChips";
-import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
-import { Suspense } from "react";
-import { EquipmentCard } from "@/components/EquipmentCard";
+import { HomeListings } from "@/components/HomeListings";
 import { Avatar } from "@/components/Media";
 import { Reveal, AnimatedCounter } from "@/components/Motion";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
-import { getListings, getFavoriteIds, getListingCount } from "@/lib/data";
+import { getListings, getFavoriteIds } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n-server";
 import { copy, cityLabel } from "@/lib/i18n";
@@ -48,16 +45,13 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const category = typeof params.category === "string" ? params.category : "";
-  const total = await getListingCount({ category });
-  const pages = Math.max(1, Math.ceil(total / 12));
-  const page = Math.min(pages, Math.max(1, Number.parseInt(String(params.page ?? "1"), 10) || 1));
   const safeDb = async <T,>(label: string, query: Promise<T>, fallback: T): Promise<T> => {
     try { return await query; } catch { console.error(`Homepage ${label} query failed`); return fallback; }
   };
   const [lang, user, listings, latestReviews, catCounts, totals] = await Promise.all([
     getServerLang(),
     getCurrentUser(),
-    getListings({ category, limit: 12, offset: (page - 1) * 12, sort: "newest" }),
+    getListings({ limit: 1000, sort: "newest" }),
     safeDb("reviews", db.query.reviews.findMany({
       with: { renter: true, equipment: true },
       orderBy: [desc(reviews.createdAt)],
@@ -106,58 +100,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="home-rebuild">
       <LocalOrbitHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} avatars={dbTestimonials.flatMap(r => r.renter?.avatarUrl ? [r.renter.avatarUrl] : [])} />
       <HomeCategoryMarquee />
-      {/* ───────────── Featured Equipment ───────────── */}
-      <section id="featured" className="scroll-mt-36 bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div id="new-arrivals" className="scroll-mt-36" />
-          <div className="mb-4 flex flex-col gap-3">
-            <h2 className="text-xl font-black text-[#14432f] sm:text-3xl">{lang === "ar" ? "اكتشف المعدات المتاحة" : lang === "fr" ? "Découvrez le matériel disponible" : "Discover available equipment"}</h2>
-            <Suspense><CategoryChips home /></Suspense>
-          </div>
-
-          <div id="equipment-grid" className="scroll-mt-36">
-          {listings.length === 0 ? (
-            <Reveal delay={80}>
-              <div className="mt-8 flex flex-col gap-7 rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-xl">
-                  <p className="text-lg font-extrabold text-zinc-900">{t.home.emptyOwnerTitle}</p>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">{t.home.emptyOwnerDesc}</p>
-                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                    {t.home.emptyOwnerBenefits.map((benefit) => (
-                      <span key={benefit} className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600">
-                        <CheckCircle2 className="h-4 w-4 text-[#18583c]" strokeWidth={1.8} /> {benefit}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <Link
-                  href={user ? "/dashboard/equipment/new" : "/auth/register"}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#18583c] px-6 py-3 text-sm font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#14432f] hover:shadow-lg"
-                >
-                  <PackageCheck className="h-4 w-4" /> {t.home.emptyOwnerButton}
-                </Link>
-              </div>
-            </Reveal>
-          ) : (
-            <>
-              <div className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-4">
-                {listings.map(item => <EquipmentCard key={item.id} item={item} favorite={favSet.has(item.id)} />)}
-              </div>
-              <Suspense><EquipmentPagination currentPage={page} totalPages={pages} home /></Suspense>
-            </>
-          )}
-          </div>
-
-          <div className="mt-8 text-center">
-            <Link
-              href="/equipment"
-              className="action-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#18583c] px-6 py-2.5 text-sm font-black transition"
-            >
-              {t.home.viewAll}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <HomeListings listings={listings.map(({ id, title, category, subcategory, city, priceDay, priceWeek, priceMonth, images, featured, ratingAvg, reviewCount, owner }) => ({ id, title, category, subcategory, city, priceDay, priceWeek, priceMonth, images, featured, ratingAvg, reviewCount, owner: { id: owner.id, name: owner.name, avatarUrl: owner.avatarUrl, identityStatus: owner.identityStatus } }))} favoriteIds={Array.from(favSet)} initialCategory={category} publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} />
 
       <HowToRent />
 
