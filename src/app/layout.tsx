@@ -5,6 +5,7 @@ import { SiteConfigProvider } from "@/components/SiteConfigProvider";
 import { getServerLang } from "@/lib/i18n-server";
 import { getSiteConfig } from "@/lib/site-config";
 import "./globals.css";
+import "./bubble-buttons.css";
 
 export const dynamic = "force-dynamic";
 

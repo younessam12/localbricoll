@@ -1,0 +1,90 @@
+/* Bubble hover and press treatment for buttons and button-style links. */
+@layer base {
+  :where(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+    a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+    a[class*="bg-orange-"], a[class*="bg-green-"]) { position: relative; }
+}
+body :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+  a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+  a[class*="bg-orange-"], a[class*="bg-green-"]) {
+  --bubble-color: #7d2ae8;
+  isolation: isolate;
+  background-color: var(--bubble-color) !important;
+  background-image: none !important;
+  color: #fff !important;
+  transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+body :is(.action-primary, .action-secondary, .spotlight-submit, .market-login, .spotlight-publish) {
+  border-radius: 6px;
+  border-color: transparent !important;
+}
+body button[aria-pressed="true"], body button[aria-selected="true"] {
+  --bubble-color: #5515ac;
+  box-shadow: inset 0 0 0 2px #d6baff;
+}
+body .home-listing-favorite button svg { color: white; }
+body .home-listing-favorite button[aria-pressed="true"] svg { fill: white; }
+
+body :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+  a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+  a[class*="bg-orange-"], a[class*="bg-green-"])::before,
+body :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+  a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+  a[class*="bg-orange-"], a[class*="bg-green-"])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 150%;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -1;
+  background-repeat: no-repeat;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+    a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+    a[class*="bg-orange-"], a[class*="bg-green-"]):not(:disabled):hover::before {
+    top: -70%;
+    background-image: radial-gradient(circle, #7d2ae8 20%, transparent 22%),
+      radial-gradient(circle, transparent 18%, #7d2ae8 20%, transparent 30%),
+      radial-gradient(circle, #7d2ae8 20%, transparent 22%),
+      radial-gradient(circle, #7d2ae8 20%, transparent 22%),
+      radial-gradient(circle, transparent 10%, #7d2ae8 15%, transparent 20%),
+      radial-gradient(circle, #7d2ae8 20%, transparent 22%);
+    background-size: 10% 10%, 20% 20%, 15% 15%, 18% 18%, 10% 10%, 15% 15%;
+    animation: button-bubbles-top .6s ease;
+  }
+  body :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+    a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+    a[class*="bg-orange-"], a[class*="bg-green-"]):not(:disabled):hover::after {
+    bottom: -70%;
+    background-image: radial-gradient(circle, #7d2ae8 20%, transparent 22%),
+      radial-gradient(circle, #7d2ae8 20%, transparent 22%),
+      radial-gradient(circle, transparent 10%, #7d2ae8 15%, transparent 20%),
+      radial-gradient(circle, #7d2ae8 20%, transparent 22%),
+      radial-gradient(circle, #7d2ae8 20%, transparent 22%);
+    background-size: 15% 15%, 20% 20%, 18% 18%, 20% 20%, 15% 15%;
+    animation: button-bubbles-bottom .6s ease;
+  }
+}
+
+@keyframes button-bubbles-top {
+  0% { background-position: 5% 90%, 10% 90%, 15% 90%, 25% 90%, 40% 90%, 70% 90%; }
+  50% { background-position: 0% 80%, 0% 20%, 10% 40%, 30% 0%, 50% 50%, 90% 30%; }
+  100% { background-position: 0% 70%, 0% 10%, 10% 30%, 30% -10%, 50% 40%, 90% 20%; background-size: 0% 0%; }
+}
+@keyframes button-bubbles-bottom {
+  0% { background-position: 10% -10%, 30% 10%, 55% -10%, 70% -10%, 85% -10%; }
+  50% { background-position: 0% 80%, 20% 80%, 45% 60%, 70% 100%, 95% 60%; }
+  100% { background-position: 0% 90%, 20% 90%, 45% 70%, 70% 110%, 95% 70%; background-size: 0% 0%; }
+}
+body :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+  a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+  a[class*="bg-orange-"], a[class*="bg-green-"]):active:not(:disabled) { transform: scale(.96); }
+body :is(button, a.action-primary, a.action-secondary):focus-visible { outline: 2px solid #7d2ae8; outline-offset: 3px; }
+body button:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  body :is(button, a.action-primary, a.action-secondary) { transition: none; }
+}
