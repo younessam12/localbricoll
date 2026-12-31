@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Camera, ChevronRight, Globe, Grid2X2, HardHat, HelpCircle, Lock, PartyPopper, ShieldCheck, Tractor, Truck, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, ChevronDown, ChevronRight, Globe, Grid2X2, HardHat, HelpCircle, Lock, PartyPopper, ShieldCheck, Tractor, Truck, Wrench } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants";
 import { categoryLabel } from "@/lib/i18n";
 import { useLang } from "./LanguageProvider";
@@ -22,7 +22,15 @@ export function HomeNavigation({ signedIn }: { signedIn: boolean }) {
         {["/#categories", "/#how", "/pricing", "/#how"].map((href, i) => <Link href={href} key={i}>{labels[i]}</Link>)}
       </nav>
       <div className="local-orbit-nav-actions">
-        <button onClick={() => setLang(lang === "fr" ? "ar" : lang === "ar" ? "en" : "fr")} aria-label="Language"><Globe size={17}/> {ar ? "ع" : fr ? "FR" : "EN"}</button>
+        <label className="local-orbit-language" dir="ltr">
+          <Globe size={17} aria-hidden="true"/>
+          <select value={lang} onChange={event => setLang(event.target.value as typeof lang)} aria-label={ar ? "اللغة" : fr ? "Langue" : "Language"}>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="ar">AR</option>
+          </select>
+          <ChevronDown size={13} aria-hidden="true"/>
+        </label>
         <Link className="local-orbit-start" href={signedIn ? "/dashboard" : "/auth/register"}>{ar ? "بدا" : fr ? "Commencer" : "Get started"}</Link>
       </div>
     </div>
