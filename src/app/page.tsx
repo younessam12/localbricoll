@@ -24,7 +24,8 @@ import {
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
 import { CategoryBannerCarousel } from "@/components/CategoryBannerCarousel";
-import { CategoryMarqueeHero } from "@/components/CategoryMarqueeHero";
+import { MarketCategories } from "@/components/MarketHomepage";
+import { VideoHomeHero } from "@/components/VideoHomeHero";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
 import { Suspense } from "react";
@@ -101,47 +102,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
 
   return (
-    <SiteShell>
+    <SiteShell home>
       <div className="home-rebuild">
-      <CategoryBannerCarousel />
-
-      <section id="search" className="scroll-mt-36 bg-white px-3 pb-8 pt-3 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <SearchBar publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} />
-          <div className="mt-5 flex flex-col gap-5">
-            <div className="grid gap-3 border-t border-[#e0eae3] pt-5 text-sm font-semibold text-[#365343] sm:grid-cols-3">
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustId}</span>
-              <span className="inline-flex items-center gap-1.5"><Lock className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustPay}</span>
-              <span className="inline-flex items-center gap-1.5"><Truck className="h-5 w-5 shrink-0 text-[#21834f]" />{t.home.trustCities}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* ───────────── Clean Stats Strip with Animated Counters ───────────── */}
-      <section className="border-y border-[#e0eae3] bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-3 divide-[#e0eae3] px-4 py-7 sm:grid-cols-4 sm:divide-x sm:px-6 lg:px-8">
-          {[
-            { value: listCount, suffix: listCount > 0 ? "+" : "", label: t.home.statsEquipment },
-            { value: 12, suffix: "", label: t.home.statsCities },
-            { value: bookingCount, suffix: bookingCount > 0 ? "+" : "", label: t.home.statsBookings },
-            { value: userCount, suffix: userCount > 0 ? "+" : "", label: t.home.statsMembers },
-          ].map((s) => (
-            <div key={s.label} className="px-3 py-2 text-center">
-              <p className="text-3xl font-black text-[#14432f] sm:text-4xl">
-                <AnimatedCounter value={s.value} suffix={s.suffix} />
-              </p>
-              <p className="mt-1 text-xs font-bold text-stone-500">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
+      <VideoHomeHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} stats={[listCount, 12, bookingCount, userCount]} />
+      <MarketCategories />
       {/* ───────────── Equipment categories ───────────── */}
-      <section id="categories" className="scroll-mt-20 bg-white">
-        <CategoryMarqueeHero images={CATEGORIES.map((c, index) => "/category-images/category-" + (index + 1) + ".jpg")} />
+      <section className="market-existing-banners scroll-mt-20 bg-white">
+        <CategoryBannerCarousel />
       </section>
 
       {/* ───────────── Featured Equipment ───────────── */}
@@ -346,5 +313,9 @@ function SectionTitle({
     </div>
   );
 }
+
+
+
+
 
 
