@@ -38,17 +38,111 @@
 }
 
 .home-rebuild .home-owner-cta-pro {
-  background:
-    linear-gradient(105deg, rgb(8 42 28 / 96%) 0%, rgb(15 62 42 / 90%) 55%, rgb(15 62 42 / 72%) 100%),
-    url("/category-images/category-1.jpg") center 54% / cover;
-  box-shadow: 0 20px 55px rgb(20 67 47 / 15%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #e7ebe6;
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(20 67 47 / 8%);
+}
+
+.home-rebuild .home-owner-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.home-rebuild .home-owner-mark {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: #14432f;
+  color: white;
+  box-shadow: 0 5px 0 #0c3221;
+}
+
+.home-rebuild .home-owner-copy h2 {
+  max-width: 13ch;
+  margin-top: 1.4rem;
+  color: #14432f !important;
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
+  font-weight: 850;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.home-rebuild .home-owner-copy p {
+  max-width: 39rem;
+  margin-top: 1rem;
+  color: #626961 !important;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.home-rebuild .home-owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+
+.home-rebuild .home-owner-art {
+  position: relative;
+  min-height: 17rem;
+  overflow: hidden;
+  background: #e9eee9;
+  isolation: isolate;
+}
+
+.home-rebuild .home-owner-art img {
+  transition: transform 700ms cubic-bezier(.2,.65,.3,1);
+}
+
+.home-rebuild .home-owner-cta-pro:hover .home-owner-art img {
+  transform: scale(1.045);
+}
+
+.home-rebuild .home-owner-art-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgb(20 67 47 / 4%), rgb(20 67 47 / 24%));
+}
+
+.home-rebuild .home-owner-art-icon {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 1.15rem;
+  background: #f07820;
+  color: white;
+  box-shadow: 0 8px 22px rgb(20 35 25 / 20%);
 }
 
 .home-rebuild .home-owner-cta-pro .action-primary {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
   border: 1px solid #f07820 !important;
   background: #f07820 !important;
   color: #fff !important;
-  box-shadow: 0 4px 0 #bd5110, 0 8px 20px rgb(240 120 32 / 22%);
+  border-radius: 999px;
+  padding: .85rem 1.5rem;
+  font-size: .9rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #bd5110, 0 8px 20px rgb(240 120 32 / 18%);
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .home-rebuild .home-owner-cta-pro .action-primary:hover {
@@ -57,19 +151,43 @@
 }
 
 .home-rebuild .home-owner-cta-pro .action-secondary {
-  color: #fff !important;
-  box-shadow: none;
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cbdacf;
+  border-radius: 999px;
+  background: #fff;
+  color: #14432f !important;
+  padding: .85rem 1.4rem;
+  font-size: .9rem;
+  font-weight: 750;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
-@media (max-width: 639px) {
+.home-rebuild .home-owner-cta-pro .action-secondary:hover {
+  transform: translateY(-2px);
+  border-color: #14432f;
+  background: #f4f8f5;
+}
+
+@media (min-width: 800px) {
   .home-rebuild .home-owner-cta-pro {
-    background-position: 57% center;
+    grid-template-columns: minmax(0, 1.12fr) minmax(19rem, .88fr);
+    min-height: 25rem;
+  }
+
+  .home-rebuild .home-owner-art {
+    min-height: 25rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-rebuild .home-trust-pro .home-trust-card,
-  .home-rebuild .home-trust-pro .home-trust-icon {
+  .home-rebuild .home-trust-pro .home-trust-icon,
+  .home-rebuild .home-owner-art img,
+  .home-rebuild .home-owner-cta-pro .action-primary,
+  .home-rebuild .home-owner-cta-pro .action-secondary {
     transition: none;
   }
 }

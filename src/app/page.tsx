@@ -1,6 +1,7 @@
 import "./homepage-rebuild.css";
 import "./home-trust-cta.css";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
@@ -184,24 +185,33 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* ───────────── Owner CTA ───────────── */}
       <section className="home-owner-wrap mx-auto max-w-7xl bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Reveal>
-          <div className="home-owner-cta home-owner-cta-pro flex flex-col items-start justify-between gap-8 rounded-[1.75rem] border border-[#24543f] px-6 py-9 sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:px-14">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">{t.home.ctaTitle}</h2>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base sm:leading-8">{t.home.ctaDesc}</p>
+          <div className="home-owner-cta home-owner-cta-pro">
+            <div className="home-owner-copy">
+              <span className="home-owner-mark" aria-hidden="true"><PackageCheck className="h-5 w-5" /></span>
+              <h2>{t.home.ctaTitle}</h2>
+              <p>{t.home.ctaDesc}</p>
+              <div className="home-owner-actions">
+                <Link
+                  href={user ? "/dashboard/equipment/new" : "/auth/register"}
+                  className="action-primary"
+                >
+                  <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
+                </Link>
+                <Link href="/equipment" className="action-secondary">
+                  {t.home.ctaBrowse}
+                </Link>
+              </div>
             </div>
-            <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link
-                href={user ? "/dashboard/equipment/new" : "/auth/register"}
-                className="action-primary inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-black text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-              >
-                <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
-              </Link>
-              <Link
-                href="/equipment"
-                className="action-secondary inline-flex items-center justify-center rounded-full border border-white/35 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/15"
-              >
-                {t.home.ctaBrowse}
-              </Link>
+            <div className="home-owner-art" aria-hidden="true">
+              <Image
+                src="/category-images/category-1.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, 42vw"
+                className="object-cover"
+              />
+              <span className="home-owner-art-wash" />
+              <span className="home-owner-art-icon"><Wrench className="h-7 w-7" /></span>
             </div>
           </div>
         </Reveal>
