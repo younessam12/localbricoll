@@ -67,7 +67,6 @@ export function LocalOrbitHero({ publishHref, avatars }: { publishHref: string; 
     <svg className="local-orbit-connectors" viewBox="0 0 1120 440" preserveAspectRatio="none" aria-hidden="true">
       <path d="M90 0 C90 100 135 170 320 205 M1030 80 C1030 165 975 210 800 235" />
     </svg>
-    <div id="orbit-search" className="local-orbit-search"><SearchBar variant="compact" publishHref={publishHref}/></div>
     <div className="local-orbit-viewport" ref={root}>
       <div className="local-orbit-stage">
         <div className="local-orbit-scene">
@@ -90,5 +89,6 @@ export function LocalOrbitHero({ publishHref, avatars }: { publishHref: string; 
         </div>
       </div>
     </div>
+    <div id="orbit-search" className="local-orbit-search"><SearchBar variant="compact" publishHref={publishHref}/></div>
   </section>;
 }
