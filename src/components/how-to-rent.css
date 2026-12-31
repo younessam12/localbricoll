@@ -1,0 +1,32 @@
+.how-to-rent { background: #fff; padding: 64px 16px; color: #1a1a1a; }
+.how-to-rent-inner { max-width: 1280px; margin-inline: auto; }
+.how-to-rent-heading { text-align: center; margin: 0 auto 32px; }
+.how-to-rent-heading .how-to-rent-eyebrow { margin: 0 0 8px; color: #df5900; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
+.how-to-rent-heading h2 { margin: 0; color: #1a1a1a; font-size: clamp(30px, 3.3vw, 48px); line-height: 1.15; font-weight: 800; letter-spacing: -.035em; }
+.how-to-rent-heading .how-to-rent-subtitle { margin: 12px auto 0; max-width: 680px; color: #626262; font-size: 16px; line-height: 1.6; }
+.how-to-rent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.how-to-rent-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e5e5e5; border-radius: 24px; background: #fff; box-shadow: 0 3px 12px #0000000b; transition: transform .2s ease, box-shadow .2s ease; }
+.how-to-rent-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px #00000018; }
+.how-to-rent-photo { position: relative; flex: none; }
+.how-to-rent-photo img { display: block; width: 100%; height: 220px; object-fit: cover; }
+.how-to-rent-number { position: absolute; bottom: -21px; inset-inline-start: 24px; width: 42px; height: 42px; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #ea6200; color: #fff; font-size: 19px; font-weight: 800; line-height: 1; }
+.how-to-rent-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 34px 24px 24px; }
+.how-to-rent-content h3 { margin: 0; color: #1a1a1a; font-size: 20px; font-weight: 750; line-height: 1.3; }
+.how-to-rent-content p { margin: 9px 0 18px; color: #626262; font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.how-to-rent-content a { margin-top: auto; display: inline-flex; align-items: center; gap: 7px; color: #c94d00; font-size: 14px; font-weight: 700; text-decoration: none; }
+.how-to-rent-content a:hover { text-decoration: underline; }
+.how-to-rent-content a:focus-visible { outline: 2px solid #e95f00; outline-offset: 4px; }
+.how-to-rent[dir="rtl"] .how-to-rent-content a svg { transform: rotate(180deg); }
+.how-to-rent[dir="rtl"] .how-to-rent-heading :is(h2, p) { letter-spacing: 0; }
+@media (min-width: 640px) { .how-to-rent { padding-inline: 24px; } }
+@media (min-width: 1024px) { .how-to-rent { padding-inline: 32px; } }
+@media (max-width: 767px) {
+  .how-to-rent { padding-block: 40px; }
+  .how-to-rent-grid { grid-template-columns: 1fr; gap: 16px; }
+  .how-to-rent-photo img { height: 200px; }
+  .how-to-rent-heading { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-to-rent-card { transition: none; }
+  .how-to-rent-card:hover { transform: none; }
+}

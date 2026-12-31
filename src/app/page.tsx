@@ -24,6 +24,7 @@ import {
 import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
 import { HomeCategoryMarquee } from "@/components/HomeCategoryMarquee";
+import { HowToRent } from "@/components/HowToRent";
 import { LocalOrbitHero } from "@/components/LocalOrbitHero";
 import { CategoryChips } from "@/components/CategoryChips";
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination";
@@ -158,25 +159,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      {/* ───────────── How it Works (3 Simple Steps) ───────────── */}
-      <section id="how" className="home-how mx-auto max-w-7xl scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8">
-        <Reveal>
-          <SectionTitle eyebrow={t.home.howEyebrow} title={t.home.howTitle} desc={t.home.howDesc} />
-        </Reveal>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {t.home.steps.map((s, idx) => (
-            <Reveal key={s.num} delay={idx * 80}>
-              <article className="h-full rounded-2xl border border-stone-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-stone-300 hover:shadow-lg">
-                <span className="home-step-icon inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf4ef] text-[#18583c]">
-                  {idx === 0 ? <Search className="h-5 w-5" /> : idx === 1 ? <BadgeCheck className="h-5 w-5" /> : <CreditCard className="h-5 w-5" />}
-                </span>
-                <h3 className="mt-4 text-lg font-black text-zinc-900">{isEn ? `${s.num}. ${s.title}` : s.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-stone-600">{s.desc}</p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <HowToRent />
 
       {/* ───────────── Trust & Verification ───────────── */}
       <section className="home-trust border-y border-stone-200 bg-[#f7faf8] py-16 sm:py-20">
