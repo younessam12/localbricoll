@@ -1,122 +1,147 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { Check, Mail } from "lucide-react";
 import { Logo } from "./Logo";
-import { CATEGORIES, CITIES } from "@/lib/constants";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { NewsletterForm } from "./NewsletterForm";
-import { useLang } from "./LanguageProvider";
 import { useSiteConfig } from "./SiteConfigProvider";
-import { categoryLabel, cityLabel } from "@/lib/i18n";
+import "./PushpinTearFooter.css";
+
+const footerLinks = [
+  { label: "الرئيسية", href: "/" },
+  { label: "المعدات", href: "/equipment" },
+  { label: "الاشتراكات", href: "/pricing" },
+  { label: "تواصل معنا", href: "/about" },
+];
+
+const categories = [
+  { label: "حفارات", slug: "construction" },
+  { label: "جرارات", slug: "agriculture" },
+  { label: "أدوات", slug: "household" },
+  { label: "مولدات", slug: "transport" },
+];
 
 export function Footer() {
-  const { lang, t } = useLang();
   const siteConfig = useSiteConfig();
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
 
   return (
-    <footer className="site-footer mt-16 border-t border-stone-200 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-7 text-stone-300">{t.footer.desc}</p>
+    <footer
+      className="ptf"
+      dir="rtl"
+      lang="ar"
+      style={
+        {
+          "--ptf-sheet": "#14432f",
+          "--ptf-sheet-ink": "#f4efe4",
+          "--ptf-paper": "#f1ede4",
+          "--ptf-paper-ink": "#172019",
+          "--ptf-orange": "#ff6a1a",
+        } as React.CSSProperties
+      }
+    >
+      <div className="ptf-sheet">
+        <div className="ptf-underprint" aria-hidden="true">
+          <span>{siteConfig.siteName}</span>
+          <small>المعدات المناسبة، في المكان المناسب</small>
+        </div>
+
+        <div className="ptf-paper">
+          <svg
+            className="ptf-tear"
+            viewBox="0 0 1440 88"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0 0H1440V37C1365 30 1324 47 1258 40C1192 33 1148 52 1088 43C1022 34 977 55 914 45C848 35 807 57 744 47C681 37 638 59 576 48C510 37 465 55 403 47C339 38 297 58 235 48C171 38 123 55 62 46C39 43 18 44 0 41Z" />
+            <path
+              className="ptf-tear-fiber"
+              d="M0 41C18 44 39 43 62 46C123 55 171 38 235 48C297 58 339 38 403 47C465 55 510 37 576 48C638 59 681 37 744 47C807 57 848 35 914 45C977 55 1022 34 1088 43C1148 52 1192 33 1258 40C1324 47 1365 30 1440 37"
+            />
+          </svg>
+
+          <div className="ptf-pin" aria-hidden="true">
+            <span />
           </div>
 
-          <div>
-            <h4 className="mb-4 text-sm font-black text-white">{t.footer.catsTitle}</h4>
-            <ul className="space-y-2.5">
-              {CATEGORIES.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/equipment?category=${c.slug}`}
-                    className="text-sm font-medium text-stone-300 transition hover:text-orange-400"
+          <div className="ptf-content">
+            <div className="ptf-brand">
+              <Logo className="ptf-logo" />
+              <div>
+                <strong>{siteConfig.siteName}</strong>
+                <p>منصة كراء المعدات في المغرب</p>
+              </div>
+            </div>
+
+            <div className="ptf-columns">
+              <section>
+                <h2>التصفح</h2>
+                <div className="ptf-links">
+                  {footerLinks.map((item) => (
+                    <Link key={item.href} href={item.href}>
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
+              <section>
+                <h2>الفئات</h2>
+                <div className="ptf-links">
+                  {categories.map((item) => (
+                    <Link key={item.slug} href={`/equipment?category=${item.slug}`}>
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
+              <section className="ptf-newsletter">
+                <h2>جديد المعدات كل أسبوع</h2>
+                <p>ابقَ على اطلاع بأحدث المعدات والعروض الجديدة.</p>
+                {subscribed ? (
+                  <div className="ptf-success" role="status">
+                    <Check size={18} />
+                    شكراً! ستصلك الجديد قريباً.
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (email.includes("@")) setSubscribed(true);
+                    }}
                   >
-                    {categoryLabel(c, lang)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-4 text-sm font-black text-white">{t.footer.linksTitle}</h4>
-            <ul className="space-y-2.5 text-sm font-medium text-stone-300">
-              <li>
-                <Link href="/equipment" className="hover:text-[#14432f]">
-                  {t.nav.browse}
-                </Link>
-              </li>
-              <li>
-                <Link href="/#how" className="hover:text-[#14432f]">
-                  {t.nav.howItWorks}
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="hover:text-[#14432f]">
-                  {t.nav.pricing}
-                </Link>
-              </li>
-              <li>
-                <Link href="/verify-identity" className="hover:text-[#14432f]">
-                  {t.nav.verifyIdentity}
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-[#14432f]">
-                  {lang === "ar" ? "من نحن" : lang === "fr" ? "À propos" : "About us"}
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard" className="hover:text-[#14432f]">
-                  {t.common.dashboard}
-                </Link>
-              </li>
-            </ul>
-            <h4 className="mb-3 mt-6 text-sm font-black text-white">{t.footer.citiesTitle}</h4>
-            <div className="flex flex-wrap gap-1.5">
-              {CITIES.slice(0, 6).map((c) => (
-                <Link
-                  key={c}
-                  href={`/equipment?city=${encodeURIComponent(c)}`}
-                  className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-bold text-stone-200 hover:bg-white/15"
-                >
-                  {cityLabel(c, lang)}
-                </Link>
-              ))}
+                    <label htmlFor="footer-email" className="sr-only">
+                      البريد الإلكتروني
+                    </label>
+                    <div className="ptf-email">
+                      <Mail size={17} aria-hidden="true" />
+                      <input
+                        id="footer-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholder="بريدك الإلكتروني"
+                        dir="ltr"
+                      />
+                      <button type="submit">اشترك</button>
+                    </div>
+                  </form>
+                )}
+                <a className="ptf-contact" href={`mailto:${siteConfig.contactEmail}`}>
+                  {siteConfig.contactEmail}
+                </a>
+              </section>
             </div>
           </div>
-
-          <div>
-            <h4 className="mb-4 text-sm font-black text-white">{t.footer.contactTitle}</h4>
-            <ul className="space-y-3 text-sm text-stone-300">
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#14432f]" />
-                <span dir="ltr">{siteConfig.contactPhone}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#14432f]" />
-                <span>{siteConfig.contactEmail}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-[#14432f]" />
-                <span>{siteConfig.contactCity}</span>
-              </li>
-            </ul>
-            <NewsletterForm />
-          </div>
         </div>
+      </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-stone-300 pt-6 text-xs text-stone-600 sm:flex-row">
-          <p>{t.footer.copyright}</p>
-          <div className="flex gap-4">
-            <Link href="/equipment" className="hover:text-zinc-900">
-              {t.nav.browse}
-            </Link>
-            <Link href="/verify-identity" className="hover:text-zinc-900">
-              {t.nav.verifyIdentity}
-            </Link>
-          </div>
-        </div>
+      <div className="ptf-footerline">
+        <span>© {new Date().getFullYear()} {siteConfig.siteName}</span>
+        <span>جميع الحقوق محفوظة</span>
       </div>
     </footer>
   );
