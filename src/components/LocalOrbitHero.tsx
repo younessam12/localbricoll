@@ -18,8 +18,9 @@ export function LocalOrbitHero({ publishHref, avatars }: { publishHref: string; 
   const title = ar ? ["كري المعدات،", "لمشاريعك الكبيرة."] : fr ? ["Louez le matériel,", "pour vos grands projets."] : ["Rent the equipment,", "for your biggest projects."];
   const subtitle = ar ? "كري المعدات اللي محتاج قريب منك فالمغرب." : fr ? "Louez facilement le matériel dont vous avez besoin, près de chez vous au Maroc." : "Rent the equipment you need, close to you in Morocco.";
 
-  return <section className="local-orbit" dir={ar ? "rtl" : "ltr"}>
+  return <section className="local-orbit local-orbit-pro" dir={ar ? "rtl" : "ltr"}>
     <div className="local-orbit-heading">
+      <div className="local-orbit-eyebrow"><ShieldCheck size={16}/>{ar ? "معدات موثقة وملائمة لمشروعك" : fr ? "Matériel vérifié, prêt pour votre projet" : "Verified equipment, ready for your project"}</div>
       <h1>{title[0]}<em>{title[1]}</em></h1>
       <p>{subtitle}</p>
       <div className="local-orbit-actions">
@@ -34,6 +35,7 @@ export function LocalOrbitHero({ publishHref, avatars }: { publishHref: string; 
       </div>}
     </div>
     <div className="local-orbit-visual">
+      <div className="local-orbit-photo-frame" aria-hidden="true"/>
       <div className="local-orbit-halo" aria-hidden="true"/>
       <div className="local-orbit-path" aria-hidden="true"/>
       {/* eslint-disable-next-line @next/next/no-img-element */}
