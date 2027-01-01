@@ -21,17 +21,15 @@
 
 .ptf-sheet {
   position: relative;
-  min-height: 570px;
+  min-height: 0;
   padding: 58px 24px 0;
-  background:
-    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, .08), transparent 28%),
-    var(--ptf-sheet);
+  background: transparent;
 }
 
 .ptf-paper {
   position: relative;
   z-index: 2;
-  min-height: 500px;
+  min-height: 460px;
   margin: 0 auto;
   padding: 82px clamp(24px, 5vw, 72px) 54px;
   border-radius: 3px 3px 0 0;
@@ -253,7 +251,7 @@
   }
 
   .ptf-paper {
-    min-height: 700px;
+    min-height: 620px;
     padding: 82px 22px 88px;
   }
 
