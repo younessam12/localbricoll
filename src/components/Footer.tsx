@@ -42,11 +42,6 @@ export function Footer() {
       }
     >
       <div className="ptf-sheet">
-        <div className="ptf-underprint" aria-hidden="true">
-          <span>{siteConfig.siteName}</span>
-          <small>المعدات المناسبة، في المكان المناسب</small>
-        </div>
-
         <div className="ptf-paper">
           <svg
             className="ptf-tear"
@@ -68,10 +63,6 @@ export function Footer() {
           <div className="ptf-content">
             <div className="ptf-brand">
               <Logo className="ptf-logo" />
-              <div>
-                <strong>{siteConfig.siteName}</strong>
-                <p>منصة كراء المعدات في المغرب</p>
-              </div>
             </div>
 
             <div className="ptf-columns">
@@ -140,7 +131,7 @@ export function Footer() {
       </div>
 
       <div className="ptf-footerline">
-        <span>© {new Date().getFullYear()} {siteConfig.siteName}</span>
+        <span>© {new Date().getFullYear()} لوكال بريكو</span>
         <span>جميع الحقوق محفوظة</span>
       </div>
     </footer>

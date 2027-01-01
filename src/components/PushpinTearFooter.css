@@ -21,43 +21,19 @@
 
 .ptf-sheet {
   position: relative;
-  min-height: 620px;
-  padding: 72px 24px 0;
+  min-height: 570px;
+  padding: 58px 24px 0;
   background:
     radial-gradient(circle at 20% 15%, rgba(255, 255, 255, .08), transparent 28%),
     var(--ptf-sheet);
 }
 
-.ptf-underprint {
-  position: absolute;
-  inset: auto 24px 38px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  color: var(--ptf-sheet-ink);
-  opacity: .92;
-}
-
-.ptf-underprint span {
-  font-size: clamp(42px, 8vw, 96px);
-  font-weight: 900;
-  letter-spacing: -.06em;
-  line-height: .8;
-  white-space: nowrap;
-}
-
-.ptf-underprint small {
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .ptf-paper {
   position: relative;
   z-index: 2;
-  min-height: 520px;
+  min-height: 500px;
   margin: 0 auto;
-  padding: 92px clamp(24px, 5vw, 72px) 64px;
+  padding: 82px clamp(24px, 5vw, 72px) 54px;
   border-radius: 3px 3px 0 0;
   background:
     radial-gradient(circle at 15% 20%, rgba(255,255,255,.28), transparent 27%),
@@ -134,48 +110,34 @@
 .ptf-brand {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-bottom: 52px;
-}
-
-.ptf-brand strong {
-  display: block;
-  font-size: clamp(24px, 4vw, 42px);
-  font-weight: 900;
-  line-height: 1;
-}
-
-.ptf-brand p {
-  margin: 7px 0 0;
-  font-size: 13px;
-  font-weight: 700;
-  opacity: .68;
+  justify-content: center;
+  margin-bottom: 34px;
 }
 
 .ptf-logo img {
   width: auto;
-  max-width: 150px;
-  height: 64px;
+  max-width: 260px;
+  height: 82px;
   object-fit: contain;
 }
 
 .ptf-columns {
   display: grid;
-  grid-template-columns: .8fr .8fr 1.7fr;
-  gap: clamp(32px, 6vw, 76px);
+  grid-template-columns: .9fr .9fr 1.5fr;
+  gap: clamp(24px, 4vw, 54px);
 }
 
 .ptf-columns section h2 {
-  margin: 0 0 18px;
-  font-size: 14px;
+  margin: 0 0 16px;
+  font-size: 18px;
   font-weight: 900;
   letter-spacing: -.01em;
 }
 
 .ptf-links {
   display: grid;
-  gap: 11px;
-  font-size: 14px;
+  gap: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -195,7 +157,7 @@
 .ptf-newsletter p {
   max-width: 430px;
   margin: -6px 0 18px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.8;
   opacity: .66;
@@ -267,7 +229,7 @@
 .ptf-contact {
   display: inline-block;
   margin-top: 14px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   direction: ltr;
   opacity: .66;
@@ -290,36 +252,24 @@
     padding: 44px 12px 0;
   }
 
-  .ptf-underprint {
-    inset: auto 18px 28px;
-  }
-
-  .ptf-underprint span {
-    font-size: 42px;
-  }
-
-  .ptf-underprint small {
-    display: none;
-  }
-
   .ptf-paper {
     min-height: 700px;
     padding: 82px 22px 88px;
   }
 
   .ptf-brand {
-    align-items: flex-start;
-    margin-bottom: 38px;
+    justify-content: flex-start;
+    margin-bottom: 34px;
   }
 
   .ptf-logo img {
-    height: 52px;
-    max-width: 110px;
+    height: 68px;
+    max-width: 190px;
   }
 
   .ptf-columns {
     grid-template-columns: 1fr 1fr;
-    gap: 38px 26px;
+    gap: 34px 22px;
   }
 
   .ptf-newsletter {
