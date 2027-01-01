@@ -1,0 +1,24 @@
+.home-banner-section { padding: 24px; }
+.home-banner-slider { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 21 / 9; margin: 0 auto; overflow: hidden; border-radius: 24px; background: #171717; box-shadow: 0 10px 30px rgb(20 20 20 / 10%); touch-action: pan-y; }
+.home-banner-link { display: block; width: 100%; height: 100%; }
+.home-banner-link img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-banner-arrow { position: absolute; top: 50%; z-index: 2; display: grid; width: 44px; height: 44px; place-items: center; transform: translateY(-50%); border: 1px solid rgb(255 255 255 / 60%); border-radius: 50%; background: rgb(20 20 20 / 42%); color: white; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, transform .2s; }
+.home-banner-arrow:hover { transform: translateY(-50%) scale(1.06); background: rgb(20 20 20 / 68%); }
+.home-banner-arrow svg { width: 22px; height: 22px; }
+.home-banner-prev { left: 16px; }
+.home-banner-next { right: 16px; }
+.home-banner-dots { display: flex; justify-content: center; gap: 8px; margin: 12px auto 16px; }
+.home-banner-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #c9cbc8; cursor: pointer; transition: width .2s, background .2s; }
+.home-banner-dots button[aria-current="true"] { width: 24px; background: #ef6500; }
+.home-banner-section .local-orbit-search { width: min(100%, 760px); margin: 0 auto; }
+@media (max-width: 700px) {
+  .home-banner-section { padding: 20px 16px 18px; }
+  .home-banner-slider { aspect-ratio: 16 / 10; border-radius: 20px; }
+  .home-banner-arrow { width: 36px; height: 36px; }
+  .home-banner-prev { left: 10px; }
+  .home-banner-next { right: 10px; }
+  .home-banner-dots { margin: 10px auto 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-banner-arrow, .home-banner-dots button { transition: none; }
+}
