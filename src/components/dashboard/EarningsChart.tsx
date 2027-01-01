@@ -42,15 +42,15 @@ export function EarningsChart({ data, mode = "owner" }: { data: Point[]; mode?: 
           <AreaChart data={data} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
             <defs>
               <linearGradient id="gPayout" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                <stop offset="0%" stopColor="#dc7447" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="#dc7447" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" />
             <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#94a3b8", fontFamily: "inherit" }} axisLine={false} tickLine={false} reversed />
             <YAxis tickFormatter={(v) => formatMadShort(Number(v), lang)} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
             <Tooltip content={<ChartTooltip />} />
-            <Area type="monotone" dataKey="payout" name="صافي الأرباح" stroke="#059669" strokeWidth={2.5} fill="url(#gPayout)" />
+            <Area type="monotone" dataKey="payout" name="صافي الأرباح" stroke="#d96e40" strokeWidth={2.5} fill="url(#gPayout)" />
           </AreaChart>
         ) : (
           <BarChart data={data} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>

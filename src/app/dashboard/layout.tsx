@@ -11,6 +11,7 @@ import { accountNotifications } from "@/db/schema";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 import { RouteFailure } from "@/components/RouteFailure";
+import "./dashboard.css";
 
 export const dynamic = "force-dynamic";
 

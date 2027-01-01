@@ -148,7 +148,7 @@ async function OwnerOverview({
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="dashboard-overview mx-auto max-w-[1440px] space-y-6">
       <VerificationBanner status={verificationStatus} isFr={isFr} />
       <PageHeader
         title={`أهلاً بعودتك، ${userName.split(" ")[0]}`}
@@ -160,15 +160,15 @@ async function OwnerOverview({
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="dashboard-kpis grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
         <StatCard icon={<Wallet className="h-5 w-5" />} label="الرصيد المتاح للسحب" value={formatMad(stats.available, lang)} sub={`محتجز: ${formatMad(stats.pending, lang)}`} />
         <StatCard icon={<Inbox className="h-5 w-5" />} label="طلبات قيد الانتظار" value={stats.requests} sub={stats.requests ? "تحتاج تأكيدك" : "لا جديد"} gradient="amber" />
         <StatCard icon={<Gauge className="h-5 w-5" />} label="معدل الإشغال (90 يوم)" value={`${stats.occupancy}%`} sub={`${stats.totalBookings} كراء مؤكد`} />
         <StatCard icon={<Store className="h-5 w-5" />} label="معدات نشطة" value={stats.activeListings} sub={`${stats.pendingListings} قيد المراجعة`} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className={cardCls + " p-5 lg:col-span-2"}>
+      <div className="dashboard-overview-panels grid gap-5">
+        <div className={cardCls + " dashboard-revenue-card p-5"}>
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h3 className="flex items-center gap-2 text-sm font-black text-slate-900"><TrendingUp className="h-4 w-4 text-brand-700" /> تطور الأرباح</h3>
@@ -179,7 +179,7 @@ async function OwnerOverview({
           <EarningsChart data={series} mode="owner" />
         </div>
 
-        <div className="space-y-4">
+        <div className="dashboard-secondary-cards grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-stone-200 bg-white p-5">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#14432f] px-2.5 py-1 text-[10px] font-black text-white">
               <Bot className="h-3 w-3" /> مستشار التسعير
@@ -264,11 +264,11 @@ async function RenterOverview({
   const favSet = await getFavoriteIds(userId);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="dashboard-overview mx-auto max-w-[1440px] space-y-6">
       <VerificationBanner status={verificationStatus} isFr={isFr} />
       <PageHeader title="رحلات الكراء الخاصة بك" description="تابع حجوزاتك الحالية واكتشف معدات جديدة" />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="dashboard-kpis grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
         <StatCard icon={<CalendarClock className="h-5 w-5" />} label="حجوزات جارية" value={stats.active} sub="قيد التأكيد أو مؤكدة" gradient="from-sky-500 to-blue-700" />
         <StatCard icon={<History className="h-5 w-5" />} label="كراء مكتمل" value={stats.completed} sub="تجربة موثّقة" gradient="from-brand-500 to-emerald-700" />
         <StatCard icon={<Heart className="h-5 w-5" />} label="في المفضلة" value={stats.favorites} sub="معدات تحتفظ بها" gradient="from-rose-500 to-pink-600" />

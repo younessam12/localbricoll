@@ -191,7 +191,7 @@ export function DashboardShell({
         })}
       </nav>
 
-      <div className="m-3 rounded-2xl border border-stone-200 bg-white p-4 text-[#1a1a1a]">
+      <div className="dashboard-plan-card m-3 rounded-2xl border border-stone-200 bg-white p-4 text-[#1a1a1a]">
         <div className="flex items-center gap-2 text-sm font-black">
           <Crown className="h-4 w-4 text-amber-400" />
           {isFr ? "Offre" : "خطة"} {effectivePro ? "Pro" : (isFr ? "Gratuite" : "المجانية")}
@@ -214,6 +214,13 @@ export function DashboardShell({
           </Link>
         )}
       </div>
+      <Link href="/dashboard/profile" className="dashboard-sidebar-account">
+        <Avatar name={user.name} src={user.avatarUrl} size={38} />
+        <span>
+          <strong>{user.name}</strong>
+          <small>LocalBrico</small>
+        </span>
+      </Link>
     </div>
   );
 
@@ -229,7 +236,7 @@ export function DashboardShell({
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 z-40 hidden w-72 border-stone-200 bg-white lg:block",
+          "dashboard-sidebar fixed inset-y-0 z-40 hidden w-[284px] border-stone-200 bg-white lg:block",
           isFr ? "left-0 border-r" : "right-0 border-l"
         )}
       >
@@ -240,13 +247,13 @@ export function DashboardShell({
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-zinc-950/50" onClick={() => setOpen(false)} />
-          <aside className={cn("absolute inset-y-0 w-72 bg-white shadow-2xl animate-fade-in", isFr ? "left-0" : "right-0")}>
+          <aside className={cn("dashboard-sidebar absolute inset-y-0 w-[min(18rem,calc(100vw-1.25rem))] bg-white shadow-2xl animate-fade-in", isFr ? "left-0" : "right-0")}>
             {SidebarBody}
           </aside>
         </div>
       )}
 
-      <div className={isFr ? "lg:pl-72" : "lg:pr-72"}>
+      <div className={cn("dashboard-main-shell", isFr ? "lg:pl-[284px]" : "lg:pr-[284px]")}>
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-stone-200 bg-white px-3 sm:gap-3 sm:px-7">
           <button
@@ -284,7 +291,7 @@ export function DashboardShell({
           </Link>
         </header>
 
-        <main className={pathname === "/dashboard/messages" ? "h-[calc(100dvh-64px)] overflow-hidden p-0" : "p-4 sm:p-7"}>
+        <main className={cn("dashboard-content", pathname === "/dashboard/messages" ? "h-[calc(100dvh-64px)] overflow-hidden p-0" : "p-4 sm:p-7")}>
           {notices.map((notice) => <section key={notice.id} className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-[#d9e5dc] bg-[#f1f7f2] p-4"><div><p className="text-sm font-black text-[#14432f]">{notice.title}</p><p className="mt-1 text-sm leading-6 text-stone-700">{notice.message}</p></div><button onClick={() => void dismissNotice(notice.id)} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700">فهمت</button></section>)}
           {identityNoticeVisible && <section className={cn("mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4", user.identityStatus === "verified" ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}><div><p className="text-sm font-black text-zinc-900">{user.identityStatus === "verified" ? "تأكدات الهوية ديالك" : "خاصك تعاود تأكيد الهوية"}</p><p className="mt-1 text-sm leading-6 text-stone-700">{user.identityStatus === "verified" ? "طلب التأكيد تقبل. شكراً على تعاونك." : user.identityRejectionReason || "الطلب ما تقبلش بهاد المرة. راجع السبب وعاود صيفط التصاور."}</p>{user.identityStatus === "rejected" && <Link href="/verify-identity" className="mt-2 inline-block text-sm font-black text-[#14432f]">عاود التأكيد</Link>}</div><button onClick={() => void dismissIdentityNotice()} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700">فهمت</button></section>}
           {children}
