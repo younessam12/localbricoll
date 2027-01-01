@@ -45,7 +45,7 @@ export function PaymentWallet({ methods, selected, onSelect }: {
           <strong>{name}</strong><span className={styles.chip} aria-hidden="true" />
         </button>
         <span className={styles.details}>
-          <span><small>{t.holder}</small><b>Mohamed Aboussouf</b></span>
+          <span><small>{t.holder}</small><b>LocalBrico</b></span>
           <span className={styles.numberRow}>
             <span className={styles.number} dir="ltr">{number}</span>
             <button type="button" className={styles.copy} aria-label={copied === number ? t.copied : t.copy}
