@@ -37,7 +37,7 @@ export function LocalOrbitHero({ publishHref, avatars }: { publishHref: string; 
       <div className="local-orbit-halo" aria-hidden="true"/>
       <div className="local-orbit-path" aria-hidden="true"/>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="local-orbit-person" src="/worker-portrait.webp" alt={ar ? "عامل بناء يرتدي خوذة واقية" : fr ? "Ouvrier avec casque de chantier" : "Construction worker wearing a safety helmet"} fetchPriority="high"/>
+      <img className="local-orbit-person" src="/worker-portrait.png" alt={ar ? "عامل بناء يرتدي خوذة واقية" : fr ? "Ouvrier avec casque de chantier" : "Construction worker wearing a safety helmet"} fetchPriority="high"/>
       <div className="local-orbit-floats" aria-label={ar ? "معدات حسب الفئة" : fr ? "Équipements par catégorie" : "Equipment categories"}>
         {CATEGORIES.map((category, i) => {
           const Icon = icons[i];
