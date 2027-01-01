@@ -61,8 +61,14 @@ export function Footer() {
           </div>
 
           <div className="ptf-content">
-            <div className="ptf-brand">
-              <Logo className="ptf-logo" />
+            <div className="ptf-top">
+              <div className="ptf-brand">
+                <Logo className="ptf-logo" />
+              </div>
+              <div className="ptf-intro">
+                <h2>المعدات المناسبة، في المكان المناسب</h2>
+                <p>منصة عربية موثوقة لكراء المعدات والمولدات والأدوات والمركبات عبر المغرب.</p>
+              </div>
             </div>
 
             <div className="ptf-columns">
