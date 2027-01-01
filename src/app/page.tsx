@@ -128,9 +128,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             ].map((card, idx) => (
               <Reveal key={card.title} delay={idx * 55}>
                 <article className="home-trust-card h-full rounded-2xl border border-stone-200 bg-white p-5 transition duration-300 sm:p-6">
-                  <span className={`home-trust-icon flex h-12 w-12 items-center justify-center rounded-2xl ${idx % 2 === 0 ? "bg-[#eaf3ed] text-[#14432f]" : "bg-[#fff1e8] text-[#e66a12]"}`}>
-                    <card.icon className="h-[1.35rem] w-[1.35rem]" strokeWidth={1.9} />
-                  </span>
+                  <div className="home-trust-card-top">
+                    <span className={`home-trust-icon flex h-12 w-12 items-center justify-center rounded-2xl ${idx % 2 === 0 ? "bg-[#eaf3ed] text-[#14432f]" : "bg-[#fff1e8] text-[#e66a12]"}`}>
+                      <card.icon className="h-[1.35rem] w-[1.35rem]" strokeWidth={1.9} />
+                    </span>
+                    <span className="home-trust-number" aria-hidden="true">0{idx + 1}</span>
+                  </div>
                   <h3 className="mt-5 text-lg font-extrabold leading-6 text-[#1a1a1a]">{card.title}</h3>
                   <p className="mt-2.5 text-sm leading-6 text-stone-600">{card.desc}</p>
                 </article>

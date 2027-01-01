@@ -191,3 +191,114 @@
     transition: none;
   }
 }
+
+/* Trust section and owner invitation: warmer, editorial surfaces with restrained accents. */
+body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="absolute"]) {
+  border-color: #e6e2d8 !important;
+  background: #f5f3ec !important;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.home-rebuild .home-trust-pro .home-trust-intro {
+  max-width: 34rem;
+}
+
+.home-rebuild .home-trust-pro .home-trust-intro h2 {
+  max-width: 16ch;
+  color: #193d2d !important;
+  font-size: clamp(2rem, 3.8vw, 3.15rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+
+.home-rebuild .home-trust-pro .home-trust-intro > p:last-child {
+  max-width: 36rem;
+  color: #626860 !important;
+}
+
+.home-rebuild .home-trust-pro .home-trust-card {
+  min-height: 210px;
+  border-color: #e8e3d8;
+  border-radius: 20px;
+  background: #fffdf8 !important;
+  padding: clamp(1.15rem, 2vw, 1.65rem);
+  box-shadow: 0 8px 24px rgb(38 43 35 / 5%);
+}
+
+.home-rebuild .home-trust-pro .home-trust-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-rebuild .home-trust-pro .home-trust-number {
+  color: #c9c3b7;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-rebuild .home-trust-pro .home-trust-icon {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #eee6da;
+  border-radius: 14px;
+  background: #f8f3e9;
+  color: #c86334;
+}
+
+.home-rebuild .home-trust-pro .home-trust-card h3 {
+  max-width: 28ch;
+  color: #242a25 !important;
+  font-size: 1.03rem;
+  line-height: 1.5;
+}
+
+.home-rebuild .home-trust-pro .home-trust-card p {
+  max-width: 38ch;
+  color: #686b65 !important;
+  line-height: 1.75;
+}
+
+.home-rebuild .home-owner-wrap {
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.home-rebuild .home-owner-cta-pro {
+  grid-template-rows: minmax(13rem, .65fr) minmax(0, 1fr);
+  border-color: #e3e1d8;
+  border-radius: 28px;
+  background: #fffdf8;
+  box-shadow: 0 24px 60px -42px rgb(25 44 32 / 32%);
+}
+
+.home-rebuild .home-owner-art { grid-row: 1; min-height: 15rem; }
+.home-rebuild .home-owner-copy { grid-row: 2; padding: clamp(1.5rem, 4vw, 3.5rem); }
+.home-rebuild .home-owner-mark { background: #e8752d; box-shadow: 0 4px 0 #bc5620; }
+.home-rebuild .home-owner-copy h2 { max-width: 18ch; color: #193d2d !important; }
+.home-rebuild .home-owner-copy p { max-width: 42rem; color: #626860 !important; }
+.home-rebuild .home-owner-art-wash { background: linear-gradient(90deg, rgb(16 40 28 / 3%), rgb(16 40 28 / 18%)); }
+.home-rebuild .home-owner-art-icon { background: #e8752d; }
+
+@media (min-width: 800px) {
+  .home-rebuild .home-owner-cta-pro {
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1.08fr) minmax(19rem, .92fr);
+  }
+  .home-rebuild .home-owner-art { grid-row: auto; min-height: 26rem; }
+  .home-rebuild .home-owner-copy { grid-row: auto; }
+}
+
+@media (max-width: 639px) {
+  .home-rebuild .home-trust-pro .home-trust-card { min-height: 0; }
+  .home-rebuild .home-owner-cta-pro { border-radius: 21px; }
+  .home-rebuild .home-owner-art { min-height: 13rem; }
+  .home-rebuild .home-owner-copy { padding: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-rebuild .home-trust-pro .home-trust-card,
+  .home-rebuild .home-trust-pro .home-trust-icon,
+  .home-rebuild .home-owner-art img { transition: none; }
+}
