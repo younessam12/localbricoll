@@ -112,7 +112,7 @@ export function DashboardShell({
       label: isFr ? "Espace Propriétaire" : "قسم المالك",
       items: [
         { href: "/dashboard/equipment", label: isFr ? "Mes équipements" : "معداتي", icon: Store },
-        { href: "/dashboard/equipment/new", label: t.nav.addEquipment, icon: PackagePlus },
+        { href: "/dashboard/equipment/new", label: isFr ? "Ajouter un équipement" : "قائمة المعدات", icon: PackagePlus },
         { href: "/dashboard/payments", label: isFr ? "Revenus & paiements" : "الأرباح والمدفوعات", icon: Wallet },
       ],
     },
@@ -248,7 +248,7 @@ export function DashboardShell({
 
       <div className={isFr ? "lg:pl-72" : "lg:pr-72"}>
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-stone-200 bg-white px-4 sm:px-7">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-stone-200 bg-white px-3 sm:gap-3 sm:px-7">
           <button
             onClick={() => setOpen(true)}
             className="rounded-xl p-2 text-zinc-600 hover:bg-stone-100 lg:hidden"
@@ -265,7 +265,8 @@ export function DashboardShell({
               {new Intl.DateTimeFormat(isFr ? "fr-MA" : "ar-MA", { dateStyle: "full" }).format(new Date())}
             </p>
           </div>
-          <LangToggle />
+          <div className="sm:hidden"><LangToggle compact /></div>
+          <div className="hidden sm:block"><LangToggle /></div>
           <Link href={`/notifications?from=${encodeURIComponent(pathname || "/")}`} className="relative grid h-10 w-10 place-items-center rounded-xl text-stone-500 hover:bg-stone-100" aria-label="الإشعارات">
             <Bell className="h-5 w-5" />
             {notificationUnread > 0 && (

@@ -203,9 +203,8 @@ async function OwnerOverview({
       </div>
 
       <div>
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-black text-slate-900"><Receipt className="h-4 w-4 text-brand-700" /> أحدث طلبات الكراء</h3>
-                    <h3 className="flex items-center gap-2 text-sm font-black text-slate-900"><Receipt className="h-4 w-4 text-brand-700" /> أحدث طلبات الكراء</h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex min-w-0 items-center gap-2 text-sm font-black text-slate-900"><Receipt className="h-4 w-4 shrink-0 text-brand-700" /> أحدث طلبات الكراء</h3>
           <Link href="/dashboard/bookings" className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
             كل الحجوزات <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
