@@ -19,6 +19,7 @@
 }
 
 html {
+  width: 100%;
   scroll-behavior: smooth;
   --body-font: "Inter", "Tajawal", sans-serif;
   --heading-font: "Poppins", "Cairo", sans-serif;
@@ -34,11 +35,32 @@ html:lang(ar) {
 }
 
 body {
+  width: 100%;
   font-family: var(--body-font);
   line-height: var(--body-leading);
   background-color: #ffffff;
   color: #18181b;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Let page sections and controls shrink inside narrow phone viewports. */
+body > div,
+main {
+  width: 100%;
+  min-width: 0;
+}
+
+main :is(section, article, form, header, footer, nav) {
+  min-width: 0;
+}
+
+main :is(img, video, iframe, canvas) {
+  max-width: 100%;
+}
+
+main :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 :is(h1, h2, h3, h4, h5, h6) {
