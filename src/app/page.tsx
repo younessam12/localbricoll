@@ -26,7 +26,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { SearchBar } from "@/components/SearchBar";
 import { HomeCategoryMarquee } from "@/components/HomeCategoryMarquee";
 import { HowToRent } from "@/components/HowToRent";
-import { LocalBricoHomeHero } from "@/components/LocalBricoHomeHero";
+import { LocalOrbitHero } from "@/components/LocalOrbitHero";
 import { HomeListings } from "@/components/HomeListings";
 import { Avatar } from "@/components/Media";
 import { Reveal, AnimatedCounter } from "@/components/Motion";
@@ -99,7 +99,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <SiteShell home>
       <div className="home-rebuild">
-      <LocalBricoHomeHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} />
+      <LocalOrbitHero publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} avatars={dbTestimonials.flatMap(r => r.renter?.avatarUrl ? [r.renter.avatarUrl] : [])} />
       <HomeCategoryMarquee />
       <HomeListings listings={listings.map(({ id, title, category, subcategory, city, priceDay, priceWeek, priceMonth, images, featured, ratingAvg, reviewCount, owner }) => ({ id, title, category, subcategory, city, priceDay, priceWeek, priceMonth, images, featured, ratingAvg, reviewCount, owner: { id: owner.id, name: owner.name, avatarUrl: owner.avatarUrl, identityStatus: owner.identityStatus } }))} favoriteIds={Array.from(favSet)} initialCategory={category} publishHref={user ? "/dashboard/equipment/new" : "/auth/register"} />
 
