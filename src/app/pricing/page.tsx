@@ -2,7 +2,7 @@ import { SubscriptionPricing } from "@/components/SubscriptionPricing";
 import { SiteShell } from "@/components/SiteShell";
 import { getCurrentUser } from "@/lib/auth";
 import { getSiteConfig } from "@/lib/site-config";
-import Image from "next/image";
+import { PricingBannerSlider } from "@/components/PricingBannerSlider";
 
 export const dynamic = "force-dynamic";
 
@@ -21,14 +21,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
       : "free";
   return (
     <SiteShell>
-      <div className="mx-auto mt-6 grid max-w-5xl grid-cols-[2fr_1fr] gap-2 px-4 sm:mt-9">
-        <div className="relative h-32 overflow-hidden rounded-2xl sm:h-52">
-          <Image src="/banner-equipment.jpg" alt="" fill priority sizes="(max-width: 768px) 65vw, 650px" className="object-cover"/>
-        </div>
-        <div className="relative h-32 overflow-hidden rounded-2xl sm:h-52">
-          <Image src="/profile-workshop-cover.webp" alt="" fill sizes="(max-width: 768px) 30vw, 330px" className="object-cover"/>
-        </div>
-      </div>
+      <PricingBannerSlider />
       <SubscriptionPricing currentPlan={currentPlan} planPrices={siteConfig.planPrices} isLoggedIn={Boolean(user)} initialPlan={initialPlan} />
     </SiteShell>
   );
