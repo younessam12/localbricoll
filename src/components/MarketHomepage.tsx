@@ -73,31 +73,22 @@ export function MarketHero({ publishHref }: { publishHref: string }) {
     <div className="market-dots">{slides.map((n,i) => <button key={n} aria-label={`Slide ${n}`} aria-current={slide===i} onClick={() => setSlide(i)}/>)}</div>
   </section>;
 }
-
 export function MarketCategories() {
-  const {lang} = useLang();
-  return <section id="categories" className="market-categories">
-    <div className="market-width">
-      <div className="market-category-nav">
-        {[...CATEGORIES,{slug:"",name:"",nameFr:"",gradient:"",soft:"",ring:"",image:""}].map((c,i) => {
-          const Icon=c.slug ? icons[i] : Grid2X2;
-          const label=c.slug ? categoryLabel(c,lang) : lang==="ar"?"شوف الكل":lang==="fr"?"Tout voir":"View all";
-          return <motion.div key={c.slug} initial={false} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.04}}>
-            <Link href={c.slug?`/equipment?category=${c.slug}`:"/equipment"} className="market-category-link" style={{"--icon-color":colors[i]||"#e85b12"} as React.CSSProperties}>
-              <Icon size={32} strokeWidth={2.2}/><span>{label}</span>
-            </Link>
-          </motion.div>;
-        })}
-      </div>
+  const { lang } = useLang();
+  const english = ["Construction", "Agriculture", "Photography & Drones", "Parties & Events", "Tools", "Transport"];
+  const french = ["Construction", "Agriculture", "Photographie et drones", "Fêtes et événements", "Outils", "Transport"];
+  return <section id="categories" className="local-category-offers">
+    <div className="local-category-offers-inner">
       <h2>{lang==="ar"?"عروض ليك":lang==="fr"?"Offres pour vous":"Offers for you"}</h2>
-      <div className="market-offers">
-        {CATEGORIES.slice(0,3).map((c,i) => <Link key={c.slug} href={`/equipment?category=${c.slug}`} className="market-offer" style={{"--offer-color":["#b8490c","#176447","#6541a5"][i]} as React.CSSProperties}>
+      <div className="local-category-offers-grid">
+        {CATEGORIES.map((c,i) => <Link key={c.slug} href={`/equipment?category=${c.slug}`} className="local-category-offer">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/category-images/category-${i+1}.jpg`} alt=""/>
-          <span>{categoryLabel(c,lang)} <ChevronRight size={18}/></span>
+          <span>{lang === "en" ? english[i] : lang === "fr" ? french[i] : categoryLabel(c,lang)} <ChevronRight size={16} aria-hidden="true"/></span>
         </Link>)}
       </div>
     </div>
   </section>;
 }
+
 

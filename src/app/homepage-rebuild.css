@@ -164,3 +164,22 @@ body:has(.home-rebuild) .site-footer form button { background:#e85b12 !important
  .market-header .market-header-categories .market-header-inner { width:calc(100% - 2rem); justify-content:flex-start; min-height:42px; }
  .market-header-categories a { font-size:.8rem; }
 }
+.local-category-offers { background: #fff; padding: 34px 16px 42px; }
+.local-category-offers-inner { max-width: 1080px; margin-inline: auto; }
+.local-category-offers h2 { color: #1a1a1a; font-size: clamp(24px, 3vw, 36px); font-weight: 750; line-height: 1.2; margin: 0 0 20px; }
+.local-category-offers-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.local-category-offer { display: flex; flex-direction: column; min-width: 0; color: #1a1a1a; background: #fff; border: 1px solid #e5e3df; border-radius: 16px; overflow: hidden; text-decoration: none; }
+.local-category-offer img { display: block; width: 100%; aspect-ratio: 1.55; object-fit: cover; }
+.local-category-offer span { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-height: 48px; padding: 9px 11px; font-size: 14px; font-weight: 650; line-height: 1.3; }
+.local-category-offer span svg { color: #ef6500; opacity: 0; flex: none; transition: opacity .2s; }
+.local-category-offer:hover span svg, .local-category-offer:focus-visible span svg { opacity: 1; }
+.local-category-offer:focus-visible { outline: 2px solid #ef6500; outline-offset: 3px; }
+[dir="rtl"] .local-category-offer span svg { transform: rotate(180deg); }
+@media (max-width: 900px) {
+  .local-category-offers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .local-category-offers { padding: 24px 12px 30px; }
+  .local-category-offers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .local-category-offer span { font-size: 13px; }
+}
