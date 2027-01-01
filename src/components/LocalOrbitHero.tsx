@@ -8,14 +8,12 @@ import "./local-orbit.css";
 import "./home-banner-slider.css";
 
 const banners = [
-  { image: "/images/banner-promo.jpg", href: "/equipment" },
-  { image: "/images/banner-tools.jpg", href: "/equipment?category=household" },
-  { image: "/images/banner-heavy.jpg", href: "/equipment?category=construction" },
-  { image: "/images/banner-agri.jpg", href: "/equipment?category=agriculture" },
-  { image: "/images/banner-photo.jpg", href: "/equipment?category=photography" },
-  { image: "/images/banner-events.jpg", href: "/equipment?category=events" },
-  { image: "/images/banner-transport.jpg", href: "/equipment?category=transport" },
-  { image: "/images/banner-generator.jpg", href: "/equipment?category=construction" },
+  { image: "/images/hero-construction.jpg", href: "/equipment?category=construction" },
+  { image: "/images/hero-tools.jpg", href: "/equipment?category=household" },
+  { image: "/images/hero-agriculture.jpg", href: "/equipment?category=agriculture" },
+  { image: "/images/hero-transport.jpg", href: "/equipment?category=transport" },
+  { image: "/images/hero-events.jpg", href: "/equipment?category=events" },
+  { image: "/images/hero-photo.jpg", href: "/equipment?category=photography" },
 ];
 
 export function LocalOrbitHero({ publishHref }: { publishHref: string; avatars?: string[] }) {
