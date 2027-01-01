@@ -62,6 +62,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/about" className="hover:text-[#14432f]">
+                  {lang === "ar" ? "من نحن" : lang === "fr" ? "À propos" : "About us"}
+                </Link>
+              </li>
+              <li>
                 <Link href="/dashboard" className="hover:text-[#14432f]">
                   {t.common.dashboard}
                 </Link>
