@@ -1,4 +1,4 @@
-.home-banner-section { padding: 24px; }
+.home-banner-section { width: 100%; min-width: 0; padding: 24px; }
 .home-banner-slider { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 16 / 9; margin: 0 auto; overflow: hidden; border-radius: 24px; background: #171717; box-shadow: 0 10px 30px rgb(20 20 20 / 10%); touch-action: pan-y; }
 .home-banner-track { display: flex; width: 100%; height: 100%; direction: ltr; transition: transform .5s ease; will-change: transform; }
 .home-banner-slide { display: block; flex: 0 0 100%; width: 100%; height: 100%; aspect-ratio: 16 / 9; user-select: none; }
@@ -11,9 +11,15 @@
 .home-banner-dots { display: flex; justify-content: center; gap: 8px; margin: 12px auto 16px; }
 .home-banner-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #c9cbc8; cursor: pointer; transition: width .2s, background .2s; }
 .home-banner-dots button[aria-current="true"] { width: 24px; background: #ef6500; }
-.home-banner-section .local-orbit-search { width: min(100%, 760px); margin: 0 auto; }
+.home-banner-section .local-orbit-search { width: min(100%, 760px); min-width: 0; margin: 0 auto; }
 @media (max-width: 700px) {
   .home-banner-section { padding: 20px 16px 18px; }
+  .home-banner-section .local-orbit-search,
+  .home-banner-section .local-orbit-search form { width: 100%; min-width: 0; box-sizing: border-box; }
+  .home-banner-section .local-orbit-search form { flex-wrap: wrap; }
+  .home-banner-section .local-orbit-search form > input { min-width: 0; flex: 1 1 100%; }
+  .home-banner-section .local-orbit-search form > select,
+  .home-banner-section .local-orbit-search form > button { min-width: 0; max-width: 100%; flex: 1 1 calc(50% - 4px); }
   .home-banner-slider { border-radius: 20px; }
   .home-banner-arrow { width: 36px; height: 36px; }
   .home-banner-prev { left: 10px; }

@@ -82,3 +82,16 @@ button:not([aria-label]):not([aria-pressed]):not([aria-selected]):not([role]) {
 @media (prefers-reduced-motion: reduce) {
   button, a.action-primary, a.action-secondary { transition: none; }
 }
+
+/* Keep the decorative bubbles inside controls on narrow screens so they do not
+   enlarge the document's scrollable width before a button is hovered. */
+@media (max-width: 760px) {
+  :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+    a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+    a[class*="bg-orange-"], a[class*="bg-green-"])::before,
+  :is(button, a.action-primary, a.action-secondary, a.spotlight-publish, a.market-login,
+    a.home-listings-see, .home-listings-more a, .home-listings-empty a,
+    a[class*="bg-orange-"], a[class*="bg-green-"])::after {
+    width: 100%;
+  }
+}

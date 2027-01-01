@@ -4,6 +4,8 @@
   --ptf-cream: #f4efe5;
   --ptf-ink: #172019;
   position: relative;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
   direction: rtl;
   background: var(--ptf-green);
@@ -24,6 +26,8 @@
 
 .ptf-sheet {
   position: relative;
+  width: 100%;
+  min-width: 0;
   padding: 48px 24px 24px;
   background:
     radial-gradient(circle at 82% 12%, rgba(255, 106, 26, .12), transparent 24%),
@@ -32,6 +36,8 @@
 
 .ptf-paper {
   position: relative;
+  width: 100%;
+  min-width: 0;
   max-width: 1240px;
   margin: 0 auto;
   overflow: hidden;
@@ -104,12 +110,13 @@
 }
 
 .ptf-content {
+  min-width: 0;
   padding: 58px 58px 78px;
 }
 
 .ptf-top {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.35fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 64px;
   align-items: center;
   padding-bottom: 40px;
@@ -157,7 +164,7 @@
 
 .ptf-columns {
   display: grid;
-  grid-template-columns: .85fr .85fr 1.65fr;
+  grid-template-columns: minmax(0, .85fr) minmax(0, .85fr) minmax(0, 1.65fr);
   gap: 48px;
   padding-top: 38px;
 }
@@ -178,6 +185,8 @@
 
 .ptf-links a {
   width: fit-content;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: rgba(23,32,25,.72);
   transition: color .18s ease, transform .18s ease;
 }
@@ -268,6 +277,7 @@
   margin-top: 15px;
   color: rgba(23,32,25,.65);
   direction: ltr;
+  overflow-wrap: anywhere;
   font-size: 13px;
   font-weight: 700;
 }
@@ -317,7 +327,7 @@
   }
 
   .ptf-columns {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 34px 22px;
     padding-top: 30px;
   }
