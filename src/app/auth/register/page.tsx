@@ -25,10 +25,10 @@ export default function RegisterPage() {
     { id: "both", icon: Layers, name: t.register.roleBoth, desc: t.register.roleBothDesc },
   ];
   const brandBenefits = lang === "fr"
-    ? [{ icon: BadgeCheck, title: "Vérifié par CIN", detail: "Des membres vérifiés pour louer en confiance." }, { icon: Wrench, title: "Location de matériel", detail: "Trouvez ou proposez du matériel partout au Maroc." }, { icon: CreditCard, title: "Paiement sécurisé", detail: "Des paiements clairs et protégés." }]
+    ? [{ icon: BadgeCheck, title: "Vérifié par CIN", detail: "Des membres vérifiés pour louer en confiance." }, { icon: Wrench, title: "Location de matériel", detail: "Trouvez ou proposez du matériel partout au Maroc." }, { icon: CreditCard, title: "Conditions de paiement claires", detail: "Convenez directement du paiement avec le propriétaire." }]
     : lang === "ar"
-      ? [{ icon: BadgeCheck, title: "موثّق بالبطاقة الوطنية", detail: "أعضاء موثّقون لكراء أكثر أماناً." }, { icon: Wrench, title: "كراء المعدات", detail: "اعثر على المعدات أو اعرضها للكراء في المغرب." }, { icon: CreditCard, title: "دفع آمن", detail: "مدفوعات واضحة ومحمية." }]
-      : [{ icon: BadgeCheck, title: "Verified by national ID", detail: "Verified members for more confident rentals." }, { icon: Wrench, title: "Equipment rental", detail: "Find or list equipment across Morocco." }, { icon: CreditCard, title: "Secure payment", detail: "Clear and protected payments." }];
+      ? [{ icon: BadgeCheck, title: "موثّق بالبطاقة الوطنية", detail: "أعضاء موثّقون لكراء أكثر أماناً." }, { icon: Wrench, title: "كراء المعدات", detail: "اعثر على المعدات أو اعرضها للكراء في المغرب." }, { icon: CreditCard, title: "شروط أداء واضحة", detail: "اتفق مباشرة مع المالك على طريقة الأداء." }]
+      : [{ icon: BadgeCheck, title: "Verified by national ID", detail: "Verified members for more confident rentals." }, { icon: Wrench, title: "Equipment rental", detail: "Find or list equipment across Morocco." }, { icon: CreditCard, title: "Clear payment terms", detail: "Agree directly with the owner on payment." }];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

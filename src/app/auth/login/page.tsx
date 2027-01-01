@@ -29,18 +29,18 @@ function LoginForm() {
     ? [
         { icon: IdCard, title: "Vérifié par CIN", detail: "Des membres identifiés pour louer en confiance." },
         { icon: BadgeDollarSign, title: "Prix clairs en dirhams", detail: "Des tarifs transparents, sans frais cachés." },
-        { icon: ShieldCheck, title: "Paiement sécurisé", detail: "Des transactions protégées à chaque location." },
+        { icon: ShieldCheck, title: "Conditions de paiement claires", detail: "Convenez directement du paiement avec le propriétaire." },
       ]
     : lang === "ar"
       ? [
           { icon: IdCard, title: "موثّق بالبطاقة الوطنية", detail: "أعضاء موثّقون لكراء أكثر ثقة." },
           { icon: BadgeDollarSign, title: "أسعار واضحة بالدرهم", detail: "تعرفة شفافة بلا رسوم مخفية." },
-          { icon: ShieldCheck, title: "دفع آمن", detail: "معاملات محمية في كل عملية كراء." },
+          { icon: ShieldCheck, title: "شروط أداء واضحة", detail: "اتفق مباشرة مع المالك على طريقة الأداء." },
         ]
       : [
           { icon: IdCard, title: "Verified by national ID", detail: "Identified members for rentals you can trust." },
           { icon: BadgeDollarSign, title: "Clear prices in dirhams", detail: "Transparent rates with no hidden fees." },
-          { icon: ShieldCheck, title: "Secure payment", detail: "Protected transactions on every rental." },
+          { icon: ShieldCheck, title: "Clear payment terms", detail: "Agree directly with the owner on payment." },
         ];
 
   const heroSubtitle = lang === "fr"

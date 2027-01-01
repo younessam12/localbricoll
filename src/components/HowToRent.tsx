@@ -9,31 +9,31 @@ const copy = {
   en: {
     eyebrow: "SIMPLY",
     title: "How to rent in three steps",
-    subtitle: "Book equipment near you in minutes, with ID verification and protected payment.",
+    subtitle: "Book equipment near you in minutes, with ID verification and clear rental terms.",
     steps: [
       { title: "Search by city and date", text: "Choose equipment near you, compare daily and weekly prices and reviews.", link: "Browse equipment" },
       { title: "Book and verify your ID", text: "Verify once with your national ID and a selfie. It builds trust with owners.", link: "How verification works" },
-      { title: "Pay safely and receive it", text: "Your money stays protected until you receive and check the equipment.", link: "Protected payment" },
+      { title: "Agree on payment and collect it", text: "Agree directly with the owner on payment, then inspect the equipment at pickup.", link: "Clear payment terms" },
     ],
   },
   fr: {
     eyebrow: "SIMPLEMENT",
     title: "Louer en trois étapes",
-    subtitle: "Réservez du matériel près de chez vous en quelques minutes, avec identité vérifiée et paiement protégé.",
+    subtitle: "Réservez du matériel près de chez vous en quelques minutes, avec identité vérifiée et des conditions claires.",
     steps: [
       { title: "Recherchez par ville et date", text: "Choisissez du matériel proche, comparez les tarifs journaliers et hebdomadaires et les avis.", link: "Parcourir le matériel" },
       { title: "Réservez et vérifiez votre identité", text: "Vérifiez une seule fois votre identité avec votre CIN et un selfie pour rassurer les propriétaires.", link: "Comment fonctionne la vérification" },
-      { title: "Payez et récupérez en sécurité", text: "Votre paiement reste protégé jusqu’à la réception et la vérification du matériel.", link: "Paiement protégé" },
+      { title: "Convenez du paiement et récupérez le matériel", text: "Convenez directement du paiement avec le propriétaire, puis vérifiez le matériel à la remise.", link: "Conditions de paiement" },
     ],
   },
   ar: {
     eyebrow: "ببساطة",
     title: "كيفاش تكري فثلاث خطوات",
-    subtitle: "حجز المعدات القريبة منك فدقايق مع توثيق الهوية والدفع المحمي.",
+    subtitle: "حجز المعدات القريبة منك فدقايق مع توثيق الهوية وشروط كراء واضحة.",
     steps: [
       { title: "قلب بالمدينة والتاريخ", text: "اختار المعدات القريبة منك وقارن أثمنة النهار والسيمانة والتقييمات.", link: "شوف المعدات" },
       { title: "حجز وودّق هويتك", text: "وثّق هويتك مرة وحدة بالبطاقة الوطنية وسيلفي باش تزيد الثقة مع المالكين.", link: "كيفاش كيخدم التوثيق" },
-      { title: "خلص وتسلم بأمان", text: "فلوسك كتبقى محمية حتى تتسلم المعدات وتتأكد من حالتها.", link: "الدفع المحمي" },
+      { title: "اتفق على الأداء وتسلم المعدات", text: "اتفق مباشرة مع المالك على طريقة الأداء، وتأكد من حالة المعدات عند الاستلام.", link: "شروط الأداء" },
     ],
   },
 };
