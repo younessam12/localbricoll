@@ -1,0 +1,22 @@
+.about-logo-plaque {
+  position: relative;
+  transform: perspective(900px) rotateY(-7deg) rotateX(2deg);
+  background: linear-gradient(145deg, #fff 0%, #fff 70%, #f4f6f2 100%);
+  box-shadow: 0 2px 0 #fff inset, 0 -3px 0 #d3ddd4 inset, 4px 6px 0 #dce4dc, 9px 16px 24px rgb(17 48 31 / 16%);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.about-logo-plaque::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 12px;
+  content: "";
+  pointer-events: none;
+}
+.about-logo-plaque:hover {
+  transform: perspective(900px) rotateY(-3deg) rotateX(1deg) translateY(-2px);
+  box-shadow: 0 2px 0 #fff inset, 0 -3px 0 #d3ddd4 inset, 3px 4px 0 #dce4dc, 10px 18px 28px rgb(17 48 31 / 18%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-logo-plaque { transition: none; }
+}
