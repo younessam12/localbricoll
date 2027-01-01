@@ -20,23 +20,24 @@ const banners = [
 
 export function LocalOrbitHero({ publishHref }: { publishHref: string; avatars?: string[] }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const pointerStart = useRef<number | null>(null);
   const swiped = useRef(false);
 
   useEffect(() => {
-    if (paused) return;
     const timer = window.setInterval(() => setActive(current => (current + 1) % banners.length), 4000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   function move(step: number) {
     setActive(current => (current + step + banners.length) % banners.length);
   }
 
   return <section className="home-banner-section" aria-label="LocalBrico banners">
-    <div className="home-banner-slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}
-      onPointerDown={event => { pointerStart.current = event.clientX; swiped.current = false; }}
+    <div className="home-banner-slider" onPointerDown={event => {
+        if ((event.target as HTMLElement).closest("button")) return;
+        pointerStart.current = event.clientX;
+        swiped.current = false;
+      }}
       onPointerUp={event => {
         if (pointerStart.current === null) return;
         const distance = event.clientX - pointerStart.current;
@@ -44,11 +45,13 @@ export function LocalOrbitHero({ publishHref }: { publishHref: string; avatars?:
         if (Math.abs(distance) > 45) { swiped.current = true; move(distance > 0 ? -1 : 1); }
       }}
       onPointerCancel={() => { pointerStart.current = null; }}>
-      <Link href={banners[active].href} className="home-banner-link" aria-label={`Browse banner ${active + 1} equipment category`}
-        onClick={event => { if (swiped.current) { event.preventDefault(); swiped.current = false; } }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={banners[active].image} alt="" fetchPriority={active === 0 ? "high" : "auto"}/>
-      </Link>
+      <div className="home-banner-track" style={{ transform: `translateX(-${active * 100}%)` }}>
+        {banners.map((banner, index) => <Link key={banner.image} href={banner.href} className="home-banner-slide" aria-label={`Browse banner ${index + 1} equipment category`}
+          draggable={false} onClick={event => { if (swiped.current) { event.preventDefault(); swiped.current = false; } }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={banner.image} alt="" draggable={false} fetchPriority={index === 0 ? "high" : "auto"}/>
+        </Link>)}
+      </div>
       <button type="button" className="home-banner-arrow home-banner-prev" aria-label="Previous banner" onClick={() => move(-1)}><ChevronLeft aria-hidden="true"/></button>
       <button type="button" className="home-banner-arrow home-banner-next" aria-label="Next banner" onClick={() => move(1)}><ChevronRight aria-hidden="true"/></button>
     </div>
