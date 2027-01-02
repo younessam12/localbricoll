@@ -5,9 +5,11 @@ import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   Building2,
   Camera,
   CheckCircle2,
+  CircleDollarSign,
   CreditCard,
   HardHat,
   FileText,
@@ -117,25 +119,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <p className="mt-4 max-w-lg text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
               تجربة واضحة للطرفين: هوية موثقة، شروط كراء متفق عليها، ومعلومات محفوظة من لحظة الطلب حتى ترجع المعدة.
             </p>
-            <ul className="home-trust-points">
-              <li><IdCard size={21} /><span>هوية موثقة</span></li>
-              <li><FileText size={21} /><span>اتفاق واضح قبل التسليم</span></li>
-              <li><Lock size={21} /><span>معلومات محفوظة</span></li>
-            </ul>
           </Reveal>
 
           <Reveal className="home-trust-visual">
-            <figure className="home-trust-image-card">
-              <Image
-                src="/images/trust-handover.jpg"
-                alt="التوثيق والكراء الآمن وتسليم المعدات"
-                width={1448}
-                height={1120}
-                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 90vw, 650px"
-                className="home-trust-illustration"
-                unoptimized
-              />
-            </figure>
+            <div className="home-trust-assurance" aria-label="مراحل الكراء الموثوق">
+              <div className="home-trust-assurance-head">
+                <span className="home-trust-assurance-mark"><ShieldCheck aria-hidden="true" /></span>
+                <div><span>كراء موثوق</span><strong>خطوات واضحة من البداية</strong></div>
+                <BadgeCheck className="home-trust-assurance-check" aria-hidden="true" />
+              </div>
+              <div className="home-trust-assurance-steps">
+                <div><span className="home-trust-assurance-icon"><IdCard aria-hidden="true" /></span><span><strong>تحقق من الهوية</strong><small>تعرف على الطرف الآخر</small></span><CheckCircle2 className="home-trust-assurance-ok" aria-hidden="true" /></div>
+                <div><span className="home-trust-assurance-icon"><FileText aria-hidden="true" /></span><span><strong>اتفاق قبل التسليم</strong><small>المدة والشروط تكون واضحة</small></span><CheckCircle2 className="home-trust-assurance-ok" aria-hidden="true" /></div>
+                <div><span className="home-trust-assurance-icon"><Lock aria-hidden="true" /></span><span><strong>معلوماتك محفوظة</strong><small>خصوصيتك تبقى أولوية</small></span><CheckCircle2 className="home-trust-assurance-ok" aria-hidden="true" /></div>
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -202,16 +200,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </Link>
               </div>
             </div>
-            <div className="home-owner-art" aria-hidden="true">
-              <Image
-                src="/images/owner-cta-poster.jpg"
-                alt=""
-                width={1600}
-                height={650}
-                sizes="(max-width: 799px) 100vw, 1200px"
-                className="home-owner-poster"
-                unoptimized
-              />
+            <div className="home-owner-art home-owner-benefits" aria-label="كيف تستفيد من معداتك">
+              <div className="home-owner-benefit"><span><PackageCheck aria-hidden="true" /></span><strong>نشر إعلانك</strong><small>بخطوات سهلة</small></div>
+              <div className="home-owner-benefit"><span><BadgeCheck aria-hidden="true" /></span><strong>توثيق الهوية</strong><small>ثقة بين الطرفين</small></div>
+              <div className="home-owner-benefit"><span><CircleDollarSign aria-hidden="true" /></span><strong>دخل إضافي</strong><small>من معداتك</small></div>
             </div>
           </div>
         </Reveal>
