@@ -1,20 +1,18 @@
 import "./homepage-rebuild.css";
 import "./home-trust-cta.css";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
   Building2,
   Camera,
-  CheckCircle2,
   CircleDollarSign,
-  CreditCard,
   HardHat,
   FileText,
   IdCard,
   Lock,
+  MapPin,
   PackageCheck,
   PartyPopper,
   Search,
@@ -108,33 +106,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <HowToRent />
 
       {/* ───────────── Trust & Verification ───────────── */}
-      <section className="home-trust home-trust-pro border-y border-stone-200 bg-white py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-9 px-4 sm:px-6 lg:grid-cols-[.88fr_1.12fr] lg:items-center lg:gap-12 lg:px-8">
+      <section className="home-trust home-trust-pro" dir="rtl">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="home-trust-intro">
-            <p className="section-eyebrow inline-flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
-              الثقة والأمان
-            </p>
-            <h2 className="mt-5 max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[2.8rem]">كراء المعدات بثقة، من أول خطوة حتى التسليم</h2>
-            <p className="mt-4 max-w-lg text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
-              تجربة واضحة للطرفين: هوية موثقة، شروط كراء متفق عليها، ومعلومات محفوظة من لحظة الطلب حتى ترجع المعدة.
-            </p>
+            <h2>الثقة والأمان</h2>
+            <p className="home-trust-subtitle">كري المعدات بثقة، من أول خطوة حتى التسليم</p>
+            <p className="home-trust-description">تجربة واضحة للطرفين: هوية موثقة، شروط كراء متفق عليها، ومعلومات محفوظة من لحظة الطلب حتى رجوع المعدات.</p>
           </Reveal>
-
-          <Reveal className="home-trust-visual">
-            <div className="home-trust-assurance" aria-label="مراحل الكراء الموثوق">
-              <div className="home-trust-assurance-head">
-                <span className="home-trust-assurance-mark"><ShieldCheck aria-hidden="true" /></span>
-                <div><span>كراء موثوق</span><strong>خطوات واضحة من البداية</strong></div>
-                <BadgeCheck className="home-trust-assurance-check" aria-hidden="true" />
-              </div>
-              <div className="home-trust-assurance-steps">
-                <div><span className="home-trust-assurance-icon"><IdCard aria-hidden="true" /></span><span><strong>تحقق من الهوية</strong><small>تعرف على الطرف الآخر</small></span><CheckCircle2 className="home-trust-assurance-ok" aria-hidden="true" /></div>
-                <div><span className="home-trust-assurance-icon"><FileText aria-hidden="true" /></span><span><strong>اتفاق قبل التسليم</strong><small>المدة والشروط تكون واضحة</small></span><CheckCircle2 className="home-trust-assurance-ok" aria-hidden="true" /></div>
-                <div><span className="home-trust-assurance-icon"><Lock aria-hidden="true" /></span><span><strong>معلوماتك محفوظة</strong><small>خصوصيتك تبقى أولوية</small></span><CheckCircle2 className="home-trust-assurance-ok" aria-hidden="true" /></div>
-              </div>
-            </div>
-          </Reveal>
+          <div className="home-trust-cards">
+            <Reveal><article className="home-trust-card"><span className="home-trust-card-icon"><ShieldCheck aria-hidden="true" /></span><h3>كراء موثوق</h3><p>خطوات واضحة من البداية</p></article></Reveal>
+            <Reveal delay={70}><article className="home-trust-card"><span className="home-trust-card-icon"><IdCard aria-hidden="true" /></span><h3>تحقق من الهوية</h3><p>تعرف على الطرف الآخر</p></article></Reveal>
+            <Reveal delay={140}><article className="home-trust-card"><span className="home-trust-card-icon"><FileText aria-hidden="true" /></span><h3>اتفاق قبل التسليم</h3><p>المدة والشروط واضحة</p></article></Reveal>
+            <Reveal delay={210}><article className="home-trust-card"><span className="home-trust-card-icon"><Lock aria-hidden="true" /></span><h3>معلوماتك محمية</h3><p>خصوصيتك كتبقى أولوية</p></article></Reveal>
+          </div>
         </div>
       </section>
 
@@ -181,13 +165,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>}
 
       {/* ───────────── Owner CTA ───────────── */}
-      <section className="home-owner-wrap mx-auto max-w-7xl bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="home-owner-wrap mx-auto max-w-7xl bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8" dir="rtl">
         <Reveal>
           <div className="home-owner-cta home-owner-cta-pro">
             <div className="home-owner-copy">
-              <span className="home-owner-badge">ربح من المعدات ديالك</span>
-              <h2>عندك معدات في الكراج؟ كريها وربح منها</h2>
-              <p>التسجيل مجاني، وإعلانك كيتنشر بعد التحقق من الهوية. حدد الثمن بالدرهم وتوصل بطلبات الكراء في مدينتك.</p>
+              <h2>ربح من معداتك</h2>
+              <p>عندك معدات في الكراج؟ كريها وربح منها. التسجيل مجاني، وإعلانك كيتنشر من بعد التحقق من الهوية. حدد الثمن بالدرهم وتوصل بطلبات الكراء في مدينتك.</p>
               <div className="home-owner-actions">
                 <Link
                   href={user ? "/dashboard/equipment/new" : "/auth/register"}
@@ -200,10 +183,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </Link>
               </div>
             </div>
-            <div className="home-owner-art home-owner-benefits" aria-label="كيف تستفيد من معداتك">
-              <div className="home-owner-benefit"><span><PackageCheck aria-hidden="true" /></span><strong>نشر إعلانك</strong><small>بخطوات سهلة</small></div>
-              <div className="home-owner-benefit"><span><BadgeCheck aria-hidden="true" /></span><strong>توثيق الهوية</strong><small>ثقة بين الطرفين</small></div>
-              <div className="home-owner-benefit"><span><CircleDollarSign aria-hidden="true" /></span><strong>دخل إضافي</strong><small>من معداتك</small></div>
+            <div className="home-owner-benefits" aria-label="مميزات كراء المعدات">
+              <article className="home-owner-benefit"><span><PackageCheck aria-hidden="true" /></span><strong>انشر إعلانك</strong><small>بخطوات ساهلة</small></article>
+              <article className="home-owner-benefit"><span><BadgeCheck aria-hidden="true" /></span><strong>التحقق من الهوية</strong><small>ثقة بين الطرفين</small></article>
+              <article className="home-owner-benefit"><span><CircleDollarSign aria-hidden="true" /></span><strong>دخل إضافي</strong><small>من معداتك</small></article>
+              <article className="home-owner-benefit"><span><MapPin aria-hidden="true" /></span><strong>طلبات في مدينتك</strong><small>بلا ما تخرج من دارك</small></article>
             </div>
           </div>
         </Reveal>
