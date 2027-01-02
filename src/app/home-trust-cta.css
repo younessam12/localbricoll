@@ -681,6 +681,20 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
   .home-trust-illustration { border-radius: 18px; }
 }
 
+/* Keep only the artwork in the trust section, without the white site frame. */
+.home-rebuild .home-trust-pro .home-trust-image-card {
+  width: min(100%, 650px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-rebuild .home-trust-pro .home-trust-illustration {
+  border-radius: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-rebuild .home-trust-pro .home-trust-card,
   .home-rebuild .home-trust-pro .home-trust-icon,
