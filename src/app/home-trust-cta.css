@@ -232,91 +232,44 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
   place-items: center;
 }
 
-.home-trust-icon-card {
-  position: relative;
-  display: grid;
-  width: min(100%, 370px);
-  aspect-ratio: 1.12;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #e7e0d4;
+.home-trust-image-card {
+  width: min(100%, 440px);
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e5ded1;
   border-radius: 30px;
-  background:
-    radial-gradient(circle at 50% 45%, #fffdf8 0 31%, transparent 32%),
-    linear-gradient(145deg, #f5f2e9, #ecefe8);
-  box-shadow: 0 20px 50px -30px rgb(28 58 41 / 26%);
-}
-
-.home-trust-icon-orbit {
-  position: absolute;
-  width: 65%;
-  aspect-ratio: 1;
-  border: 1px solid #d9e4d9;
-  border-radius: 50%;
-}
-
-.home-trust-icon-orbit-one { transform: rotate(20deg) scaleX(1.25); }
-.home-trust-icon-orbit-two { transform: rotate(-38deg) scaleX(1.25); border-color: #f2d4ba; }
-
-.home-trust-icon-shield {
-  position: absolute;
-  z-index: 2;
-  bottom: 16%;
-  left: 13%;
-  display: grid;
-  width: 66px;
-  height: 66px;
-  place-items: center;
-  border: 1px solid #f5d5b9;
-  border-radius: 21px;
-  background: linear-gradient(145deg, #ef7a2c, #cf5b16);
-  color: #fff;
-  box-shadow: 0 10px 24px rgb(33 40 32 / 18%), inset 0 1px 0 rgb(255 255 255 / 25%);
+  background: #fffdf8;
+  box-shadow: 0 20px 48px -32px rgb(28 58 41 / 30%);
 }
 
 .home-trust-illustration {
-  position: relative;
-  z-index: 1;
   display: block;
-  width: 78%;
+  width: 100%;
   height: auto;
   aspect-ratio: 1448 / 1120;
-  border: 5px solid #fffdf8;
   border-radius: 20px;
   object-fit: contain;
-  box-shadow: 0 14px 32px rgb(29 48 35 / 16%);
 }
 
-.home-trust-icon-document,
-.home-trust-icon-check {
-  position: absolute;
-  z-index: 2;
-  display: grid;
+.home-trust-image-caption {
+  display: flex;
+  width: fit-content;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 2px;
+  padding: 7px 14px;
   place-items: center;
-  border: 1px solid #f0d4bd;
-  background: #fffaf3;
-  color: #a34c19;
-  box-shadow: 0 9px 22px rgb(33 40 32 / 12%);
-}
-
-.home-trust-icon-document { top: 17%; right: 12%; width: 56px; height: 56px; border-radius: 18px; }
-.home-trust-icon-check { right: 20%; bottom: 19%; width: 40px; height: 40px; border-radius: 50%; border-color: #d8e8d9; color: #1b7847; }
-
-.home-trust-icon-caption {
-  position: absolute;
-  right: 50%;
-  bottom: 20px;
-  z-index: 3;
-  width: max-content;
-  transform: translateX(50%);
   border: 1px solid #f1d0b4;
   border-radius: 999px;
   background: #fff7ee;
   color: #914415;
-  padding: 8px 14px;
   font-size: 14px;
   font-weight: 850;
 }
+
+.home-trust-image-caption svg { color: #e8752d; }
 
 @media (max-width: 1023px) {
   .home-rebuild .home-trust-pro .home-trust-visual { order: -1; }
@@ -586,12 +539,9 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
   .home-rebuild .home-trust-pro .home-trust-intro > p:last-child { font-size: 16px; }
   .home-rebuild .home-trust-pro .home-trust-points { gap: 7px; margin-top: 18px; }
   .home-rebuild .home-trust-pro .home-trust-points li { min-height: 86px; padding: 11px 6px; font-size: 14px; }
-  .home-trust-icon-card { width: min(100%, 320px); border-radius: 25px; }
-  .home-trust-icon-shield { bottom: 16%; left: 11%; width: 58px; height: 58px; border-radius: 18px; }
-  .home-trust-icon-shield svg { width: 38px; height: 38px; }
-  .home-trust-illustration { width: 80%; border-width: 4px; border-radius: 17px; }
-  .home-trust-icon-document { width: 48px; height: 48px; border-radius: 15px; }
-  .home-trust-icon-caption { bottom: 15px; }
+  .home-trust-image-card { width: min(100%, 390px); padding: 9px; border-radius: 24px; }
+  .home-trust-illustration { border-radius: 17px; }
+  .home-trust-image-caption { min-height: 34px; margin-top: 9px; }
   .home-rebuild .home-trust-pro .home-trust-board { padding: 19px; border-radius: 21px; }
   .home-trust-documents { grid-template-columns: minmax(0, 1fr); }
   .home-trust-document { padding: 15px; }
