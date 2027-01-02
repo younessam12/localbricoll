@@ -53,7 +53,7 @@
   border: 1px solid rgba(255,255,255,.16);
   border-radius: 999px;
   color: #d7e2d9;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -108,7 +108,7 @@
 .ptf-newsletter-eyebrow {
   margin: 0 0 3px;
   color: #e9a779;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: .06em;
 }
@@ -184,7 +184,7 @@
   border-radius: 13px;
   background: rgba(101,174,119,.13);
   color: #d8f0dc;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 750;
 }
 
@@ -257,7 +257,7 @@
   gap: 16px;
   border-top: 1px solid rgba(255,255,255,.12);
   color: #aebeb2;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -275,9 +275,9 @@
   .ptf-lead { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 30px; }
   .ptf-brand-row { gap: 11px; margin-bottom: 18px; }
   .ptf-logo img { max-width: 160px; height: 48px; }
-  .ptf-brand-label { padding: 6px 9px; font-size: 11px; }
+  .ptf-brand-label { padding: 6px 9px; font-size: 14px; }
   .ptf-brand-block h2 { margin-bottom: 8px; font-size: clamp(25px, 7vw, 34px); }
-  .ptf-brand-block > p { font-size: 13px; line-height: 1.8; }
+  .ptf-brand-block > p { font-size: 16px; line-height: 1.8; }
   .ptf-newsletter { padding: 19px; border-radius: 16px; }
   .ptf-newsletter h3 { font-size: 18px; }
   .ptf-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; padding: 26px 0; }
@@ -286,7 +286,7 @@
   .ptf-links { gap: 14px; }
   .ptf-links a { font-size: 17px; }
   .ptf-contact-card p, .ptf-contact { font-size: 15px; }
-  .ptf-bottom { min-height: 58px; font-size: 11px; }
+  .ptf-bottom { min-height: 58px; font-size: 14px; }
 }
 
 @media (max-width: 390px) {

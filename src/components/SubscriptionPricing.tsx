@@ -135,7 +135,7 @@ export function SubscriptionPricing({ currentPlan, planPrices: _planPrices, isLo
   return (
     <div className={embedded ? "mx-auto max-w-7xl" : "mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9"} dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="mx-auto max-w-2xl text-center">
-        <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-1.5 text-xs font-black text-[#e47724]">
+        <p className="section-eyebrow mx-auto inline-flex items-center gap-2">
           <Sparkles className="h-4 w-4" /> {copy.eyebrow}
         </p>
         <h1 className="mt-3 text-3xl font-black text-zinc-900 sm:text-4xl">{copy.title}</h1>

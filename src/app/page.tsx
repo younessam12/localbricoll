@@ -109,7 +109,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section className="home-trust home-trust-pro border-y border-stone-200 bg-white py-16 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-9 px-4 sm:px-6 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:gap-14 lg:px-8">
           <Reveal className="home-trust-intro">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#d7e7dd] bg-[#f3f8f4] px-3.5 py-2 text-xs font-extrabold uppercase tracking-[.08em] text-[#14432f]">
+            <p className="section-eyebrow inline-flex items-center gap-2">
               <ShieldCheck className="h-4 w-4" strokeWidth={2} />
               {t.home.trustSectionEyebrow}
             </p>
@@ -119,7 +119,34 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <Reveal className="home-trust-board">
+            <div className="home-trust-board-heading">
+              <div>
+                <span className="home-trust-board-kicker"><ShieldCheck size={15} /> توثيق يحمي الطرفين</span>
+                <h3>هوية موثقة، وعقد كراء واضح</h3>
+                <p>كل خطوة موضحة من التحقق إلى استلام المعدة.</p>
+              </div>
+              <span className="home-trust-board-seal"><ShieldCheck size={34} strokeWidth={1.7} /></span>
+            </div>
+            <div className="home-trust-documents">
+              <div className="home-trust-document">
+                <div className="home-trust-document-icon"><IdCard size={22} /></div>
+                <div className="home-trust-document-title"><strong>التحقق من الهوية</strong><span><CheckCircle2 size={14} /> تم التحقق</span></div>
+                <div className="home-trust-document-lines"><span>البطاقة الوطنية</span><span>الصورة الذاتية</span></div>
+              </div>
+              <div className="home-trust-document">
+                <div className="home-trust-document-icon"><FileText size={22} /></div>
+                <div className="home-trust-document-title"><strong>عقد الكراء</strong><span><CheckCircle2 size={14} /> شروط واضحة</span></div>
+                <div className="home-trust-document-lines"><span>مدة الكراء والأداء</span><span>نسخة للطرفين</span></div>
+              </div>
+            </div>
+            <div className="home-trust-board-footer">
+              <span><Lock size={15} /> معلوماتك محمية</span>
+              <span><CheckCircle2 size={15} /> اتفاق واضح قبل الاستلام</span>
+            </div>
+          </Reveal>
+
+          <div className="home-trust-details grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-2 lg:grid-cols-4">
             {[
               { icon: IdCard, ...t.home.trustCards[0] },
               { icon: Lock, ...t.home.trustCards[1] },
@@ -238,7 +265,7 @@ function SectionTitle({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <span className="text-xs font-black uppercase tracking-wider text-orange-600">{eyebrow}</span>
+        <span className="section-eyebrow">{eyebrow}</span>
         <h2 className="mt-1 text-xl font-black text-zinc-900 sm:text-2xl">{title}</h2>
         {desc && <p className="mt-1 text-sm text-stone-500">{desc}</p>}
       </div>

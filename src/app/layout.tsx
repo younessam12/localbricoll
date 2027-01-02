@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { SiteConfigProvider } from "@/components/SiteConfigProvider";
-import { getServerLang } from "@/lib/i18n-server";
 import { getSiteConfig } from "@/lib/site-config";
 import "./globals.css";
 import "./bubble-buttons.css";
@@ -12,10 +11,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const cfg = await getSiteConfig();
   return {
-    title: `${cfg.siteName} — Location de matériel & équipements | كراء المعدات بالمغرب`,
-    description:
-      "Louez des engins de chantier, outils, camions et matériel partout au Maroc entre particuliers et professionnels vérifiés.",
-    keywords: ["location matériel Maroc", "كراء المعدات", cfg.siteName, "chantier", "outillage"],
+      title: `${cfg.siteName} | كراء المعدات والآلات في المغرب`,
+    description: "منصة مغربية موثوقة لكراء المعدات والآلات والأدوات والمركبات في مختلف مدن المغرب.",
+    keywords: ["كراء المعدات", "كراء الآلات بالمغرب", cfg.siteName, "معدات الورش", "معدات فلاحية"],
     icons: {
       icon: "/icon.png",
       apple: "/icon.png",
@@ -24,9 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [lang, siteConfig] = await Promise.all([getServerLang(), getSiteConfig()]);
+  const siteConfig = await getSiteConfig();
   return (
-    <html dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} data-scroll-behavior="smooth">
+    <html dir="rtl" lang="ar" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -37,7 +35,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className="min-h-screen bg-white text-zinc-900">
         <SiteConfigProvider initialConfig={siteConfig}>
-          <LanguageProvider initialLang={lang}>{children}</LanguageProvider>
+          <LanguageProvider>{children}</LanguageProvider>
         </SiteConfigProvider>
       </body>
     </html>

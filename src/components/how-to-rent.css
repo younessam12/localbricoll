@@ -1,9 +1,9 @@
 .how-to-rent { background: #fff; padding: 64px 16px; color: #1a1a1a; }
 .how-to-rent-inner { max-width: 1280px; margin-inline: auto; }
 .how-to-rent-heading { text-align: center; margin: 0 auto 32px; }
-.how-to-rent-heading .how-to-rent-eyebrow { margin: 0 0 8px; color: #df5900; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
+.how-to-rent-heading .how-to-rent-eyebrow { margin: 0 0 8px; color: #923b08; font-size: 14px !important; font-weight: 850; letter-spacing: 0; }
 .how-to-rent-heading h2 { margin: 0; color: #1a1a1a; font-size: clamp(30px, 3.3vw, 48px); line-height: 1.15; font-weight: 800; letter-spacing: -.035em; }
-.how-to-rent-heading .how-to-rent-subtitle { margin: 12px auto 0; max-width: 680px; color: #626262; font-size: 16px; line-height: 1.6; }
+.how-to-rent-heading .how-to-rent-subtitle { margin: 12px auto 0; max-width: 680px; color: #37413a; font-size: 18px; line-height: 1.7; }
 .how-to-rent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .how-to-rent-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e5e5e5; border-radius: 24px; background: #fff; box-shadow: 0 3px 12px #0000000b; transition: transform .2s ease, box-shadow .2s ease; }
 .how-to-rent-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px #00000018; }
@@ -12,8 +12,8 @@
 .how-to-rent-number { position: absolute; bottom: -21px; inset-inline-start: 24px; width: 42px; height: 42px; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #ea6200; color: #fff; font-size: 19px; font-weight: 800; line-height: 1; }
 .how-to-rent-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 34px 24px 24px; }
 .how-to-rent-content h3 { margin: 0; color: #1a1a1a; font-size: 20px; font-weight: 750; line-height: 1.3; }
-.how-to-rent-content p { margin: 9px 0 18px; color: #626262; font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.how-to-rent-content a { margin-top: auto; display: inline-flex; align-items: center; gap: 7px; color: #c94d00; font-size: 14px; font-weight: 700; text-decoration: none; }
+.how-to-rent-content p { margin: 9px 0 18px; color: #37413a; font-size: 18px; line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.how-to-rent-content a { margin-top: auto; display: inline-flex; align-items: center; gap: 7px; color: #923b08; font-size: 16px; font-weight: 750; text-decoration: none; }
 .how-to-rent-content a:hover { text-decoration: underline; }
 .how-to-rent-content a:focus-visible { outline: 2px solid #e95f00; outline-offset: 4px; }
 .how-to-rent[dir="rtl"] .how-to-rent-content a svg { transform: rotate(180deg); }
@@ -26,12 +26,12 @@
   .how-to-rent-photo img { height: 176px; }
   .how-to-rent-heading { margin-bottom: 20px; }
   .how-to-rent-heading h2 { font-size: clamp(24px, 6vw, 32px); }
-  .how-to-rent-heading .how-to-rent-subtitle { max-width: 36rem; margin-top: 8px; font-size: 14px; line-height: 1.5; }
+  .how-to-rent-heading .how-to-rent-subtitle { max-width: 36rem; margin-top: 8px; font-size: 16px; line-height: 1.65; }
 }
 @media (max-width: 600px) {
   .how-to-rent { padding: 26px 12px; }
   .how-to-rent-heading { margin-bottom: 16px; }
-  .how-to-rent-heading .how-to-rent-eyebrow { margin-bottom: 5px; font-size: 10px; }
+  .how-to-rent-heading .how-to-rent-eyebrow { margin-bottom: 5px; font-size: 14px !important; }
   .how-to-rent-grid { gap: 10px; }
   .how-to-rent-card {
     direction: ltr;
@@ -49,19 +49,20 @@
     width: 28px;
     height: 28px;
     border-width: 2px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .how-to-rent-content { justify-content: center; padding: 12px 13px; }
   .how-to-rent[dir="rtl"] .how-to-rent-content { direction: rtl; align-items: flex-start; text-align: right; }
-  .how-to-rent-content h3 { font-size: 14px; line-height: 1.35; }
+  .how-to-rent-content h3 { font-size: 16px; line-height: 1.4; }
   .how-to-rent-content p {
     margin: 5px 0 7px;
-    font-size: 11px;
-    line-height: 1.45;
-    -webkit-line-clamp: 2;
+    color: #37413a;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-line-clamp: 3;
   }
-  .how-to-rent-content a { gap: 4px; font-size: 11px; line-height: 1.35; }
-  .how-to-rent-content a svg { width: 13px; height: 13px; flex: none; }
+  .how-to-rent-content a { gap: 4px; font-size: 14px; line-height: 1.4; }
+  .how-to-rent-content a svg { width: 15px; height: 15px; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .how-to-rent-card { transition: none; }

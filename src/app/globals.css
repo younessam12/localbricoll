@@ -528,3 +528,77 @@ body :is(a, button).spotlight-catalogue:hover {
     background: #fff;
   }
 }
+
+/* Shared readable type scale and orange section labels. */
+.section-eyebrow {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 13px;
+  border: 1px solid #f2c8aa;
+  border-radius: 999px;
+  background: #fff1e6;
+  color: #923b08 !important;
+  font-size: 14px !important;
+  font-weight: 850 !important;
+  line-height: 1.35;
+  letter-spacing: 0 !important;
+}
+
+/* Keep all visible interface copy readable, including text styled in component CSS. */
+body :where(h1, h2, h3, h4, h5, h6, p, span, a, small, label, button, li, summary, time, figcaption, div, strong, b, em, td, th) {
+  font-size: max(14px, 1em) !important;
+}
+
+body p {
+  font-size: max(16px, 1em) !important;
+}
+
+body [class*="text-xs"],
+body [class*="text-[8px]"],
+body [class*="text-[9px]"],
+body [class*="text-[10px]"],
+body [class*="text-[11px]"],
+body [class*="text-[12px]"],
+body [class*="text-[13px]"] {
+  font-size: 14px !important;
+}
+
+body p[class*="text-sm"],
+body p[class*="text-base"] {
+  font-size: 16px !important;
+  line-height: 1.75;
+}
+
+body p[class*="text-stone-500"],
+body p[class*="text-stone-600"],
+body p[class*="text-zinc-500"] {
+  color: #37413a !important;
+}
+
+body .about-page p[class*="text-xs"][class*="tracking-"] {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  margin: 0;
+  padding: 6px 13px;
+  border: 1px solid #f2c8aa;
+  border-radius: 999px;
+  background: #fff1e6;
+  color: #923b08 !important;
+  font-size: 14px !important;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+
+@media (min-width: 768px) {
+  body p {
+    font-size: max(18px, 1em) !important;
+  }
+  body p[class*="text-sm"],
+  body p[class*="text-base"] {
+    font-size: 18px !important;
+  }
+}

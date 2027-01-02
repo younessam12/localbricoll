@@ -213,8 +213,166 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
 
 .home-rebuild .home-trust-pro .home-trust-intro > p:last-child {
   max-width: 36rem;
-  color: #626860 !important;
+  color: #37413a !important;
+  font-size: 18px;
+  line-height: 1.8;
 }
+
+.home-rebuild .home-trust-pro .home-trust-board {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid #285b41;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 8% 8%, rgb(239 118 47 / 17%), transparent 31%),
+    linear-gradient(140deg, #123b2a, #1b4b36 62%, #143a29);
+  box-shadow: 0 24px 55px -35px rgb(14 47 31 / 46%);
+  color: #fff;
+}
+
+.home-rebuild .home-trust-pro .home-trust-board::after {
+  position: absolute;
+  top: -82px;
+  left: -64px;
+  width: 210px;
+  height: 210px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.home-rebuild .home-trust-pro .home-trust-board-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.home-trust-board-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffc08f;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.home-rebuild .home-trust-pro .home-trust-board-heading h3 {
+  margin: 8px 0 4px;
+  color: #fff !important;
+  font-size: clamp(21px, 2vw, 28px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.home-rebuild .home-trust-pro .home-trust-board-heading p {
+  margin: 0;
+  color: #d7e5da !important;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.home-trust-board-seal {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 9%);
+  color: #ffd2ad;
+}
+
+.home-trust-documents {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-trust-document {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e5ebe5;
+  border-radius: 17px;
+  background: #fbfcf9;
+  color: #183a29;
+}
+
+.home-trust-document-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin-bottom: 14px;
+  border: 1px solid #f2d6c0;
+  border-radius: 13px;
+  background: #fff2e8;
+  color: #a64b16;
+}
+
+.home-trust-document-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-trust-document-title strong { color: #193d2d; font-size: 16px; font-weight: 850; }
+
+.home-trust-document-title span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #267144;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.home-trust-document-lines { display: grid; gap: 7px; margin-top: 14px; }
+.home-trust-document-lines span {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #e8eee8;
+  color: #284b38;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.home-trust-document-lines span:first-child { width: 82%; }
+.home-trust-document-lines span:last-child { width: 57%; }
+
+.home-trust-board-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 18px;
+}
+
+.home-trust-board-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e5eee7;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.home-rebuild .home-trust-pro .home-trust-details { min-width: 0; }
 
 .home-rebuild .home-trust-pro .home-trust-card {
   min-height: 210px;
@@ -257,7 +415,7 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
 
 .home-rebuild .home-trust-pro .home-trust-card p {
   max-width: 38ch;
-  color: #686b65 !important;
+  color: #37413a !important;
   line-height: 1.75;
 }
 
@@ -291,6 +449,13 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
 }
 
 @media (max-width: 639px) {
+  .home-rebuild .home-trust-pro .home-trust-intro > p:last-child { font-size: 16px; }
+  .home-rebuild .home-trust-pro .home-trust-board { padding: 19px; border-radius: 21px; }
+  .home-trust-documents { grid-template-columns: minmax(0, 1fr); }
+  .home-trust-document { padding: 15px; }
+  .home-rebuild .home-trust-pro .home-trust-board-heading p { font-size: 16px; }
+  .home-trust-board-footer { gap: 9px 14px; }
+  .home-trust-board-footer span { font-size: 14px; }
   .home-rebuild .home-trust-pro .home-trust-card { min-height: 0; }
   .home-rebuild .home-owner-cta-pro { border-radius: 21px; }
   .home-rebuild .home-owner-wrap { padding-block: 1.75rem; }

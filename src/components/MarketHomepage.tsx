@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Camera, ChevronDown, ChevronRight, Globe, Grid2X2, HardHat, HelpCircle, Lock, PartyPopper, ShieldCheck, Tractor, Truck, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, ChevronRight, Globe, Grid2X2, HardHat, HelpCircle, Lock, PartyPopper, ShieldCheck, Tractor, Truck, Wrench } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants";
 import { categoryLabel } from "@/lib/i18n";
 import { useLang } from "./LanguageProvider";
@@ -12,26 +12,19 @@ import { SearchBar } from "./SearchBar";
 const icons = [HardHat, Tractor, Camera, PartyPopper, Wrench, Truck];
 const colors = ["#e66a16","#27834f","#7855cf","#d94476","#dc8a09","#277a8c"];
 export function HomeNavigation({ signedIn }: { signedIn: boolean }) {
-  const { lang, setLang } = useLang();
-  const fr = lang === "fr", ar = lang === "ar";
-  const labels = ar ? ["التصنيفات", "كيفاش كيخدم", "الأثمنة", "المساعدة"] : fr ? ["Catégories", "Comment ça marche", "Tarifs", "Aide"] : ["Categories", "How it works", "Pricing", "Help"];
+  const labels = ["التصنيفات", "كيف تعمل المنصة", "الاشتراكات", "المساعدة"];
   return <header className="local-orbit-nav">
     <div className="local-orbit-nav-inner">
       <Link href="/" aria-label="LocalBrico"><Logo/></Link>
-      <nav aria-label={ar ? "القائمة" : "Navigation"}>
+      <nav aria-label="القائمة الرئيسية">
         {["/#categories", "/#how", "/pricing", "/#how"].map((href, i) => <Link href={href} key={i}>{labels[i]}</Link>)}
       </nav>
       <div className="local-orbit-nav-actions">
-        <label className="local-orbit-language" dir="ltr">
+        <span className="local-orbit-language" dir="rtl" aria-label="لغة الموقع العربية">
           <Globe size={17} aria-hidden="true"/>
-          <select value={lang} onChange={event => setLang(event.target.value as typeof lang)} aria-label={ar ? "اللغة" : fr ? "Langue" : "Language"}>
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-            <option value="ar">AR</option>
-          </select>
-          <ChevronDown size={13} aria-hidden="true"/>
-        </label>
-        <Link className="local-orbit-start" href={signedIn ? "/dashboard" : "/auth/register"}>{ar ? "بدا" : fr ? "Commencer" : "Get started"}</Link>
+          <span>العربية</span>
+        </span>
+        <Link className="local-orbit-start" href={signedIn ? "/dashboard" : "/auth/register"}>ابدأ الآن</Link>
       </div>
     </div>
   </header>;
