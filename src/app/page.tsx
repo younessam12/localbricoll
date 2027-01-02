@@ -188,17 +188,17 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className="home-owner-cta home-owner-cta-pro">
             <div className="home-owner-copy">
               <span className="home-owner-badge">ربح من المعدات ديالك</span>
-              <h2>{t.home.ctaTitle}</h2>
-              <p>{t.home.ctaDesc}</p>
+              <h2>عندك معدات في الكراج؟ كريها وربح منها</h2>
+              <p>التسجيل مجاني، وإعلانك كيتنشر بعد التحقق من الهوية. حدد الثمن بالدرهم وتوصل بطلبات الكراء في مدينتك.</p>
               <div className="home-owner-actions">
                 <Link
                   href={user ? "/dashboard/equipment/new" : "/auth/register"}
                   className="action-primary"
                 >
-                  <PackageCheck className="h-4 w-4" /> {t.home.ctaBtn}
+                  <PackageCheck className="h-4 w-4" /> زيد إعلان
                 </Link>
                 <Link href="/equipment" className="action-secondary">
-                  {t.home.ctaBrowse}
+                  تصفح المعدات
                 </Link>
               </div>
             </div>

@@ -695,6 +695,67 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
   border-radius: 0;
 }
 
+/* Keep owner copy and poster in normal flow at every viewport size. */
+.home-rebuild .home-owner-cta-pro > .home-owner-copy,
+.home-rebuild .home-owner-cta-pro > .home-owner-art,
+.home-rebuild .home-owner-cta-pro .home-owner-poster {
+  position: static;
+  inset: auto;
+  transform: none;
+}
+
+@media (max-width: 799px) {
+  .home-rebuild .home-owner-cta-pro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    min-height: 0;
+    align-items: start;
+  }
+
+  .home-rebuild .home-owner-cta-pro > .home-owner-copy {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 24px 20px 20px;
+  }
+
+  .home-rebuild .home-owner-cta-pro .home-owner-copy h2 {
+    max-width: 14ch;
+    font-size: clamp(30px, 8vw, 38px) !important;
+  }
+
+  .home-rebuild .home-owner-cta-pro .home-owner-copy p {
+    max-width: 100%;
+    font-size: 16px !important;
+  }
+
+  .home-rebuild .home-owner-cta-pro .home-owner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .home-rebuild .home-owner-cta-pro > .home-owner-art {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.45;
+  }
+
+  .home-rebuild .home-owner-cta-pro .home-owner-poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-rebuild .home-trust-pro .home-trust-card,
   .home-rebuild .home-trust-pro .home-trust-icon,
