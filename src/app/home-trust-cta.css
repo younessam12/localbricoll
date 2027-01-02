@@ -564,6 +564,123 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
   }
 }
 
+/* Trust section: let the real handover artwork lead, with a sharper editorial copy block. */
+.home-rebuild .home-trust-pro .home-trust-intro {
+  max-width: 37rem;
+}
+
+.home-rebuild .home-trust-pro .home-trust-intro .section-eyebrow {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid #f1cfb2;
+  border-radius: 999px;
+  background: #fff1e5;
+  color: #a94d19 !important;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+
+.home-rebuild .home-trust-pro .home-trust-intro h2 {
+  max-width: 14ch;
+  margin-top: 21px;
+  color: #153c2b !important;
+  font-size: clamp(2.25rem, 4.2vw, 3.65rem);
+  line-height: 1.16;
+  letter-spacing: -.045em;
+}
+
+.home-rebuild .home-trust-pro .home-trust-intro > p:last-child {
+  max-width: 35rem;
+  margin-top: 19px;
+  color: #424a44 !important;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  line-height: 1.85;
+}
+
+.home-rebuild .home-trust-pro .home-trust-points {
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.home-rebuild .home-trust-pro .home-trust-points li {
+  min-height: 108px;
+  align-content: center;
+  gap: 11px;
+  padding: 16px 10px;
+  border-color: #e9e1d5;
+  border-radius: 18px;
+  background: #fffefa;
+  box-shadow: 0 8px 22px -20px #163b2a;
+  color: #173e2c;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.home-rebuild .home-trust-pro .home-trust-points svg {
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  box-sizing: content-box;
+  border-radius: 9px;
+  background: #fff0e3;
+}
+
+.home-rebuild .home-trust-pro .home-trust-visual {
+  width: 100%;
+}
+
+.home-trust-image-card {
+  width: min(100%, 650px);
+  padding: 10px;
+  border-color: #e6ddcf;
+  border-radius: 32px;
+  background: #fffdf8;
+  box-shadow: 0 30px 65px -38px rgb(28 58 41 / 34%);
+}
+
+.home-trust-illustration {
+  border-radius: 24px;
+}
+
+@media (max-width: 639px) {
+  .home-rebuild .home-trust-pro .home-trust-intro h2 {
+    max-width: 16ch;
+    font-size: clamp(2rem, 8vw, 2.65rem);
+  }
+
+  .home-rebuild .home-trust-pro .home-trust-intro > p:last-child {
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  .home-rebuild .home-trust-pro .home-trust-points {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 20px;
+  }
+
+  .home-rebuild .home-trust-pro .home-trust-points li {
+    min-height: 62px;
+    grid-auto-flow: column;
+    grid-template-columns: 28px 1fr;
+    justify-items: start;
+    justify-content: start;
+    gap: 12px;
+    padding: 12px 15px;
+    text-align: start;
+  }
+
+  .home-trust-image-card {
+    width: 100%;
+    padding: 8px;
+    border-radius: 25px;
+  }
+
+  .home-trust-illustration { border-radius: 18px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-rebuild .home-trust-pro .home-trust-card,
   .home-rebuild .home-trust-pro .home-trust-icon,

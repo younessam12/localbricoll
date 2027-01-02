@@ -107,20 +107,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* ───────────── Trust & Verification ───────────── */}
       <section className="home-trust home-trust-pro border-y border-stone-200 bg-white py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-9 px-4 sm:px-6 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:gap-14 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-9 px-4 sm:px-6 lg:grid-cols-[.88fr_1.12fr] lg:items-center lg:gap-12 lg:px-8">
           <Reveal className="home-trust-intro">
             <p className="section-eyebrow inline-flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4" strokeWidth={2} />
+              <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
               الثقة والأمان
             </p>
-            <h2 className="mt-5 max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[2.8rem]">توثيق كيحمي الطرفين بجوج</h2>
+            <h2 className="mt-5 max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[2.8rem]">كراء المعدات بثقة، من أول خطوة حتى التسليم</h2>
             <p className="mt-4 max-w-lg text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
-              هوية موثقة وعقد كراء واضح، كل خطوة مشروحة من التحقق حتى استلام المعدات.
+              تجربة واضحة للطرفين: هوية موثقة، شروط كراء متفق عليها، ومعلومات محفوظة من لحظة الطلب حتى ترجع المعدة.
             </p>
             <ul className="home-trust-points">
-              <li><IdCard size={19} /> التحقق من الهوية</li>
-              <li><FileText size={19} /> عقد واضح قبل التسليم</li>
-              <li><Lock size={19} /> معلوماتك محمية</li>
+              <li><IdCard size={21} /><span>هوية موثقة</span></li>
+              <li><FileText size={21} /><span>اتفاق واضح قبل التسليم</span></li>
+              <li><Lock size={21} /><span>معلومات محفوظة</span></li>
             </ul>
           </Reveal>
 
@@ -131,11 +131,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 alt="التوثيق والكراء الآمن وتسليم المعدات"
                 width={1448}
                 height={1120}
-                sizes="(max-width: 639px) 240px, 280px"
+                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 90vw, 650px"
                 className="home-trust-illustration"
                 unoptimized
               />
-              <figcaption className="home-trust-image-caption"><ShieldCheck size={20} /> توثيق واضح، كراء آمن</figcaption>
             </figure>
           </Reveal>
         </div>
