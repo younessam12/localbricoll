@@ -132,7 +132,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <div className="home-trust-document">
                 <div className="home-trust-document-icon"><IdCard size={22} /></div>
                 <div className="home-trust-document-title"><strong>التحقق من الهوية</strong><span><CheckCircle2 size={14} /> تم التحقق</span></div>
-                <div className="home-trust-document-lines"><span>البطاقة الوطنية</span><span>الصورة الذاتية</span></div>
+                <div className="home-trust-document-photos">
+                  <figure>
+                    <Image src="/images/trust-identity-verification.jpg" width={160} height={160} alt="التحقق من البطاقة الوطنية" unoptimized />
+                    <figcaption>البطاقة الوطنية</figcaption>
+                  </figure>
+                  <figure>
+                    <Image src="/images/trust-selfie.jpg" width={160} height={160} alt="الصورة الذاتية للتحقق من الهوية" unoptimized />
+                    <figcaption>الصورة الذاتية</figcaption>
+                  </figure>
+                </div>
               </div>
               <div className="home-trust-document">
                 <div className="home-trust-document-icon"><FileText size={22} /></div>

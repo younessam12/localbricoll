@@ -338,6 +338,38 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
   font-weight: 750;
 }
 
+.home-trust-document-photos {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.home-trust-document-photos figure {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  margin: 0;
+  text-align: center;
+}
+
+.home-trust-document-photos img {
+  width: clamp(78px, 8vw, 112px);
+  aspect-ratio: 1;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 5px 15px rgb(20 67 47 / 16%);
+}
+
+.home-trust-document-photos figcaption {
+  color: #365542;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
 .home-trust-document-lines { display: grid; gap: 7px; margin-top: 14px; }
 .home-trust-document-lines span {
   display: flex;
