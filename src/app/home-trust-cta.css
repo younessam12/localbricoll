@@ -220,19 +220,27 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
 
 .home-rebuild .home-trust-pro .home-trust-points {
   display: grid;
-  gap: 13px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .home-rebuild .home-trust-pro .home-trust-points li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 13px 9px;
+  border: 1px solid #e7e4da;
+  border-radius: 16px;
+  background: #fffdf8;
   color: #234633;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 750;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .home-rebuild .home-trust-pro .home-trust-points svg {
@@ -242,19 +250,80 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
 
 .home-rebuild .home-trust-pro .home-trust-visual {
   min-width: 0;
-  overflow: hidden;
-  border: 1px solid #e9e1d4;
-  border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 18px 45px rgb(36 40 31 / 9%);
+  display: grid;
+  place-items: center;
 }
 
-.home-rebuild .home-trust-pro .home-trust-handover-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1448 / 1120;
-  object-fit: contain;
+.home-trust-icon-card {
+  position: relative;
+  display: grid;
+  width: min(100%, 370px);
+  aspect-ratio: 1.12;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e7e0d4;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 45%, #fffdf8 0 31%, transparent 32%),
+    linear-gradient(145deg, #f5f2e9, #ecefe8);
+  box-shadow: 0 20px 50px -30px rgb(28 58 41 / 26%);
+}
+
+.home-trust-icon-orbit {
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  border: 1px solid #d9e4d9;
+  border-radius: 50%;
+}
+
+.home-trust-icon-orbit-one { transform: rotate(20deg) scaleX(1.25); }
+.home-trust-icon-orbit-two { transform: rotate(-38deg) scaleX(1.25); border-color: #f2d4ba; }
+
+.home-trust-icon-shield {
+  z-index: 1;
+  display: grid;
+  width: 154px;
+  height: 154px;
+  place-items: center;
+  border: 1px solid #d9e6d9;
+  border-radius: 46px;
+  background: linear-gradient(145deg, #1c5438, #123b2a);
+  color: #fff;
+  box-shadow: 0 14px 34px rgb(20 67 47 / 22%), inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+
+.home-trust-icon-document,
+.home-trust-icon-lock,
+.home-trust-icon-check {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f0d4bd;
+  background: #fffaf3;
+  color: #a34c19;
+  box-shadow: 0 9px 22px rgb(33 40 32 / 12%);
+}
+
+.home-trust-icon-document { top: 22%; right: 16%; width: 60px; height: 60px; border-radius: 19px; }
+.home-trust-icon-lock { bottom: 20%; left: 16%; width: 54px; height: 54px; border-radius: 17px; }
+.home-trust-icon-check { right: 20%; bottom: 19%; width: 40px; height: 40px; border-radius: 50%; border-color: #d8e8d9; color: #1b7847; }
+
+.home-trust-icon-caption {
+  position: absolute;
+  right: 50%;
+  bottom: 20px;
+  z-index: 3;
+  width: max-content;
+  transform: translateX(50%);
+  border: 1px solid #f1d0b4;
+  border-radius: 999px;
+  background: #fff7ee;
+  color: #914415;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 850;
 }
 
 @media (max-width: 1023px) {
@@ -525,9 +594,14 @@ body .home-rebuild section.home-trust-pro:not([class*="fixed"]):not([class*="abs
 
 @media (max-width: 639px) {
   .home-rebuild .home-trust-pro .home-trust-intro > p:last-child { font-size: 16px; }
-  .home-rebuild .home-trust-pro .home-trust-points { gap: 11px; margin-top: 18px; }
-  .home-rebuild .home-trust-pro .home-trust-points li { font-size: 16px; }
-  .home-rebuild .home-trust-pro .home-trust-visual { border-radius: 22px; }
+  .home-rebuild .home-trust-pro .home-trust-points { gap: 7px; margin-top: 18px; }
+  .home-rebuild .home-trust-pro .home-trust-points li { min-height: 86px; padding: 11px 6px; font-size: 14px; }
+  .home-trust-icon-card { width: min(100%, 320px); border-radius: 25px; }
+  .home-trust-icon-shield { width: 126px; height: 126px; border-radius: 39px; }
+  .home-trust-icon-shield svg { width: 76px; height: 76px; }
+  .home-trust-icon-document { width: 50px; height: 50px; border-radius: 16px; }
+  .home-trust-icon-lock { width: 46px; height: 46px; border-radius: 15px; }
+  .home-trust-icon-caption { bottom: 15px; }
   .home-rebuild .home-trust-pro .home-trust-board { padding: 19px; border-radius: 21px; }
   .home-trust-documents { grid-template-columns: minmax(0, 1fr); }
   .home-trust-document { padding: 15px; }

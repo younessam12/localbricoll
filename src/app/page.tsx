@@ -124,16 +124,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </ul>
           </Reveal>
 
-          <Reveal className="home-trust-visual">
-            <Image
-              src="/images/trust-handover.jpg"
-              alt="هوية موثقة وعقد كراء واضح وتسليم آمن للمعدات"
-              width={1448}
-              height={1120}
-              sizes="(max-width: 1023px) 100vw, 55vw"
-              className="home-trust-handover-image"
-              unoptimized
-            />
+          <Reveal className="home-trust-visual" aria-label="رمز الثقة والأمان">
+            <div className="home-trust-icon-card" aria-hidden="true">
+              <div className="home-trust-icon-orbit home-trust-icon-orbit-one" />
+              <div className="home-trust-icon-orbit home-trust-icon-orbit-two" />
+              <span className="home-trust-icon-shield"><ShieldCheck size={92} strokeWidth={1.6} /></span>
+              <span className="home-trust-icon-document"><FileText size={31} strokeWidth={1.8} /></span>
+              <span className="home-trust-icon-lock"><Lock size={25} strokeWidth={2} /></span>
+              <span className="home-trust-icon-check"><CheckCircle2 size={20} strokeWidth={2.3} /></span>
+              <span className="home-trust-icon-caption">توثيق واضح، كراء آمن</span>
+            </div>
           </Reveal>
         </div>
       </section>
