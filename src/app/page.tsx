@@ -111,71 +111,30 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <Reveal className="home-trust-intro">
             <p className="section-eyebrow inline-flex items-center gap-2">
               <ShieldCheck className="h-4 w-4" strokeWidth={2} />
-              {t.home.trustSectionEyebrow}
+              الثقة والأمان
             </p>
-            <h2 className="mt-5 max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[2.8rem]">{t.home.trustSectionTitle}</h2>
+            <h2 className="mt-5 max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[2.8rem]">توثيق كيحمي الطرفين بجوج</h2>
             <p className="mt-4 max-w-lg text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
-              {t.home.trustSectionDesc}
+              هوية موثقة وعقد كراء واضح، كل خطوة مشروحة من التحقق حتى استلام المعدات.
             </p>
+            <ul className="home-trust-points">
+              <li><IdCard size={19} /> التحقق من الهوية</li>
+              <li><FileText size={19} /> عقد واضح قبل التسليم</li>
+              <li><Lock size={19} /> معلوماتك محمية</li>
+            </ul>
           </Reveal>
 
-          <Reveal className="home-trust-board">
-            <div className="home-trust-board-heading">
-              <div>
-                <span className="home-trust-board-kicker"><ShieldCheck size={15} /> توثيق يحمي الطرفين</span>
-                <h3>هوية موثقة، وعقد كراء واضح</h3>
-                <p>كل خطوة موضحة من التحقق إلى استلام المعدة.</p>
-              </div>
-              <span className="home-trust-board-seal"><ShieldCheck size={34} strokeWidth={1.7} /></span>
-            </div>
-            <div className="home-trust-documents">
-              <div className="home-trust-document">
-                <div className="home-trust-document-icon"><IdCard size={22} /></div>
-                <div className="home-trust-document-title"><strong>التحقق من الهوية</strong><span><CheckCircle2 size={14} /> تم التحقق</span></div>
-                <div className="home-trust-document-photos">
-                  <figure>
-                    <Image src="/images/trust-identity-verification.jpg" width={160} height={160} alt="التحقق من البطاقة الوطنية" unoptimized />
-                    <figcaption>البطاقة الوطنية</figcaption>
-                  </figure>
-                  <figure>
-                    <Image src="/images/trust-selfie.jpg" width={160} height={160} alt="الصورة الذاتية للتحقق من الهوية" unoptimized />
-                    <figcaption>الصورة الذاتية</figcaption>
-                  </figure>
-                </div>
-              </div>
-              <div className="home-trust-document">
-                <div className="home-trust-document-icon"><FileText size={22} /></div>
-                <div className="home-trust-document-title"><strong>عقد الكراء</strong><span><CheckCircle2 size={14} /> شروط واضحة</span></div>
-                <div className="home-trust-document-lines"><span>مدة الكراء والأداء</span><span>نسخة للطرفين</span></div>
-              </div>
-            </div>
-            <div className="home-trust-board-footer">
-              <span><Lock size={15} /> معلوماتك محمية</span>
-              <span><CheckCircle2 size={15} /> اتفاق واضح قبل الاستلام</span>
-            </div>
+          <Reveal className="home-trust-visual">
+            <Image
+              src="/images/trust-handover.jpg"
+              alt="هوية موثقة وعقد كراء واضح وتسليم آمن للمعدات"
+              width={1448}
+              height={1120}
+              sizes="(max-width: 1023px) 100vw, 55vw"
+              className="home-trust-handover-image"
+              unoptimized
+            />
           </Reveal>
-
-          <div className="home-trust-details grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-2 lg:grid-cols-4">
-            {[
-              { icon: IdCard, ...t.home.trustCards[0] },
-              { icon: Lock, ...t.home.trustCards[1] },
-              { icon: FileText, ...t.home.trustCards[2] },
-              { icon: Wrench, ...t.home.trustCards[3] },
-            ].map((card, idx) => (
-              <Reveal key={card.title} delay={idx * 55}>
-                <article className="home-trust-card h-full rounded-2xl border border-stone-200 bg-white p-5 transition duration-300 sm:p-6">
-                  <div className="home-trust-card-top">
-                    <span className={`home-trust-icon flex h-12 w-12 items-center justify-center rounded-2xl ${idx % 2 === 0 ? "bg-[#eaf3ed] text-[#14432f]" : "bg-[#fff1e8] text-[#e66a12]"}`}>
-                      <card.icon className="h-[1.35rem] w-[1.35rem]" strokeWidth={1.9} />
-                    </span>
-                    <span className="home-trust-number" aria-hidden="true">0{idx + 1}</span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-extrabold leading-6 text-[#1a1a1a]">{card.title}</h3>
-                  <p className="mt-2.5 text-sm leading-6 text-stone-600">{card.desc}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
