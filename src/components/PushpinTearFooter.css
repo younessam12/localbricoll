@@ -1,360 +1,299 @@
 .ptf {
-  --ptf-green: #14432f;
-  --ptf-orange: #ff6a1a;
-  --ptf-cream: #f4efe5;
-  --ptf-ink: #172019;
+  --ptf-green: #123b2a;
+  --ptf-green-light: #1b4b36;
+  --ptf-orange: #ef762f;
+  --ptf-text: #f8f7f2;
+  --ptf-muted: #bac8be;
   position: relative;
   width: 100%;
   min-width: 0;
-  overflow: hidden;
   direction: rtl;
-  background: var(--ptf-green);
-  color: white;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(67, 120, 82, .2), transparent 35%),
+    var(--ptf-green);
+  color: var(--ptf-text);
   font-family: "Cairo", "Tajawal", Arial, sans-serif;
-  isolation: isolate;
 }
 
 .ptf,
-.ptf * {
-  box-sizing: border-box;
-}
+.ptf * { box-sizing: border-box; }
 
-.ptf a {
-  color: inherit;
-  text-decoration: none;
-}
+.ptf a { color: inherit; text-decoration: none; }
 
-.ptf-sheet {
-  position: relative;
-  width: 100%;
+.ptf-shell {
+  width: min(100%, 1280px);
   min-width: 0;
-  padding: 48px 24px 24px;
-  background:
-    radial-gradient(circle at 82% 12%, rgba(255, 106, 26, .12), transparent 24%),
-    linear-gradient(135deg, #123a2a, #14432f 56%, #0f3526);
+  margin-inline: auto;
+  padding: 54px 36px 0;
 }
 
-.ptf-paper {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  max-width: 1240px;
-  margin: 0 auto;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 28px 28px 18px 18px;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(255,255,255,.8), transparent 30%),
-    repeating-linear-gradient(0deg, rgba(20,67,47,.018) 0 1px, transparent 1px 5px),
-    var(--ptf-cream);
-  color: var(--ptf-ink);
-  box-shadow: 0 28px 70px rgba(0,0,0,.24);
-}
-
-.ptf-tear {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  z-index: 3;
-  width: 100%;
-  height: 46px;
-  fill: var(--ptf-green);
-  pointer-events: none;
-}
-
-.ptf-tear-fiber {
-  fill: none;
-  stroke: rgba(23,32,25,.25);
-  stroke-width: 2;
-  stroke-dasharray: 3 8;
-}
-
-.ptf-pin {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  z-index: 5;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--ptf-orange);
-  box-shadow:
-    0 8px 14px rgba(0,0,0,.22),
-    inset -5px -6px 8px rgba(121,34,0,.28),
-    inset 4px 4px 6px rgba(255,255,255,.46);
-  transform: translateX(-50%);
-}
-
-.ptf-pin::after {
-  content: "";
-  position: absolute;
-  top: 19px;
-  left: 11px;
-  width: 2px;
-  height: 18px;
-  background: rgba(23,32,25,.55);
-  transform: rotate(-8deg);
-  transform-origin: top;
-}
-
-.ptf-pin span {
-  position: absolute;
-  top: 4px;
-  left: 5px;
-  width: 9px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.55);
-  filter: blur(1px);
-}
-
-.ptf-content {
-  min-width: 0;
-  padding: 58px 58px 78px;
-}
-
-.ptf-top {
+.ptf-lead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 64px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+  gap: clamp(36px, 7vw, 104px);
   align-items: center;
-  padding-bottom: 40px;
-  border-bottom: 1px solid rgba(23,32,25,.13);
+  padding-bottom: 46px;
 }
 
-.ptf-brand {
+.ptf-brand-block { min-width: 0; }
+
+.ptf-brand-row {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.ptf-logo {
-  display: inline-flex;
-  align-items: center;
-}
+.ptf-logo { display: inline-flex; align-items: center; }
+.ptf-logo img { width: auto; max-width: 200px; height: 58px; object-fit: contain; }
 
-.ptf-logo img {
-  width: auto;
-  max-width: 280px;
-  height: 88px;
-  object-fit: contain;
-}
-
-.ptf-intro {
-  max-width: 560px;
-  justify-self: end;
-}
-
-.ptf-intro h2 {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 3vw, 38px);
-  line-height: 1.25;
-  font-weight: 900;
-  letter-spacing: -.035em;
-}
-
-.ptf-intro p {
-  margin: 0;
-  color: rgba(23,32,25,.68);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.9;
-}
-
-.ptf-columns {
-  display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, .85fr) minmax(0, 1.65fr);
-  gap: 48px;
-  padding-top: 38px;
-}
-
-.ptf-columns section h2 {
-  margin: 0 0 18px;
-  color: var(--ptf-green);
-  font-size: 17px;
-  font-weight: 900;
-}
-
-.ptf-links {
-  display: grid;
-  gap: 13px;
-  font-size: 15px;
+.ptf-brand-label {
+  padding: 7px 12px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  color: #d7e2d9;
+  font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.ptf-links a {
-  width: fit-content;
+.ptf-brand-block h2 {
+  max-width: 620px;
+  margin: 0 0 12px;
+  color: var(--ptf-text);
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+
+.ptf-brand-block > p {
+  max-width: 580px;
+  margin: 0;
+  color: var(--ptf-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.95;
+}
+
+.ptf-newsletter {
   min-width: 0;
-  overflow-wrap: anywhere;
-  color: rgba(23,32,25,.72);
-  transition: color .18s ease, transform .18s ease;
+  padding: 26px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.035));
+  box-shadow: 0 18px 42px rgba(4, 19, 12, .14);
 }
 
-.ptf-links a:hover,
-.ptf-links a:focus-visible {
-  color: var(--ptf-orange);
-  transform: translateX(-4px);
+.ptf-newsletter-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
-.ptf-newsletter p {
-  max-width: 430px;
-  margin: -6px 0 18px;
-  color: rgba(23,32,25,.68);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.85;
+.ptf-newsletter-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(239,118,47,.38);
+  border-radius: 13px;
+  background: rgba(239,118,47,.13);
+  color: #ff9a5d;
+}
+
+.ptf-newsletter-eyebrow {
+  margin: 0 0 3px;
+  color: #e9a779;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.ptf-newsletter h3 {
+  margin: 0;
+  color: var(--ptf-text);
+  font-size: 20px;
+  font-weight: 850;
+}
+
+.ptf-newsletter-copy {
+  margin: 4px 0 0;
+  color: var(--ptf-muted);
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .ptf-email {
   display: flex;
+  width: 100%;
+  min-width: 0;
   align-items: center;
-  max-width: 500px;
-  overflow: hidden;
-  border: 1px solid rgba(20,67,47,.22);
-  border-radius: 14px;
-  background: rgba(255,255,255,.72);
-  box-shadow: 0 8px 22px rgba(20,67,47,.08);
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 13px;
+  background: rgba(4, 22, 13, .28);
 }
 
-.ptf-email svg {
-  flex: 0 0 auto;
-  margin-right: 16px;
-  color: var(--ptf-green);
-  opacity: .58;
-}
+.ptf-email svg { flex: 0 0 auto; margin-inline-start: 9px; color: #c3d5c8; }
 
 .ptf-email input {
+  width: 100%;
   min-width: 0;
-  flex: 1;
-  height: 54px;
+  height: 42px;
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ptf-ink);
-  padding: 0 12px;
+  color: white;
+  padding: 0 6px;
   font: inherit;
+  font-size: 13px;
   text-align: right;
 }
 
-.ptf-email input::placeholder {
-  color: rgba(23,32,25,.48);
-}
+.ptf-email input::placeholder { color: #c1ccc3; }
 
 .ptf-email button {
-  align-self: stretch;
-  min-width: 104px;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 17px;
   border: 0;
+  border-radius: 9px;
   background: var(--ptf-orange);
-  color: white;
+  color: #fff;
   font: inherit;
-  font-weight: 900;
+  font-size: 13px;
+  font-weight: 850;
   cursor: pointer;
-  transition: filter .18s ease;
+  transition: background .18s ease, transform .18s ease;
 }
 
-.ptf-email button:hover {
-  filter: brightness(.92);
-}
+.ptf-email button:hover { background: #ff8847; }
 
 .ptf-success {
   display: flex;
+  min-height: 54px;
   align-items: center;
   gap: 9px;
-  max-width: 500px;
-  min-height: 54px;
-  padding: 0 18px;
-  border: 1px solid rgba(20,67,47,.24);
-  border-radius: 14px;
-  background: rgba(20,67,47,.08);
-  color: var(--ptf-green);
+  padding: 0 14px;
+  border: 1px solid rgba(157,218,172,.24);
+  border-radius: 13px;
+  background: rgba(101,174,119,.13);
+  color: #d8f0dc;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.ptf-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(230px, .9fr);
+  gap: 30px;
+  padding: 34px 0 38px;
+  border-top: 1px solid rgba(255,255,255,.13);
+}
+
+.ptf-directory section { min-width: 0; }
+
+.ptf-directory h3 {
+  margin: 0 0 17px;
+  color: #fff;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 850;
+}
+
+.ptf-links { display: grid; gap: 12px; }
+
+.ptf-links a {
+  width: fit-content;
+  max-width: 100%;
+  color: #c3d0c6;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  transition: color .18s ease, transform .18s ease;
+}
+
+.ptf-links a:hover,
+.ptf-links a:focus-visible { color: #ffa36b; transform: translateX(-3px); }
+
+.ptf-contact-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.ptf-contact-card p {
+  margin: 0;
+  color: var(--ptf-muted);
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .ptf-contact {
-  display: inline-block;
-  margin-top: 15px;
-  color: rgba(23,32,25,.65);
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
   direction: ltr;
   overflow-wrap: anywhere;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 750;
 }
 
-.ptf-footerline {
+.ptf-contact svg { color: #ff9a5d; flex: 0 0 auto; }
+
+.ptf-bottom {
   display: flex;
+  min-height: 62px;
   align-items: center;
   justify-content: space-between;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 22px 4px 0;
-  color: rgba(255,255,255,.72);
-  font-size: 12px;
-  font-weight: 700;
+  gap: 16px;
+  border-top: 1px solid rgba(255,255,255,.12);
+  color: #aebeb2;
+  font-size: 11px;
+  font-weight: 600;
 }
 
-@media (max-width: 767px) {
-  .ptf-sheet {
-    padding: 22px 10px 18px;
-  }
+.ptf-bottom-brand { display: inline-flex; align-items: center; gap: 8px; }
+.ptf-bottom-brand span { width: 6px; height: 6px; border-radius: 50%; background: var(--ptf-orange); }
 
-  .ptf-paper {
-    border-radius: 22px 22px 14px 14px;
-  }
+@media (max-width: 900px) {
+  .ptf-lead { grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 34px; }
+  .ptf-shell { padding-inline: 26px; }
+  .ptf-directory { gap: 24px; }
+}
 
-  .ptf-content {
-    padding: 52px 22px 70px;
-  }
+@media (max-width: 700px) {
+  .ptf-shell { padding: 38px 20px 0; }
+  .ptf-lead { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 30px; }
+  .ptf-brand-row { gap: 11px; margin-bottom: 18px; }
+  .ptf-logo img { max-width: 160px; height: 48px; }
+  .ptf-brand-label { padding: 6px 9px; font-size: 10px; }
+  .ptf-brand-block h2 { margin-bottom: 8px; font-size: clamp(25px, 7vw, 34px); }
+  .ptf-brand-block > p { font-size: 13px; line-height: 1.8; }
+  .ptf-newsletter { padding: 19px; border-radius: 16px; }
+  .ptf-newsletter h3 { font-size: 18px; }
+  .ptf-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; padding: 26px 0; }
+  .ptf-contact-card { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); }
+  .ptf-bottom { min-height: 58px; font-size: 10px; }
+}
 
-  .ptf-top {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding-bottom: 30px;
-  }
-
-  .ptf-logo img {
-    max-width: 210px;
-    height: 72px;
-  }
-
-  .ptf-intro {
-    justify-self: start;
-  }
-
-  .ptf-intro h2 {
-    font-size: 25px;
-  }
-
-  .ptf-columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 34px 22px;
-    padding-top: 30px;
-  }
-
-  .ptf-newsletter {
-    grid-column: 1 / -1;
-  }
-
-  .ptf-email input {
-    height: 52px;
-  }
-
-  .ptf-email button {
-    min-width: 86px;
-  }
-
-  .ptf-footerline {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 7px;
-    padding: 18px 6px 0;
-  }
+@media (max-width: 390px) {
+  .ptf-shell { padding-inline: 16px; }
+  .ptf-newsletter { padding: 15px; }
+  .ptf-email { gap: 3px; }
+  .ptf-email svg { margin-inline-start: 4px; }
+  .ptf-email button { padding-inline: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ptf-links a,
-  .ptf-email button {
-    transition: none;
-  }
+  .ptf-email button { transition: none; }
 }
