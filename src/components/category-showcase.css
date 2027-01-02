@@ -7,7 +7,7 @@
   color: #1a1a1a;
 }
 .category-stories-header { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; }
-.category-stories-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #14432f; }
+.category-stories-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #14432f; }
 .category-stories-label span { width: 22px; height: 3px; border-radius: 4px; background: #f47716; }
 .category-stories h2 { margin: 6px 0 0; font-size: clamp(25px, 3vw, 42px); line-height: 1.25; font-weight: 700; color: #1a1a1a; }
 .category-stories[dir="rtl"] h2 { line-height: 1.5; }
@@ -26,12 +26,12 @@
   .category-stories { padding-block: 24px; }
   .category-stories-header { align-items: center; margin-bottom: 14px; }
   .category-stories h2 { font-size: 24px; }
-  .category-stories-all { font-size: 12px; padding: 7px 10px; }
+  .category-stories-all { font-size: 14px; padding: 7px 10px; }
   .category-stories-track { gap: 15px; margin-inline: -2px; }
   .category-story { flex: 0 0 84px; gap: 7px; }
   .category-story-ring { width: 72px; padding: 2px; }
   .category-story-photo { border-width: 2px; }
-  .category-story-name { font-size: 12px; }
+  .category-story-name { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .category-story-ring, .category-story-photo img { transition: none; }

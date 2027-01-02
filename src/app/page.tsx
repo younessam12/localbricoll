@@ -226,7 +226,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Reveal>
           <div className="home-owner-cta home-owner-cta-pro">
             <div className="home-owner-copy">
-              <span className="home-owner-mark" aria-hidden="true"><PackageCheck className="h-5 w-5" /></span>
+              <span className="home-owner-badge">ربح من المعدات ديالك</span>
               <h2>{t.home.ctaTitle}</h2>
               <p>{t.home.ctaDesc}</p>
               <div className="home-owner-actions">
@@ -243,14 +243,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
             <div className="home-owner-art" aria-hidden="true">
               <Image
-                src="/category-images/category-1.jpg"
+                src="/images/owner-cta-poster.jpg"
                 alt=""
-                fill
-                sizes="(max-width: 768px) 100vw, 42vw"
-                className="object-cover"
+                width={1600}
+                height={650}
+                sizes="(max-width: 799px) 100vw, 1200px"
+                className="home-owner-poster"
+                unoptimized
               />
-              <span className="home-owner-art-wash" />
-              <span className="home-owner-art-icon"><Wrench className="h-7 w-7" /></span>
             </div>
           </div>
         </Reveal>

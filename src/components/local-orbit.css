@@ -28,7 +28,7 @@
 @keyframes local-orbit-x { 0%,100% { left:30%; } 16.66% { left:70%; } 33.33% { left:90%; } 50% { left:70%; } 66.66% { left:30%; } 83.33% { left:10%; } }
 @keyframes local-orbit-y { 0%,100% { top:68%; } 16.66% { top:68%; } 33.33% { top:81%; } 50% { top:94%; } 66.66% { top:94%; } 83.33% { top:81%; } }
 @keyframes local-orbit-depth { 0%, 49.99% { z-index: 1; } 50%, 100% { z-index: 4; } }.local-orbit-proof { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 2px auto 12px; }
-.local-orbit-proof > span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e7eae5; border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #24543b; }
+.local-orbit-proof > span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e7eae5; border-radius: 999px; padding: 6px 10px; font-size: 14px; color: #24543b; }
 .local-orbit-avatars img { width: 23px; height: 23px; object-fit: cover; border-radius: 50%; }
 .local-orbit-search { max-width: 760px; margin: 10px auto 0; scroll-margin-top: 100px; }
 .local-orbit-search form { display: flex; flex-wrap: nowrap; padding: 6px; border: 1px solid #e3e0db; border-radius: 999px; box-shadow: 0 8px 24px #18120a10; gap: 4px; background: white; }
@@ -46,15 +46,15 @@
 .local-orbit-nav nav a:hover { color: #df6000; }
 .local-orbit-nav-actions { gap: 12px; flex: none; }
 .local-orbit-language { display: inline-flex; align-items: center; position: relative; gap: 5px; border: 1px solid #e4e2dd; border-radius: 999px; padding: 8px 10px; color: #262626; cursor: pointer; }
-.local-orbit-language select { appearance: none; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0; }
+.local-orbit-language select { appearance: none; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 0; }
 .local-orbit-language:focus-within { outline: 2px solid #ef6500; outline-offset: 2px; }
 .local-orbit-start { background: #ef6500; color: white; border-radius: 999px; padding: 10px 19px; font-size: 14px; font-weight: 600; box-shadow: 0 3px 0 #b64b00; white-space: nowrap; }
 @media (max-width: 760px) {
   .local-orbit-nav-inner { padding: 9px 14px; gap: 8px; flex-wrap: wrap; }
   .local-orbit-nav nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; overflow-x: auto; }
-  .local-orbit-nav nav a { white-space: nowrap; font-size: 12px; }
+  .local-orbit-nav nav a { white-space: nowrap; font-size: 14px; }
   .local-orbit-nav-actions { gap: 7px; }
-  .local-orbit-start { padding: 8px 12px; font-size: 12px; }
+  .local-orbit-start { padding: 8px 12px; font-size: 14px; }
   .local-orbit-language { padding: 6px 8px; gap: 3px; }
 }
 @media (max-width: 600px) {
@@ -62,16 +62,16 @@
   .local-orbit-heading h1 { font-size: clamp(30px, 8.8vw, 46px); line-height: 1.06; }
   .local-orbit-heading p { margin-top: 8px; font-size: 14px; line-height: 1.45; }
   .local-orbit-actions { margin-top: 12px; gap: 8px; }
-  .local-orbit-actions a, .local-orbit-actions button { padding: 9px 12px; font-size: 12px; }
+  .local-orbit-actions a, .local-orbit-actions button { padding: 9px 12px; font-size: 14px; }
   .local-orbit-visual { height: 270px; margin-top: 10px; }
   .local-orbit-float { width: 88px; min-height: 31px; padding: 3px; gap: 3px; border-radius: 9px; }
   .local-orbit-person { width: min(58%, 260px); height: 96%; }
   .local-orbit-float { width: 88px; min-height: 31px; padding: 3px; gap: 3px; border-radius: 9px; }
   .local-orbit-float > img { width: 21px; height: 23px; border-radius: 5px; }
   .local-orbit-float svg { display: none; }
-  .local-orbit-float b { font-size: 8px; }
+  .local-orbit-float b { font-size: 14px; }
   .local-orbit-proof { margin: 0 auto 8px; gap: 5px; }
-  .local-orbit-proof > span { padding: 4px 7px; font-size: 10px; }
+  .local-orbit-proof > span { padding: 4px 7px; font-size: 14px; }
   .local-orbit-proof svg { width: 13px; height: 13px; }
   .local-orbit-search form { flex-wrap: wrap; border-radius: 18px; }
   .local-orbit-search form input { flex-basis: 100%; }
@@ -81,7 +81,7 @@
   .local-orbit-nav nav { display: none; }
   .local-orbit-nav-inner { flex-wrap: nowrap; }
   .local-orbit-heading h1 { font-size: 30px; }
-  .local-orbit-actions a, .local-orbit-actions button { gap: 6px; padding-inline: 9px; font-size: 11px; }
+  .local-orbit-actions a, .local-orbit-actions button { gap: 6px; padding-inline: 9px; font-size: 14px; }
   .local-orbit-float { width: 80px; }
 }
 @media (prefers-reduced-motion: reduce) {

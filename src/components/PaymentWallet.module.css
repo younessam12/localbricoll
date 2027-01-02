@@ -50,14 +50,14 @@
 .card[data-method="simple"] { background: #d8eeed; }
 .top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 4px; font-size: 14px; line-height: 20px; }
 .chip { width: 22px; height: 15px; flex-shrink: 0; border-radius: 4px; background: #ffffff33; border: 1px solid #ffffff26; }
-.details { display: none; margin-top: 13px; font-size: 12px; }
+.details { display: none; margin-top: 13px; font-size: 14px; }
 .details small, .details b { display: block; }
-.details small { opacity: .8; font-size: 10px; }
-.number { display: block; margin-top: 8px; font-family: var(--body-font); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.details small { opacity: .8; font-size: 14px; }
+.number { display: block; margin-top: 8px; font-family: var(--body-font); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .numberRow { display: flex; align-items: center; gap: 5px; min-width: 0; margin-top: 6px; }
 .numberRow .number { margin-top: 0; min-width: 0; user-select: text; }
 .copy { display: grid; place-items: center; flex-shrink: 0; width: 25px; height: 25px; border-radius: 6px; background: #ffffff30; }
-.details [role="status"], .details [role="alert"] { font-size: 10px; }
+.details [role="status"], .details [role="alert"] { font-size: 14px; }
 .pocket { position: absolute; bottom: 0; width: 100%; height: 160px; z-index: 5; }
 .pocket svg { width: 100%; height: 100%; }
 .reveal {
@@ -71,7 +71,7 @@
   color: #1a1a1a;
   text-align: center;
 }
-.reveal span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #1a1a1a; }
+.reveal span { display: flex; align-items: center; gap: 5px; font-size: 14px; color: #1a1a1a; }
 .wallet[data-open="true"] .card0 { transform: translateY(-25px) rotate(-3deg); }
 .wallet[data-open="true"] .card1 { transform: translateY(-15px) rotate(2deg); }
 .wallet[data-open="true"] .card2 { transform: translateY(-5px); }
@@ -94,12 +94,12 @@
 @media (max-width: 520px) {
   .wallets { gap: 12px; padding-top: 76px; }
   .card { left: 5px; width: calc(100% - 10px); padding: 5px 7px 10px; }
-  .top { font-size: 11px; }
+  .top { font-size: 14px; }
   .chip { width: 15px; height: 12px; }
-  .number { font-size: 10px; }
-  .details { font-size: 11px; }
-  .reveal { inset: 34px 5px 10px; font-size: 12px; }
-  .reveal span { font-size: 10px; }
+  .number { font-size: 14px; }
+  .details { font-size: 14px; }
+  .reveal { inset: 34px 5px 10px; font-size: 14px; }
+  .reveal span { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card, .wallet { animation: none; transition: none; }
@@ -145,8 +145,8 @@
   padding: 4px 0;
   text-align: start;
 }
-.reveal strong { font-size: 12px; }
-.reveal span { font-size: 11px; }
+.reveal strong { font-size: 14px; }
+.reveal span { font-size: 14px; }
 .details { margin-top: 6px; }
 .numberRow { flex-wrap: wrap; }
 .number { overflow-wrap: anywhere; }

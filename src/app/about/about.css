@@ -145,7 +145,7 @@ body :where(main) .about-page > section.about-community:not([class*="fixed"]):no
   align-items: center;
   gap: 8px;
   color: #c45f2c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 .about-step > span::before {

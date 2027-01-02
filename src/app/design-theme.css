@@ -151,7 +151,7 @@ body .plan-card :is(.plan-highlight,.plan-saving) {
   align-self: center;
   max-width: 100%;
   margin-bottom: .5rem;
-  font-size: .7rem;
+  font-size: .875rem;
 }
 body .plan-card .plan-highlight { background: var(--action-orange); }
 body .plan-card:has(.plan-highlight) { border-color: var(--action-orange); }

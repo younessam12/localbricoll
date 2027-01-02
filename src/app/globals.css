@@ -186,14 +186,14 @@ html:lang(ar) :is(p, li, label, button) {
 }
 .spotlight-submit:hover, .spotlight-publish:hover { background: #e1f183; }
 .spotlight-popular { flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
-.spotlight-popular > span { margin-inline-end: .25rem; font-size: .8rem; font-weight: 700; color: #d3e5d9; }
+.spotlight-popular > span { margin-inline-end: .25rem; font-size: .875rem; font-weight: 700; color: #d3e5d9; }
 .spotlight-tag {
   padding: .4rem .75rem;
   border: 1px solid #ffffff35;
   border-radius: 999px;
   background: #ffffff0d;
   color: #f2f8f3;
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 700;
 }
 .spotlight-tag:hover { background: #ffffff20; }
@@ -436,7 +436,7 @@ body :is(a, button).spotlight-catalogue:hover {
   text-align: center;
 }
 .marquee-hero-tagline {
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .09em;
 }
@@ -545,11 +545,6 @@ body :is(a, button).spotlight-catalogue:hover {
   font-weight: 850 !important;
   line-height: 1.35;
   letter-spacing: 0 !important;
-}
-
-/* Keep all visible interface copy readable, including text styled in component CSS. */
-body :where(h1, h2, h3, h4, h5, h6, p, span, a, small, label, button, li, summary, time, figcaption, div, strong, b, em, td, th) {
-  font-size: max(14px, 1em) !important;
 }
 
 body p {

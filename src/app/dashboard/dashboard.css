@@ -60,8 +60,8 @@ body [dir="rtl"] .dashboard-shell .dashboard-nav-active {
 .dashboard-sidebar-account > span { min-width: 0; }
 .dashboard-sidebar-account strong,
 .dashboard-sidebar-account small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-sidebar-account strong { font-size: 13px; font-weight: 800; }
-.dashboard-sidebar-account small { margin-top: 2px; color: #8b877d; font-size: 11px; }
+.dashboard-sidebar-account strong { font-size: 14px; font-weight: 800; }
+.dashboard-sidebar-account small { margin-top: 2px; color: #8b877d; font-size: 14px; }
 
 .dashboard-main-shell {
   min-height: 100vh;
